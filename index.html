@@ -51,7 +51,7 @@ h3{font-size:20px;font-weight:600;margin:30px 0 4px}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));column-gap:44px}
 li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1.5px solid var(--line);align-items:start}
 .past{text-align:center}
-.couv{display:block;width:67px;height:86px;margin:auto;border-radius:5px;font-weight:800;letter-spacing:-.6px;text-anchor:middle}
+.couv{display:block;width:86px;height:86px;margin:auto;overflow:visible;font-weight:800;letter-spacing:-.6px;text-anchor:middle}
 .livre{display:inline-block;white-space:nowrap;position:relative;margin:-9px -6px 0;padding:5px 9px 6px;border:2.5px solid var(--bg);border-radius:14px;background:var(--b);color:var(--t);box-shadow:inset 0 0 0 1.5px var(--r,transparent);font-weight:800;font-size:15px;line-height:1;transform:rotate(-4deg)}
 .livre.long{font-size:14px;padding-inline:6px}
 li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
@@ -137,9 +137,9 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 {
 /* Pour ajouter un livre : un objet de plus dans LIVRES.
    Une ligne = pages|recette|ingrédients|saisons (P, E, A, H ; vide = toute l'année)|autres mots-clés|numéro du type (facultatif, sert à la recherche : « dessert », « soupe »)
-   couleur : fond de l'étiquette du livre et tranche du petit livre
+   couleur : fond de l'étiquette du livre
    texte : couleur du nom sur l'étiquette (blanc si absent)
-   pastille : couleur des soulignés, et fond du petit livre s'il n'a pas de dessin dans COUV
+   pastille : couleur des soulignés, et rond uni si le livre n'a pas de dessin dans COUV
    incomplet : texte affiché tant qu'il manque des pages de l'index
    chapitres : [première page, numéro du type dans TYPES] */
 const TYPES=["Brunch", "Légumes crus", "Légumes cuits", "Riz, céréales, légumes secs", "Pâtes et nouilles", "Viandes", "Poissons", "Desserts", "Soupes", "Pains, tartes et tourtes"];
@@ -1051,25 +1051,25 @@ const terme=(t,voc,mes)=>{
   const max=t.length>7?2:1,d=[...voc].filter(w=>w.length>3).map(w=>[w,ecart(t,w)]).filter(x=>x[1]<=max),mieux=Math.min(...d.map(x=>x[1]));
   vus=d.filter(x=>x[1]===mieux).map(x=>x[0]);corrige=vus.length>0}
  return{s,corrige,mots:vus,m:r=>vus.some(w=>r.w.has(w))?1:autres.some(w=>r.w.has(w))||mien(r)?2:s?r.s.includes(s)?2:r.s?0:3:0}};
-/* Petits livres : un dessin original par titre, inspiré de la couverture. Repère : x de 11 à 89, y de 0 à 100. */
+/* Pastilles : un objet dessiné par titre, inspiré de la couverture. Repère : 100 x 100. */
 const COUV=(()=>{
  const N="#2b1420",LEMON="M0-50C5-50 6-46 11-43C30-37 41-19 41 1C41 22 28 38 12 43C7 45 6 50 0 50C-6 50-7 45-12 43C-28 38-41 22-41 1C-41-19-30-37-11-43C-6-46-5-50 0-50Z",ONION="M0-50C5-36 42-26 42 7C42 32 20 44 0 46C-20 44-42 32-42 7C-42-26-5-36 0-50Z";
- const at=(x,y,s,a,d)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${d}</g>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,r=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,fond=f=>r(0,0,100,100,f);
- /* [dessin, y du numéro, couleur, taille, contour, x] */
+ const at=(x,y,s,a,d)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${d}</g>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,r=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
  const couches=[["#1f6b4c",1,1],["#fff",.92,.94],["#c2324f",.89,.92],["#8fbe3f",.79,.85],["#ffd92e",.7,.78],["#1f7fd0",.62,.72],["#f0803c",.55,.67],["#fff6df",.47,.61]].map(([f,x,y])=>`<path d="${ONION}" fill="${f}" transform="translate(0 ${((1-y)*18).toFixed(1)}) scale(${x} ${y})"/>`).join("");
  const bulles=[[12,14,25,"#ee4a5a"],[52,2,24,"#f27a9a"],[92,18,24,"#e05aa8"],[4,58,22,"#8cc75a"],[98,60,24,"#f2606a"],[18,94,26,"#e85a9c"],[60,102,26,"#f6b03c"],[96,96,20,"#8cc75a"],[34,30,20,"#f9a04a"],[78,42,20,"#f4774a"]].map(b=>c(...b)).join("");
- let traits="";for(const[a,b,n]of[[34,38,40],[41,47,40],[50,57,44],[60,68,48]])for(let i=0;i<n;i++){const t=i/n*Math.PI*2,u=t+.09,k=(o,v,f)=>(o+v*f).toFixed(1);traits+=`M${k(50,a,Math.cos(t))} ${k(48,a,Math.sin(t))}L${k(50,b,Math.cos(u))} ${k(48,b,Math.sin(u))}`}
- const anneau=(R,w)=>`<circle cx="50" cy="48" r="${R}" fill="none" stroke="#b98a2e" stroke-width="${w}"/>`;
+ const tour=(n,f)=>Array.from({length:n},(_,i)=>f(i/n*Math.PI*2)).join(""),k=(o,v)=>(o+v).toFixed(1);
+ const traits=tour(40,t=>`M${k(50,35*Math.cos(t))} ${k(49,35*Math.sin(t))}L${k(50,40*Math.cos(t+.09))} ${k(49,40*Math.sin(t+.09))}`);
+ /* [dessin, y du numéro, couleur, taille, contour, x] */
  return{
-  "Simple":[fond("#fff")+at(50,44,.84,0,p(LEMON,"#ffd21f")),53,N,26],
-  "Simple Too":[fond("#fff")+at(28,78,.66,-12,p(LEMON,"#ffc400"))+at(77,72,.74,16,p(LEMON,"#ffc400")),33,"#1b1b1b",27],
-  "Flavour":[fond("#fff")+at(52,36,.62,38,p("M-5-45L-9-60L9-60L5-45Z","#1f6b4c")+p("M-8 43L-10 53L10 53L8 43Z","#1f6b4c")+couches),86,"#b02a48",27,"#fff"],
-  "Comfort":[fond("#f58a3c")+`<g opacity=".88">${bulles}</g>`+at(56,32,1,14,p("M-25 0A25 25 0 0 1 25 0Z","#fff"))+at(50,30,1,40,p("M-2 0H2L4 29Q0 35-4 29Z","#fff"))+r(17,61,71,28,"#fff",14),84,N,26,"",52],
-  "Shelf Love":[fond("#f9b9c8")+r(0,0,100,30,"#e62e17")+r(0,86,100,14,"#e62e17")+r(21,8,40,5,"#fff",1)+r(21,17,26,5,"#fff",1),66,"#a5140a",27],
-  "Jerusalem":[fond("#fffaf0")+`<path d="${traits}" stroke="#b98a2e" stroke-width="2" stroke-linecap="round" fill="none"/>`+anneau(39.5,1.3)+anneau(48.5,1.3)+anneau(58.5,1.3)+c(50,48,32,"#fff")+anneau(32,2),57,"#1f62ad",26,"#fff"],
-  "Plenty More":[fond("#fff")+at(9,7,.82,0,p("M38 0H62C62 12 57 18 50 18C43 18 38 12 38 0Z","#d3203a")+p("M22 17H70L92 8Q96 8 94 12L73 24Q70 30 64 30H30Q24 28 22 17Z","#f0a020")+p("M9 29H91Q91 60 66 66H34Q9 60 9 29Z","#1f6fbd")+r(20,63,60,7,"#3da455",2)+p("M17 69H83V90Q83 97 76 97H24Q17 97 17 90Z","#d3203a")+r(6,73,14,6,"#d3203a",3)+r(80,73,14,6,"#d3203a",3)),51,"#fff",23]}})();
-const couv=(b,n)=>{const[d,y,f,t,h,x=50]=COUV[b.titre]||[`<rect width="100" height="100" fill="${b.pastille}"/>`,58,"#2b1420",27];
- return`<svg class="couv" viewBox="11 0 78 100" aria-hidden="true">${d}<rect x="11" width="5" height="100" fill="${b.couleur}"/><rect x="11.7" y=".7" width="76.6" height="98.6" rx="5" fill="none" stroke="#2b142040" stroke-width="1.4"/><text x="${x}" y="${y}" font-size="${t}" fill="${f}"${h?` stroke="${h}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`:""}><tspan font-size="${t*.56}" font-weight="600">p.</tspan>${n}</text></svg>`};
+  "Simple":[at(50,49,.98,0,p(LEMON,"#ffd21f")),56,N,28],
+  "Simple Too":[at(69,41,.76,26,p(LEMON,"#f2b200"))+at(39,53,.92,-14,`<path d="${LEMON}" fill="#ffd21f" stroke="var(--bg)" stroke-width="7" paint-order="stroke"/>`),62,"#1b1b1b",26,"",40],
+  "Flavour":[at(50,49,.95,38,p("M-5-45L-9-60L9-60L5-45Z","#1f6b4c")+p("M-8 43L-10 53L10 53L8 43Z","#1f6b4c")+couches),60,N,28,"#fff6df",49],
+  "Comfort":[`<clipPath id="assiette"><circle cx="50" cy="48" r="47"/></clipPath><g transform="translate(-7 4) scale(.94)"><g clip-path="url(#assiette)">${r(0,0,100,100,"#f58a3c")}<g opacity=".88">${bulles}</g></g>${c(50,48,33,"#fff")}</g>`+at(90,50,.92,12,`<ellipse cy="-30" rx="11" ry="15" fill="#b3266f"/>`+p("M-2.2-18L-3 42Q0 47 3 42L2.2-18Z","#b3266f")),58,N,27,"",40],
+  "Shelf Love":[r(20,2,60,15,"#e62e17",5)+p("M25 17H75V21Q87 24 87 36V84Q87 96 75 96H25Q13 96 13 84V36Q13 24 25 21Z","#f9b9c8")+p("M13 74H87V84Q87 96 75 96H25Q13 96 13 84Z","#e62e17"),58,"#a5140a",28],
+  "Jerusalem":[tour(16,t=>c(k(50,40*Math.cos(t)),k(49,40*Math.sin(t)),9,"#e2b34a"))+c(50,49,42,"#fbf3df")+`<path d="${traits}" stroke="#b98a2e" stroke-width="2" stroke-linecap="round" fill="none"/>`+`<circle cx="50" cy="49" r="32.5" fill="#fff" stroke="#b98a2e" stroke-width="2"/>`,59,"#1f62ad",28],
+  "Plenty More":[at(1,2,.98,0,p("M38 0H62C62 12 57 18 50 18C43 18 38 12 38 0Z","#d3203a")+p("M22 17H70L92 8Q96 8 94 12L73 24Q70 30 64 30H30Q24 28 22 17Z","#f0a020")+p("M9 29H91Q91 60 66 66H34Q9 60 9 29Z","#1f6fbd")+r(20,63,60,7,"#3da455",2)+p("M17 69H83V90Q83 97 76 97H24Q17 97 17 90Z","#d3203a")+r(6,73,14,6,"#d3203a",3)+r(80,73,14,6,"#d3203a",3)),55,"#fff",26]}})();
+const couv=(b,n)=>{const[d,y,f,t,h,x=50]=COUV[b.titre]||[`<circle cx="50" cy="50" r="48" fill="${b.pastille}"/>`,58,"#2b1420",28];
+ return`<svg class="couv" viewBox="0 0 100 100" aria-hidden="true">${d}<text x="${x}" y="${y}" font-size="${t}" fill="${f}"${h?` stroke="${h}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`:""}><tspan font-size="${t*.56}" font-weight="600">p.</tspan>${n}</text></svg>`};
 const R=LIVRES.flatMap((b,bi)=>b.recettes.trim().split("\n").map(l=>{
  const [p,nom,ing,s,plus,ty]=l.split("|"),p0=parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
  const W=new Set(words([nom,ing,plus,TYPES[cat],b.titre,b.auteur].join(" ")));
