@@ -45,7 +45,8 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:9px;height:9px;border:solid;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
 details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
 #ings{max-height:300px;overflow:auto;padding:4px}
-#sel{margin-top:14px}
+#sel:not(:empty){margin-top:14px}
+.rap{display:flex;gap:8px;margin-top:18px}#filt{flex:none}#filt svg{width:18px;margin-right:-4px}#filt[aria-expanded=true] svg{transform:rotate(180deg)}#etqs{flex:1}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:30px 0 6px}
 h2{font-size:28px;font-weight:800;margin:0;line-height:1.1}
 .link{border:0;background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0}
@@ -96,7 +97,7 @@ dialog textarea{display:block;width:100%;height:84px;margin:6px 0 12px;padding:1
 #more{margin:26px 0 0}
 footer{margin-top:56px;background:#e23b2e;color:#fff;padding-block:26px}
 footer p{margin:0;max-width:68ch;font-weight:500}
-@media(max-width:700px){#sais,#books,#etqs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip,#etqs .chip{flex:none;padding-inline:14px}#sais small{display:none}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:15px}header .in{padding-block:18px 48px}}
+@media(max-width:700px){#sais,#books,#etqs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip,#etqs .chip{flex:none;padding-inline:14px}#sais small{display:none}.rap{margin-top:12px;align-items:center}#etqs{margin-left:0;padding-left:4px}#out h3:first-child{margin-top:12px}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:15px}header .in{padding-block:18px 48px}}
 </style></head><body>
 <header>
 <svg viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -115,10 +116,12 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <div class="bar"><div class="in"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21"/></svg>
 <input id="q" type="search" placeholder="Courgette, feta, soupe…" aria-label="Chercher une recette" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="Effacer la recherche" hidden>×</button></div><div id="sug" role="group" aria-label="Ingrédients à ajouter" hidden></div></div></div>
 <main class="in">
+<div class="rap"><button class="chip fort" id="filt" aria-expanded="false" aria-controls="pan">Filtres<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button><div class="row" id="etqs" role="group" aria-label="Mes étiquettes"></div></div>
+<div id="pan" hidden>
 <fieldset><legend>Saison</legend><div class="row" id="sais"></div></fieldset>
 <fieldset id="bf" hidden><legend>Livre</legend><div class="row" id="books"></div></fieldset>
-<fieldset id="ef" hidden><legend>Mes étiquettes</legend><div class="row" id="etqs"></div></fieldset>
 <details id="det"><summary>Tous les ingrédients</summary><div class="row" id="ings"></div></details>
+</div>
 <div class="row" id="sel"></div>
 <div class="head"><h2 id="n" aria-live="polite"></h2><button class="link" id="reset" hidden>Tout effacer</button><button class="link" id="bin" hidden></button></div>
 <p class="note" id="aide" role="status" hidden></p>
@@ -1035,9 +1038,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
 const STOP=new Set("a au aux de des du d l la le les et en un une avec sur".split(" "));
 const words=s=>s.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w)).map(w=>w.length>3?w.replace(/[sx]$/,""):w);
 /* mots équivalents pour la recherche, écrits sans accent ni pluriel */
-const SYN=[["bette","blette"],["boulgour","boulghour"],["tahin","tahini"],["butternut","doubeurre"],["labneh","labne"],["thai","thaie"],["crevette","gamba"]];
+const SYN=[["bette","blette"],["boulgour","boulghour"],["tahin","tahini"],["butternut","doubeurre"],["labneh","labne"],["thai","thaie"],["crevette","gamba"],["brocoli","broccoli"],["chataigne","marron"],["chocolat","cacao"],["cabillaud","morue"],["yaourt","yogourt"]];
+/* un seul mot pour deux : « choufleur », « lime » */
+const SOUDES=[["choufleur","chou","fleur"],["lime","citron","vert"]];
 /* mots cherchés -> autres mots à trouver aussi (écrits sans accent ni pluriel) ; ils s'ajoutent toujours, sans rien retirer */
-const COURGES=["courge","butternut","citrouille"],AUSSI={courge:COURGES,citrouille:COURGES,potiron:COURGES,potimarron:COURGES};
+const COURGES=["courge","butternut","citrouille"],AUSSI={courge:COURGES,citrouille:COURGES,potiron:COURGES,potimarron:COURGES,vegetalien:["vegan","vegane"]};
 /* nombre de fautes entre deux mots (lettre en trop, manquante, changée ou inversée) */
 const ecart=(a,b)=>{
  let u=[],v=[...Array(b.length+1).keys()];
@@ -1078,7 +1083,7 @@ const couv=(b,n)=>{const[d,y,f,t,h,x=50]=COUV[b.titre]||[`<circle cx="50" cy="50
 const R=LIVRES.flatMap((b,bi)=>b.recettes.trim().split("\n").map(l=>{
  const [p,nom,ing,s,plus,ty]=l.split("|"),p0=parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
  const W=new Set(words([nom,ing,plus,TYPES[cat],b.titre,b.auteur].join(" ")));
- SYN.forEach(g=>g.some(x=>W.has(x))&&g.forEach(x=>W.add(x)));if(I.includes("Cébettes (oignons verts)"))W.add("nouveau");
+ SYN.forEach(g=>g.some(x=>W.has(x))&&g.forEach(x=>W.add(x)));if(I.includes("Cébettes (oignons verts)"))W.add("nouveau");SOUDES.forEach(([x,...m])=>m.every(w=>W.has(w))&&W.add(x));
  return {p,p0,nom,I,s,plus,cat,bi,tags:I.map(x=>words(x).join(" ")),w:W}}));
 /* Identifiant stable d'une recette : livre + première page (+ nom si la page est déjà prise).
    La corbeille en dépend : ne change ni la clé (ou le titre sans clé) d'un livre, ni l'ordre de deux recettes d'une même page. */
@@ -1154,7 +1159,7 @@ load();
 /* m : mots déjà validés, un par ingrédient ; ils s'ajoutent à q, le mot en cours */
 /* f : saisons de la recette ouverte avant sa correction ; elle garde sa place dans la liste jusqu'à ce qu'on referme sa fiche */
 const neuf=()=>({f:null,q:"",m:[],s:"",b:-1,i:[],e:"",o:"",c:false,n:60,t:false});
-let st=neuf();
+let st=neuf(),pan=false;
 /* étiquettes connues : celles des recettes, plus celles vues depuis l'ouverture, pour qu'un décochage ne les fasse pas disparaître sous le doigt */
 const connues=new Set();
 const etiquettes=()=>{D.etiquettes.forEach(e=>connues.add(e));return[...connues].sort((a,b)=>a.localeCompare(b,"fr"))};
@@ -1201,6 +1206,7 @@ const proposer=(F,all,mes)=>{
   x=c.map(([k,nom])=>{const T=[...T0,...k.split(" ").map(t=>terme(t,all,mes))];return[nom,G.filter(r=>T.every(t=>t.m(r))).length,k.startsWith(u[u.length-1])]}).filter(z=>z[1]).sort((a,b)=>b[2]-a[2]||b[1]-a[1]).slice(0,8)}
  box.innerHTML=x.map(([nom,n])=>`<button class="chip" data-a="${esc(nom)}">+ ${esc(nom)} <small>${n}</small></button>`).join("");box.hidden=!x.length};
 function draw(){
+ const y0=scrollY;
  /* garde le champ en cours de frappe si l'affichage change pendant ce temps */
  const act=document.activeElement,champ=act&&["no","ne"].includes(act.id)?{id:act.id,de:act.closest("li")?.dataset.id,v:act.value,a:act.selectionStart,b:act.selectionEnd}:null;
  saisons();
@@ -1235,14 +1241,49 @@ function draw(){
  const X=["sais","books","etqs"].map(i=>[i,$(i).scrollLeft]);
  $("sais").innerHTML=Object.keys(S).map(k=>chip("s",k,st.s===k,S[k]+(k===saison()?" <small>en ce moment</small>":""))).join("");
  $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,`<i style="--c:${b.couleur}${b.texte?`;--r:#ffd21f`:""}"></i>${esc(b.titre)}`)).join("");$("bf").hidden=LIVRES.length<2;
- $("etqs").innerHTML=E.map(([v,h,n])=>chip("e",v,st.e===v,`${h} <small>${n}</small>`)).join("");$("ef").hidden=!E.length||st.t;X.forEach(([i,x])=>$(i).scrollLeft=x);
+ $("etqs").innerHTML=E.map(([v,h,n])=>chip("e",v,st.e===v,`${h} <small>${n}</small>`)).join("");$("etqs").hidden=!E.length||st.t;X.forEach(([i,x])=>$(i).scrollLeft=x);
  const y=$("ings").scrollTop;
  $("ings").innerHTML=ings.map(i=>chip("i",i,st.i.includes(i)||st.m.some(x=>cle(x)===cle(i)),`${esc(i)} <small>${cnt[i]}</small>`)).join("");$("ings").scrollTop=y;
  proposer(F,all,mesMots);$("q").placeholder=st.m.length||st.i.length?"Ajoute un ingrédient…":"Courgette, feta, soupe…";
- $("sel").innerHTML=st.m.map(x=>`<button class="chip" data-k="m" data-v="${esc(x)}" aria-pressed="true" aria-label="Retirer ${esc(x)}">${esc(x)} <span aria-hidden="true">×</span></button>`).join("")+st.i.map(i=>`<button class="chip" data-k="i" data-v="${esc(i)}" aria-pressed="true" aria-label="Retirer ${esc(i)}">${esc(i)} <span aria-hidden="true">×</span></button>`).join("");
+ $("pan").hidden=!pan;$("filt").setAttribute("aria-expanded",pan);
+ const retirer=(k,v,h)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="true" aria-label="Retirer ${esc(h)}">${esc(h)} <span aria-hidden="true">×</span></button>`;
+ $("sel").innerHTML=(st.s?retirer("s",st.s,S[st.s]):"")+(st.b>=0?retirer("b",st.b,LIVRES[st.b].titre):"")+st.m.map(x=>`<button class="chip" data-k="m" data-v="${esc(x)}" aria-pressed="true" aria-label="Retirer ${esc(x)}">${esc(x)} <span aria-hidden="true">×</span></button>`).join("")+st.i.map(i=>`<button class="chip" data-k="i" data-v="${esc(i)}" aria-pressed="true" aria-label="Retirer ${esc(i)}">${esc(i)} <span aria-hidden="true">×</span></button>`).join("");
  const c=champ&&$(champ.id);
  if(c&&c.closest("li").dataset.id===champ.de){c.value=champ.v;c.focus({preventScroll:true});c.setSelectionRange(champ.a,champ.b)}
+ suivre(y0);
 }
+/* Bouton retour du téléphone : chaque chose ouverte ou filtre actif compte pour une étape de l'historique.
+   pile = ces étapes, la dernière en premier à défaire ; fond = étapes que l'historique contient vraiment. */
+let pile=[],fond=history.state?.etape||0,recule=false;
+history.scrollRestoration="manual";
+const suivre=y=>{
+ const k=[st.t&&"t",st.s&&"s"+st.s,st.b>=0&&"b"+st.b,st.e&&"e"+st.e,...st.i.map(x=>"i"+x),...st.m.map(x=>"m"+x),st.q&&"q",document.querySelector("#out .det")&&"o"+st.o,pan&&"p"].filter(Boolean);
+ pile=pile.filter(x=>k.includes(x.k));
+ k.forEach(x=>{if(!pile.some(z=>z.k===x))pile.push({k:x,y})});
+ /* les filtres dépliés se referment toujours en premier */
+ pile.sort((a,b)=>(a.k==="p")-(b.k==="p"));
+ caler()};
+const caler=()=>{
+ if(recule)return;
+ while(fond<pile.length)history.pushState({etape:++fond},"");
+ if(fond>pile.length){recule=true;history.go(pile.length-fond)}};
+const defaire=({k,y})=>{
+ const v=k.slice(1);
+ if(k[0]==="o"){document.querySelector("#out .nom[aria-expanded=true]").click();return}
+ if(k[0]==="p"){pan=false;draw();return}
+ if(k[0]==="t")st=neuf();
+ else if(k[0]==="q")st.q=$("q").value="";
+ else if(k[0]==="i"||k[0]==="m")st[k[0]]=st[k[0]].filter(x=>x!==v);
+ else st[k[0]]=k[0]==="b"?-1:"";
+ /* assez de recettes affichées pour retrouver l'endroit où l'on était */
+ draw();while(!$("more").hidden&&document.documentElement.scrollHeight<y+innerHeight){st.n+=60;draw()}
+ scrollTo({top:y,behavior:"instant"})};
+addEventListener("popstate",e=>{
+ fond=e.state?.etape||0;
+ if(recule){recule=false;caler();return}
+ recule=true;while(pile.length>fond){const n=pile.length;defaire(pile[n-1]);if(pile.length>=n)break}
+ recule=false;caler()});
+$("filt").addEventListener("click",()=>{pan=!pan;draw()});
 let timer,last;
 const toast=(msg,id)=>{last=id;$("tt").textContent=msg;$("undo").hidden=!id;$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,8000)};
 document.addEventListener("click",e=>{
@@ -1313,7 +1354,7 @@ $("q").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return;e
 $("clr").addEventListener("click",()=>{st.q=$("q").value="";draw();$("q").focus()});
 $("reset").addEventListener("click",()=>{st={...neuf(),t:st.t};$("q").value="";draw()});
 $("undo").addEventListener("click",()=>{move([last],false);$("toast").hidden=true;draw()});
-$("bin").addEventListener("click",()=>{st={...neuf(),t:!st.t};$("q").value="";$("toast").hidden=true;draw();$("n").scrollIntoView({block:"center"})});
+$("bin").addEventListener("click",()=>{st={...neuf(),t:!st.t};pan=false;$("q").value="";$("toast").hidden=true;draw();$("n").scrollIntoView({block:"center"})});
 addEventListener("storage",e=>{if(e.key===null||[KEY,FICHES,LIEN,ATT].includes(e.key)){lien=lire(LIEN);pend=lirePend();bin=new Set();D=vide();load();draw()}});
 addEventListener("online",()=>sync());
 document.addEventListener("visibilitychange",()=>{if(document.hidden?pend.size:pend.size||Date.now()-vu>30000)sync()});
@@ -1334,7 +1375,7 @@ $("delier").addEventListener("click",()=>{lien=null;pend.clear();ecrire(LIEN,nul
 const parLien=()=>{
  if(!location.hash.startsWith("#relier="))return;
  let h=location.hash.slice(8);try{h=decodeURIComponent(h)}catch{}
- history.replaceState(null,"",location.pathname+location.search);
+ history.replaceState(history.state,"",location.pathname+location.search);
  const m=relier(h);erreur(m);install();notes();if(!$("dlg").open)$("dlg").showModal()};
 addEventListener("hashchange",parLien);
 $("more").addEventListener("click",()=>{st.n+=60;draw()});
