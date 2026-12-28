@@ -100,6 +100,8 @@ dialog textarea{display:block;width:100%;height:84px;margin:6px 0 12px;padding:1
 .empty{padding:36px 0;font-size:18px;max-width:50ch}
 #more{margin:26px 0 0}
 footer{margin-top:56px;background:#e23b2e;color:#fff;padding-block:26px}
+#fin{--exp:light-dark(#eda100,#c98500);--fait:light-dark(#1f7a55,#2a9d72);padding-block:36px 32px}#fin p{margin:0}.cam{display:flex;align-items:center;justify-content:center;gap:24px}#cam{width:132px;flex:none}#cam path,#cam circle{stroke:var(--bg);stroke-width:1.6;stroke-linejoin:round}
+.reste b{display:block;font-size:44px;font-weight:800;line-height:1}.reste span{font-weight:600}#fin .reste{margin-bottom:10px}.cle{display:flex;align-items:center;gap:8px;color:var(--soft)}.cle i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}#fin .coeur{margin-top:48px;text-align:center;font-size:32px;line-height:1}
 footer p{margin:0;max-width:68ch;font-weight:500}
 @media(max-width:700px){#sais,#books,#etqs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip,#etqs .chip{flex:none;padding-inline:14px}#sais small{display:none}.rap{margin-top:12px;align-items:center}#etqs{margin-left:0;padding-left:4px}#out h3:first-child{margin-top:12px}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:15px}header .in{padding-block:18px 48px}}
 </style></head><body>
@@ -149,6 +151,7 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <div class="row" id="relie" hidden><button class="chip" id="maj">Synchroniser</button><button class="chip" id="delier">Déconnecter cet appareil</button></div>
 <p style="margin:24px 0 0"><button class="chip" id="ferme">Fermer</button></p></dialog>
 <footer><div class="in"><p>Les recettes viennent de l’index de chaque livre, qui ne cite que les ingrédients principaux. Les saisons sont une estimation.</p></div></footer>
+<section id="fin" class="in" aria-label="Recettes à explorer"><div class="cam"><svg id="cam" viewBox="-50 -50 100 100" aria-hidden="true"></svg><div><p class="reste"><b id="cr"></b><span id="crt"></span></p><p class="cle"><i style="--c:var(--exp)"></i><span id="cl1"></span></p><p class="cle"><i style="--c:var(--fait)"></i><span id="cl2"></span></p></div></div><p class="coeur" aria-hidden="true">❤️</p></section>
 <script>
 {
 /* Pour ajouter un livre : un objet de plus dans LIVRES.
@@ -1494,8 +1497,17 @@ function draw(){
  $("sel").innerHTML=st.g.map(c=>retirer("g",c,CATS[c][0])).join("")+(st.s?retirer("s",st.s,S[st.s]):"")+(st.b>=0?retirer("b",st.b,LIVRES[st.b].titre):"")+st.m.map(x=>`<button class="chip" data-k="m" data-v="${esc(x)}" aria-pressed="true" aria-label="Retirer ${esc(x)}">${esc(x)} <span aria-hidden="true">×</span></button>`).join("")+st.i.map(i=>`<button class="chip" data-k="i" data-v="${esc(i)}" aria-pressed="true" aria-label="Retirer ${esc(i)}">${esc(i)} <span aria-hidden="true">×</span></button>`).join("");
  const c=champ&&$(champ.id);
  if(c&&c.closest("li").dataset.id===champ.de){c.value=champ.v;c.focus({preventScroll:true});c.setSelectionRange(champ.a,champ.b)}
- suivre(y0);
+ camembert();suivre(y0);
 }
+/* camembert tout en bas : ce qui reste à explorer, sans la corbeille */
+const camembert=()=>{
+ const V=R.filter(r=>!bin.has(r.id)),t=V.length,f=V.filter(r=>D.faites.has(r.id)).length,x=t-f;
+ /* une part très petite est agrandie pour rester visible ; les nombres écrits, eux, sont exacts */
+ const min=.025,p=!f?0:!x?1:Math.min(1-min,Math.max(min,f/t)),a=p*2*Math.PI,q=n=>`${(48*Math.sin(n)).toFixed(2)} ${(-48*Math.cos(n)).toFixed(2)}`;
+ const part=(u,v,c)=>`<path fill="${c}" d="M0 0L${q(u)}A48 48 0 ${v-u>Math.PI?1:0} 1 ${q(v)}z"/>`;
+ $("cam").innerHTML=p===0||p===1?`<circle r="48" fill="var(--${p?"fait":"exp"})"/>`:part(a,2*Math.PI,"var(--exp)")+part(0,a,"var(--fait)");
+ $("cr").textContent=x;$("crt").textContent=x>1?"recettes à explorer":"recette à explorer";
+ $("cl1").textContent=`${x} à explorer`;$("cl2").textContent=`${f} déjà faite${f>1?"s":""}`};
 /* Bouton retour du téléphone : chaque chose ouverte ou filtre actif compte pour une étape de l'historique.
    pile = ces étapes, la dernière en premier à défaire ; fond = étapes que l'historique contient vraiment. */
 let pile=[],fond=history.state?.etape||0,recule=false;
@@ -1559,8 +1571,10 @@ document.addEventListener("click",e=>{
    if(st.f===null)st.f=r.s;
    mettre(l,id,n!==r.s0,n!==r.s0?nomsS(n):"");
   }else{const k=l==="etiquettes"?id+"#"+v:id;mettre(l,k,!D[l].has(k),v);
+   /* une favorite a forcément déjà été faite ; l'inverse n'est pas vrai, et l'enlever des favoris n'y change rien */
+   if(l==="favoris"&&D.favoris.has(id)&&!D.faites.has(id))mettre("faites",id,true);
    /* une fois cuisinée, elle quitte « À faire » */
-   if(l==="faites"&&D.faites.has(id)&&D.afaire.has(id))mettre("afaire",id,false)}
+   if((l==="faites"||l==="favoris")&&D[l].has(id)&&D.afaire.has(id))mettre("afaire",id,false)}
   garder();draw();
   if(!stored)toast("Ce navigateur ne peut pas enregistrer tes rangements");
   [...document.querySelectorAll("[data-f]")].find(x=>x.dataset.f===l&&x.dataset.v===v)?.focus({preventScroll:true});
