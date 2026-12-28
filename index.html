@@ -46,6 +46,7 @@ summary::after{content:"";width:9px;height:9px;border:solid;border-width:0 2.5px
 details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
 #ings{max-height:300px;overflow:auto;padding:4px}
 #sel:not(:empty){margin-top:14px}
+#plats{margin-top:18px}.cats{margin:0;font-size:15px;color:var(--soft)}
 .rap{display:flex;gap:8px;margin-top:18px}#filt{flex:none}#filt svg{width:18px;margin-right:-4px}#filt[aria-expanded=true] svg{transform:rotate(180deg)}#etqs{flex:1}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:30px 0 6px}
 h2{font-size:28px;font-weight:800;margin:0;line-height:1.1}
@@ -99,7 +100,7 @@ dialog textarea{display:block;width:100%;height:84px;margin:6px 0 12px;padding:1
 #more{margin:26px 0 0}
 footer{margin-top:56px;background:#e23b2e;color:#fff;padding-block:26px}
 footer p{margin:0;max-width:68ch;font-weight:500}
-@media(max-width:700px){#sais,#books,#etqs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip,#etqs .chip{flex:none;padding-inline:14px}#sais small{display:none}.rap{margin-top:12px;align-items:center}#etqs{margin-left:0;padding-left:4px}#out h3:first-child{margin-top:12px}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:15px}header .in{padding-block:18px 48px}}
+@media(max-width:700px){#sais,#books,#etqs,#plats{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip,#etqs .chip,#plats .chip{flex:none;padding-inline:14px}#sais small{display:none}.rap{margin-top:12px;align-items:center}#etqs{margin-left:0;padding-left:4px}#out h3:first-child{margin-top:12px}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:15px}header .in{padding-block:18px 48px}}
 </style></head><body>
 <header>
 <svg viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -118,8 +119,10 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <div class="bar"><div class="in"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21"/></svg>
 <input id="q" type="search" placeholder="Courgette, feta, soupe…" aria-label="Chercher une recette" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="Effacer la recherche" hidden>×</button></div><div id="sug" role="group" aria-label="Ingrédients à ajouter" hidden></div></div></div>
 <main class="in">
+<div class="row" id="plats" role="group" aria-label="Catégories"></div>
 <div class="rap"><button class="chip fort" id="filt" aria-expanded="false" aria-controls="pan">Filtres<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button><div class="row" id="etqs" role="group" aria-label="Mes étiquettes"></div></div>
 <div id="pan" hidden>
+<fieldset><legend>Végétarien, viande ou poisson</legend><div class="row" id="reg3"></div></fieldset>
 <fieldset><legend>Saison</legend><div class="row" id="sais"></div></fieldset>
 <fieldset id="bf" hidden><legend>Livre ou créateur</legend><div class="row" id="books"></div></fieldset>
 <details id="det"><summary>Tous les ingrédients</summary><div class="row" id="ings"></div></details>
@@ -145,900 +148,903 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <script>
 {
 /* Pour ajouter un livre : un objet de plus dans LIVRES.
-   Une ligne = pages|recette|ingrédients|saisons (P, E, A, H ; vide = toute l'année)|autres mots-clés|numéro du type (facultatif, sert à la recherche : « dessert », « soupe »)
+   Une ligne = pages|recette|ingrédients|saisons (P, E, A, H ; vide = toute l'année)|autres mots-clés|numéro du type (facultatif, sert à la recherche : « dessert », « soupe »)|vide|catégories (lettres de CATS)
    couleur : fond de l'étiquette du livre
    texte : couleur du nom sur l'étiquette (blanc si absent)
    pastille : couleur des soulignés, et rond uni si le livre n'a pas de dessin dans COUV
    incomplet : texte affiché tant qu'il manque des pages de l'index
    chapitres : [première page, numéro du type dans TYPES] */
 const TYPES=["Brunch", "Légumes crus", "Légumes cuits", "Riz, céréales, légumes secs", "Pâtes et nouilles", "Viandes", "Poissons", "Desserts", "Soupes", "Pains, tartes et tourtes"];
+/* Catégories choisies par Johanna : lettre -> [nom, mots à trouver aussi dans la recherche].
+   PLATS = la bande sous la recherche, REGIMES = dans « Filtres » ; une recette peut en avoir plusieurs. */
+const CATS={B:["Petit déjeuner et brunch","brunch"],A:["Apéro et dips","apéro apéritif"],E:["Entrée","entrée"],U:["Crudités","crudités"],S:["Soupe","soupe"],R:["Salade repas","salade repas"],P:["Plat principal","principal"],L:["Accompagnement légumes","accompagnement"],C:["Accompagnement céréales","accompagnement"],T:["Pains et tartes salées",""],D:["Dessert et goûter","dessert goûter"],K:["Sauces et condiments","condiment"],V:["Végétarien","végétarien"],M:["Viande","viande"],F:["Poisson et fruits de mer","poisson"]},PLATS="BAEUSRPLCTDK",REGIMES="VMF";
 const LIVRES=[
 {titre:"Simple",auteur:"Ottolenghi",couleur:"#ffd21f",texte:"#2b1420",pastille:"#ffd21f",chapitres:[[1,0],[25,1],[49,2],[154,3],[176,4],[200,5],[241,6],[266,7]],recettes:`
-6|Œufs braisés aux poireaux et au zaatar|Œufs, Poireaux, Zaatar|AH||
-7|Omelettes à la harissa et au manchego|Œufs, Harissa, Fromage, Manchego|||
-9|Frittata moelleuse aux courgettes|Œufs, Courgettes|E||
-10-11|Toasts briochés, champignons et œufs pochés|Champignons, Œufs|A||
-13|Brouillade de tofu à la harissa|Tofu, Harissa|||
-14|Tartines au beurre d’avocat et tomates en sauce vierge|Avocat, Tomates|E|Sauce vierge à la tomate|
-16|Pain de betterave au chèvre et aux graines|Betteraves, Fromage, Chèvre, Graines|AH||9
-19|Pain de maïs au fromage et au piment|Maïs, Fromage, Piments|||9
-20|Croquettes aux petits pois, à la feta et au zaatar|Petits pois, Fromage, Feta, Zaatar|PE||
-22|Galettes iraniennes aux herbes|Herbes, Épine-vinette|||
-26|Soupe froide de concombre, chou-fleur et gingembre|Concombre, Chou-fleur, Gingembre|E||8
-29|Carpaccio de tomates cœurs de bœuf au gingembre|Tomates, Cébettes (oignons verts), Gingembre|E|Sauce aux cébettes et au gingembre|
-30-31|Raïta de tomates et de concombres|Tomates, Concombre, Yaourt, Citron confit, Piments|E|Caviar de piments|
-31|Tagliatelles de courgettes au thym et aux noix|Courgettes, Thym, Noix|E|Salade|
-33|Salade de tomates aux anchois et aux câpres|Tomates, Anchois, Câpres|E||
-34|Méli-mélo de tomates, échalion au sumac et pignons|Tomates, Échalion, Sumac, Pignons|E|Salade|
-36|Salade fraîcheur au tahin et au zaatar|Tahin, Zaatar|||
-37|Salade verte, sauce fourre-tout|Laitue|PE||
-38|Salade de mâche et de concombre|Mâche, Concombre|PE||
-40|Salade de pastèque, granny smith et citron vert|Pastèque, Pomme, Citron vert|E||
-41|Cresson et radicchio aux pêches, framboises et cinq épices|Cresson, Radicchio, Pêches, Framboises, Cinq épices|E|Salade|
-43|Burrata au basilic, brochettes de raisin grillé|Fromage, Burrata, Basilic, Raisin|EA||
-46|Taboulé de chou-fleur|Chou-fleur|AH||
-47|Salade toute verte aux cébettes et aux herbes|Cébettes (oignons verts), Herbes|PE|Vinaigrette|
-52|Soupe de lentilles corail au curry, tomates et lait de coco|Lentilles, Curry, Tomates, Noix de coco|AH||8
-53|Velouté de courgettes, petits pois et basilic|Courgettes, Petits pois, Basilic|E|Soupe|8
-54-55|Soupe de citrouille au safran et à l’orange|Citrouille, Safran, Orange|AH||8
-56|Courgettes à l’étuvée, ail et origan|Courgettes, Ail, Origan|E||
-57|Écrasé de courgettes à l’ail et aux herbes|Courgettes, Ail, Herbes|E||
-60-61|Courgettes farcies, sauce vierge aux pignons|Courgettes, Pignons|E||
-63|Courgettes et petits pois aux herbes, semoule au lait|Courgettes, Petits pois, Herbes, Semoule|E||
-64|Aubergines rôties aux anchois et à l’origan|Aubergines, Anchois, Origan|E||
-66-67|Aubergines rôties, sauce yaourt et curry|Aubergines, Yaourt, Curry|E||
-68|Tomates cœurs de bœuf grillées, piment, ail et gingembre|Tomates, Piments, Ail, Gingembre|E||
-70|Chaud-froid de tomates cerise au yaourt citronné|Tomates, Yaourt, Citron|E||
-72-73|Tomates, bettes et épinards aux amandes|Tomates, Bettes, Épinards, Amandes|EA||
-75|Poêlée de brocoli et kale à l’ail, cumin et citron vert|Brocolis, Kale, Chou, Ail, Cumin, Citron vert|AH||
-76|Rapini à la sauce soja, ail et cacahuètes|Brocolis, Sauce soja, Ail, Cacahuètes|AH||
-80|Chou rôti à l’estragon et au pecorino|Chou, Estragon, Fromage, Pecorino|AH||
-81|Kale mariné à la moutarde, asperges et fèves|Kale, Chou, Moutarde, Asperges, Fèves|P||
-82-83|Asperges rôties aux amandes, aux câpres et à l’aneth|Asperges, Amandes, Câpres, Aneth|P||
-85|Chou palmier au chorizo et au citron confit|Chou, Chorizo, Citron confit|AH||
-86|Gombos express, sauce aigre-douce|Gombos|E||
-87|Wok de Garry : chou sauté à l’ail et au piment|Chou, Ail, Piments|AH||
-91|Cru-cuit de chou-fleur, grenade et pistaches|Chou-fleur, Grenade, Pistaches|AH|Salade|
-92|Gratin de chou-fleur à la moutarde|Chou-fleur, Moutarde, Fromage|AH||
-94-95|Chou-fleur rôti entier, sauce verte au sésame|Chou-fleur, Sésame|AH||
-98-99|Salade de chou-fleur et d’œufs à la reine|Chou-fleur, Œufs, Curry|AH||
-100|Pois chiches et feuilles de bette au yaourt|Pois chiches, Bettes, Yaourt|EA||
-101|Mijoté de haricots plats à la tomate|Haricots plats, Tomates|E||
-104|Haricots verts et tofu en sauce rouge|Haricots verts, Tofu, Tomates|E||
-106|Guacamole revisité aux saveurs printanières|Avocat, Fèves|P||
-107|Purée de haricots blancs au muhammara|Haricots blancs, Poivrons|E||
-111|Salade de haricots verts aux deux citrons|Haricots verts, Citron|E||
-112|Châtaignes et champignons au zaatar|Châtaignes, Champignons, Zaatar|AH||
-113|Choux de Bruxelles au beurre noisette et à l’ail noir|Choux de Bruxelles, Ail noir|AH||
-116|Carottes nouvelles rôties, harissa et grenade|Carottes, Harissa, Grenade|PA||
-118|Salade de carottes à la cannelle, sauce au yaourt et aux herbes|Carottes, Cannelle, Yaourt, Herbes|||
-119|Butternut rôtie aux lentilles et au gorgonzola|Butternut, Lentilles, Fromage, Gorgonzola|AH|Courge|
-122|Butternut rôtie avec maïs, feta et graines de courge|Butternut, Maïs, Fromage, Feta, Graines|AH|Courge|
-125|Salade de betteraves rôties au yaourt et au citron confit|Betteraves, Yaourt, Citron confit|AH||
-128|Céleri-rave rôti entier|Céleri-rave|AH||
-130|Purée de pommes de terre à l’huile d’olive|Pommes de terre, Huile d’olive|||
-131|Purée de patates douces, sauce aux herbes et au citron vert|Patates douces, Herbes, Citron vert|AH||
-134-135|Pommes de terre en robe des champs, gorgonzola et épinards|Pommes de terre, Épinards, Fromage, Gorgonzola|PA||
-136|Pommes de terre en robe des champs, œufs et sauce au thon|Pommes de terre, Œufs, Thon|||
-138|Frites au four à la feta et à l’origan|Pommes de terre, Fromage, Feta, Origan|||
-139|Pommes de terre sautées au romarin et au sumac|Pommes de terre, Romarin, Sumac|||
-142|Pommes de terre à la harissa et à l’ail confit au four|Pommes de terre, Harissa, Ail|||
-145|Frites de patate douce épicées|Patates douces, Piments|AH||
-146|Salade croquante, laitue et robes des champs|Laitue, Pommes de terre, Harissa, Citron confit|PE|Sauce au citron|
-147|Pommes de terre nouvelles et petits pois à la coriandre|Pommes de terre, Petits pois, Coriandre|PE||
-150-151|Pizza blanche aux pommes de terre, anchois et sauge|Pommes de terre, Anchois, Sauge|||9
-157|Salade de haricots verts au sarrasin|Haricots verts, Sarrasin|E||
-158|Taboulé à ma façon|Semoule, Tomates|E||
-159|Ragoût de lentilles aux aubergines|Lentilles, Aubergines|E||
-162|Boulgour à la tomate, aux aubergines et au yaourt citronné|Boulgour, Tomates, Aubergines, Yaourt, Citron|E||
-164-165|Boulgour aux champignons et à la feta|Boulgour, Champignons, Fromage, Feta|A||
-166-167|Lentilles du Puy au caviar d’aubergine, tomates et yaourt|Lentilles, Aubergines, Tomates, Yaourt|E||
-168|Riz pilaf aux oignons et à l’ail noir|Riz, Oignons, Ail noir|||
-171|Riz à la menthe, à la grenade et aux olives vertes|Riz, Menthe, Grenade, Olives|A|Garniture grenade et olives vertes|
-173|Riz gluant et julienne croustillante|Riz|||
-174|Riz au four aux tomates confites et à l’ail|Riz, Tomates, Ail|E||
-178|Nouilles de riz froides au concombre et au pavot|Nouilles, Concombre, Pavot|E|Salade|
-181|Sobas froides au citron vert, à la cardamome et à l’avocat|Nouilles, Citron vert, Cardamome, Avocat|||
-183|Salade de spaghettis de mer au sésame|Spaghettis de mer, Sésame, Tahin||Vinaigrette au tahin|
-184-185|Pâtes à la sicilienne|Pâtes, Aubergines, Tomates|E||
-187|Tagliatelles piquantes aux tomates cerise|Pâtes, Tomates, Piments|E||
-188|Pappardelle aux olives noires, câpres et harissa à la rose|Pâtes, Olives, Câpres, Harissa|||
-191|Gigli aux pois chiches et au zaatar|Pâtes, Pois chiches, Zaatar|||
-193|Risoni aux crevettes, tomates et feta marinée|Pâtes, Crevettes, Tomates, Fromage, Feta|E||
-194|Trofie au basilic et aux pistaches|Pâtes, Basilic, Pistaches, Fromage|E||
-197|Spaghettis à la salicorne et aux anchois|Pâtes, Salicorne, Anchois|E||
-198|Gnocchis à la romaine|Semoule, Fromage|||
-204|Boulettes d’agneau à la feta|Agneau, Fromage, Feta|||
-205|Salade au bœuf et au basilic|Bœuf, Basilic|E||
-206-207|Parmentier d’agneau au sésame|Agneau, Sésame||Sauce sésame|
-208-209|Noisettes d’agneau aux amandes et à la fleur d’oranger|Agneau, Amandes, Fleur d’oranger|||
-212-213|Pain de viande, agneau, tahin et tomates|Agneau, Tahin, Tomates|E||
-214|Arayes d’agneau au tahin et au sumac|Agneau, Tahin, Sumac, Fromage|||
-215|Épaule d’agneau confite|Agneau|||
-217|Bouchées d’agneau à la pistache, sauce au yaourt et au sumac|Agneau, Pistaches, Yaourt, Sumac||Boulettes|
-218|Parmentier d’agneau épicé aux haricots blancs|Agneau, Haricots blancs|AH||
-219|Poulet rôti d’Arnold|Poulet, Châtaignes|AH||
-220|Boulettes de bœuf au citron et au céleri|Bœuf, Citron, Céleri-rave|AH||
-221|Boulettes de bœuf à la ricotta et à l’origan|Bœuf, Fromage, Ricotta, Origan|||
-224-225|Faux-filet épicé, sauce poivron-citron|Bœuf, Poivrons, Citron, Harissa|E||
-227|Poulet rôti au citron|Poulet, Citron|||
-229|Cuisses de poulet Marbella|Poulet|||
-230|Poulet au miso, gingembre et citron vert|Poulet, Miso, Gingembre, Citron vert|||
-231|Porc sauté au gingembre, cébettes et aubergines|Porc, Gingembre, Cébettes (oignons verts), Aubergines|E||
-235|Aiguillettes de poulet panées aux graines|Poulet, Graines|||
-236-237|Mijoté de poulet au chocolat et croustillant de maïs|Poulet, Chocolat, Maïs|AH||
-243|Tartare de truite au beurre noisette et aux pistaches|Truite, Poisson, Pistaches|||
-244-245|Filet de maquereau, sauce vierge pistache et cardamome|Maquereau, Poisson, Pistaches, Cardamome, Tomates|E||
-246|Saumon grillé, sauce aux pignons|Saumon, Poisson, Pignons|||
-248-249|Truite rôtie, sauce vierge tomates, orange et épine-vinette|Truite, Poisson, Tomates, Orange, Épine-vinette|E||
-250|Flétan à la tomate et au piment, sauce sésame|Flétan, Poisson, Tomates, Piments, Sésame|E||
-252|Bâtonnets de poisson à la noix de coco|Poisson, Noix de coco|||
-254|Tacos aux croquettes de poisson et à la mangue|Poisson, Mangue|||
-257|Croquettes de poisson fumé au panais|Poisson, Panais|AH||
-258|Salade de légumes et de gambas grillés|Crevettes, Maïs, Tomates|E|Vinaigrette|
-259|Ragoût d’encornets au poivron rouge|Encornets, Poivrons|E||
-260-261|Bar rôti au soja et au gingembre|Bar, Poisson, Sauce soja, Gingembre|||
-262|Pétales de cabillaud, pois chiches et harissa|Cabillaud, Poisson, Pois chiches, Harissa|||
-263|Croquettes de crevettes au maïs|Crevettes, Maïs|E||
-268-269|Cheesecake sucré-salé à la cerise|Cerises|E||
-271|Crème aux œufs fraise-rhubarbe|Œufs, Fraises, Rhubarbe|P||
-272|Verrines de fraises rôties au sumac et yaourt égoutté|Fraises, Sumac, Yaourt|PE||
-274|Financier mûre-prune au laurier|Mûres, Prunes, Laurier, Amandes|EA|Gâteau|
-276|Cake aux myrtilles, citron et amandes|Myrtilles, Citron, Amandes|E|Gâteau|
-278|Clafoutis aux figues et au thym|Figues, Thym|EA||
-280-281|Cheesecake sans cuisson au miel et au yaourt|Miel, Yaourt|||
-283|Gâteau pêche-framboise aux noisettes|Pêches, Framboises, Noisettes|E||
-285|Gâteau aux pommes et aux épices|Pomme, Épices|AH||
-286-287|Roulés noisette, sésame et Nutella|Noisettes, Sésame, Chocolat|||
-288|Barres chocolatées à la menthe et à la pistache|Chocolat, Menthe, Pistaches|||
-290-291|Bruns de Bâle|Chocolat|||
-292-293|Semifreddo à la framboise|Framboises|E||
+6|Œufs braisés aux poireaux et au zaatar|Œufs, Poireaux, Zaatar|AH||||BV
+7|Omelettes à la harissa et au manchego|Œufs, Harissa, Fromage, Manchego|||||BV
+9|Frittata moelleuse aux courgettes|Œufs, Courgettes|E||||BPV
+10-11|Toasts briochés, champignons et œufs pochés|Champignons, Œufs|A||||BV
+13|Brouillade de tofu à la harissa|Tofu, Harissa|||||BV
+14|Tartines au beurre d’avocat et tomates en sauce vierge|Avocat, Tomates|E|Sauce vierge à la tomate|||BEV
+16|Pain de betterave au chèvre et aux graines|Betteraves, Fromage, Chèvre, Graines|AH||9||TBV
+19|Pain de maïs au fromage et au piment|Maïs, Fromage, Piments|||9||TBV
+20|Croquettes aux petits pois, à la feta et au zaatar|Petits pois, Fromage, Feta, Zaatar|PE||||BAEV
+22|Galettes iraniennes aux herbes|Herbes, Épine-vinette|||||BPV
+26|Soupe froide de concombre, chou-fleur et gingembre|Concombre, Chou-fleur, Gingembre|E||8||SV
+29|Carpaccio de tomates cœurs de bœuf au gingembre|Tomates, Cébettes (oignons verts), Gingembre|E|Sauce aux cébettes et au gingembre|||EUV
+30-31|Raïta de tomates et de concombres|Tomates, Concombre, Yaourt, Citron confit, Piments|E|Caviar de piments|||LEUV
+31|Tagliatelles de courgettes au thym et aux noix|Courgettes, Thym, Noix|E|Salade|||EULV
+33|Salade de tomates aux anchois et aux câpres|Tomates, Anchois, Câpres|E||||EULF
+34|Méli-mélo de tomates, échalion au sumac et pignons|Tomates, Échalion, Sumac, Pignons|E|Salade|||EULV
+36|Salade fraîcheur au tahin et au zaatar|Tahin, Zaatar|||||EULV
+37|Salade verte, sauce fourre-tout|Laitue|PE||||LVU
+38|Salade de mâche et de concombre|Mâche, Concombre|PE||||LVU
+40|Salade de pastèque, granny smith et citron vert|Pastèque, Pomme, Citron vert|E||||EUV
+41|Cresson et radicchio aux pêches, framboises et cinq épices|Cresson, Radicchio, Pêches, Framboises, Cinq épices|E|Salade|||EUV
+43|Burrata au basilic, brochettes de raisin grillé|Fromage, Burrata, Basilic, Raisin|EA||||EV
+46|Taboulé de chou-fleur|Chou-fleur|AH||||LEUV
+47|Salade toute verte aux cébettes et aux herbes|Cébettes (oignons verts), Herbes|PE|Vinaigrette|||EULV
+52|Soupe de lentilles corail au curry, tomates et lait de coco|Lentilles, Curry, Tomates, Noix de coco|AH||8||SV
+53|Velouté de courgettes, petits pois et basilic|Courgettes, Petits pois, Basilic|E|Soupe|8||SV
+54-55|Soupe de citrouille au safran et à l’orange|Citrouille, Safran, Orange|AH||8||SV
+56|Courgettes à l’étuvée, ail et origan|Courgettes, Ail, Origan|E||||LV
+57|Écrasé de courgettes à l’ail et aux herbes|Courgettes, Ail, Herbes|E||||ALV
+60-61|Courgettes farcies, sauce vierge aux pignons|Courgettes, Pignons|E||||PEV
+63|Courgettes et petits pois aux herbes, semoule au lait|Courgettes, Petits pois, Herbes, Semoule|E||||PV
+64|Aubergines rôties aux anchois et à l’origan|Aubergines, Anchois, Origan|E||||ELF
+66-67|Aubergines rôties, sauce yaourt et curry|Aubergines, Yaourt, Curry|E||||ELV
+68|Tomates cœurs de bœuf grillées, piment, ail et gingembre|Tomates, Piments, Ail, Gingembre|E||||ELV
+70|Chaud-froid de tomates cerise au yaourt citronné|Tomates, Yaourt, Citron|E||||ELV
+72-73|Tomates, bettes et épinards aux amandes|Tomates, Bettes, Épinards, Amandes|EA||||LV
+75|Poêlée de brocoli et kale à l’ail, cumin et citron vert|Brocolis, Kale, Chou, Ail, Cumin, Citron vert|AH||||LV
+76|Rapini à la sauce soja, ail et cacahuètes|Brocolis, Sauce soja, Ail, Cacahuètes|AH||||LV
+80|Chou rôti à l’estragon et au pecorino|Chou, Estragon, Fromage, Pecorino|AH||||LV
+81|Kale mariné à la moutarde, asperges et fèves|Kale, Chou, Moutarde, Asperges, Fèves|P||||LEV
+82-83|Asperges rôties aux amandes, aux câpres et à l’aneth|Asperges, Amandes, Câpres, Aneth|P||||LEV
+85|Chou palmier au chorizo et au citron confit|Chou, Chorizo, Citron confit|AH||||LPM
+86|Gombos express, sauce aigre-douce|Gombos|E||||LV
+87|Wok de Garry : chou sauté à l’ail et au piment|Chou, Ail, Piments|AH||||LV
+91|Cru-cuit de chou-fleur, grenade et pistaches|Chou-fleur, Grenade, Pistaches|AH|Salade|||LEUV
+92|Gratin de chou-fleur à la moutarde|Chou-fleur, Moutarde, Fromage|AH||||LPV
+94-95|Chou-fleur rôti entier, sauce verte au sésame|Chou-fleur, Sésame|AH||||PLV
+98-99|Salade de chou-fleur et d’œufs à la reine|Chou-fleur, Œufs, Curry|AH||||REV
+100|Pois chiches et feuilles de bette au yaourt|Pois chiches, Bettes, Yaourt|EA||||PLV
+101|Mijoté de haricots plats à la tomate|Haricots plats, Tomates|E||||LPV
+104|Haricots verts et tofu en sauce rouge|Haricots verts, Tofu, Tomates|E||||PV
+106|Guacamole revisité aux saveurs printanières|Avocat, Fèves|P||||AEV
+107|Purée de haricots blancs au muhammara|Haricots blancs, Poivrons|E||||AEV
+111|Salade de haricots verts aux deux citrons|Haricots verts, Citron|E||||LEV
+112|Châtaignes et champignons au zaatar|Châtaignes, Champignons, Zaatar|AH||||LV
+113|Choux de Bruxelles au beurre noisette et à l’ail noir|Choux de Bruxelles, Ail noir|AH||||LV
+116|Carottes nouvelles rôties, harissa et grenade|Carottes, Harissa, Grenade|PA||||LV
+118|Salade de carottes à la cannelle, sauce au yaourt et aux herbes|Carottes, Cannelle, Yaourt, Herbes|||||LEV
+119|Butternut rôtie aux lentilles et au gorgonzola|Butternut, Lentilles, Fromage, Gorgonzola|AH|Courge|||PLV
+122|Butternut rôtie avec maïs, feta et graines de courge|Butternut, Maïs, Fromage, Feta, Graines|AH|Courge|||LV
+125|Salade de betteraves rôties au yaourt et au citron confit|Betteraves, Yaourt, Citron confit|AH||||ELV
+128|Céleri-rave rôti entier|Céleri-rave|AH||||PLV
+130|Purée de pommes de terre à l’huile d’olive|Pommes de terre, Huile d’olive|||||LV
+131|Purée de patates douces, sauce aux herbes et au citron vert|Patates douces, Herbes, Citron vert|AH||||LV
+134-135|Pommes de terre en robe des champs, gorgonzola et épinards|Pommes de terre, Épinards, Fromage, Gorgonzola|PA||||PLV
+136|Pommes de terre en robe des champs, œufs et sauce au thon|Pommes de terre, Œufs, Thon|||||PF
+138|Frites au four à la feta et à l’origan|Pommes de terre, Fromage, Feta, Origan|||||LAV
+139|Pommes de terre sautées au romarin et au sumac|Pommes de terre, Romarin, Sumac|||||LV
+142|Pommes de terre à la harissa et à l’ail confit au four|Pommes de terre, Harissa, Ail|||||LV
+145|Frites de patate douce épicées|Patates douces, Piments|AH||||LAV
+146|Salade croquante, laitue et robes des champs|Laitue, Pommes de terre, Harissa, Citron confit|PE|Sauce au citron|||LV
+147|Pommes de terre nouvelles et petits pois à la coriandre|Pommes de terre, Petits pois, Coriandre|PE||||LV
+150-151|Pizza blanche aux pommes de terre, anchois et sauge|Pommes de terre, Anchois, Sauge|||9||TPAF
+157|Salade de haricots verts au sarrasin|Haricots verts, Sarrasin|E||||LCV
+158|Taboulé à ma façon|Semoule, Tomates|E||||CEV
+159|Ragoût de lentilles aux aubergines|Lentilles, Aubergines|E||||PV
+162|Boulgour à la tomate, aux aubergines et au yaourt citronné|Boulgour, Tomates, Aubergines, Yaourt, Citron|E||||PCV
+164-165|Boulgour aux champignons et à la feta|Boulgour, Champignons, Fromage, Feta|A||||PCV
+166-167|Lentilles du Puy au caviar d’aubergine, tomates et yaourt|Lentilles, Aubergines, Tomates, Yaourt|E||||PV
+168|Riz pilaf aux oignons et à l’ail noir|Riz, Oignons, Ail noir|||||CV
+171|Riz à la menthe, à la grenade et aux olives vertes|Riz, Menthe, Grenade, Olives|A|Garniture grenade et olives vertes|||CV
+173|Riz gluant et julienne croustillante|Riz|||||CV
+174|Riz au four aux tomates confites et à l’ail|Riz, Tomates, Ail|E||||CV
+178|Nouilles de riz froides au concombre et au pavot|Nouilles, Concombre, Pavot|E|Salade|||RPV
+181|Sobas froides au citron vert, à la cardamome et à l’avocat|Nouilles, Citron vert, Cardamome, Avocat|||||RPV
+183|Salade de spaghettis de mer au sésame|Spaghettis de mer, Sésame, Tahin||Vinaigrette au tahin|||ELV
+184-185|Pâtes à la sicilienne|Pâtes, Aubergines, Tomates|E||||PV
+187|Tagliatelles piquantes aux tomates cerise|Pâtes, Tomates, Piments|E||||PV
+188|Pappardelle aux olives noires, câpres et harissa à la rose|Pâtes, Olives, Câpres, Harissa|||||PV
+191|Gigli aux pois chiches et au zaatar|Pâtes, Pois chiches, Zaatar|||||PV
+193|Risoni aux crevettes, tomates et feta marinée|Pâtes, Crevettes, Tomates, Fromage, Feta|E||||PF
+194|Trofie au basilic et aux pistaches|Pâtes, Basilic, Pistaches, Fromage|E||||PV
+197|Spaghettis à la salicorne et aux anchois|Pâtes, Salicorne, Anchois|E||||PF
+198|Gnocchis à la romaine|Semoule, Fromage|||||PV
+204|Boulettes d’agneau à la feta|Agneau, Fromage, Feta|||||PAM
+205|Salade au bœuf et au basilic|Bœuf, Basilic|E||||RPM
+206-207|Parmentier d’agneau au sésame|Agneau, Sésame||Sauce sésame|||PM
+208-209|Noisettes d’agneau aux amandes et à la fleur d’oranger|Agneau, Amandes, Fleur d’oranger|||||PM
+212-213|Pain de viande, agneau, tahin et tomates|Agneau, Tahin, Tomates|E||||PM
+214|Arayes d’agneau au tahin et au sumac|Agneau, Tahin, Sumac, Fromage|||||PM
+215|Épaule d’agneau confite|Agneau|||||PM
+217|Bouchées d’agneau à la pistache, sauce au yaourt et au sumac|Agneau, Pistaches, Yaourt, Sumac||Boulettes|||PAM
+218|Parmentier d’agneau épicé aux haricots blancs|Agneau, Haricots blancs|AH||||PM
+219|Poulet rôti d’Arnold|Poulet, Châtaignes|AH||||PM
+220|Boulettes de bœuf au citron et au céleri|Bœuf, Citron, Céleri-rave|AH||||PM
+221|Boulettes de bœuf à la ricotta et à l’origan|Bœuf, Fromage, Ricotta, Origan|||||PM
+224-225|Faux-filet épicé, sauce poivron-citron|Bœuf, Poivrons, Citron, Harissa|E||||PM
+227|Poulet rôti au citron|Poulet, Citron|||||PM
+229|Cuisses de poulet Marbella|Poulet|||||PM
+230|Poulet au miso, gingembre et citron vert|Poulet, Miso, Gingembre, Citron vert|||||PM
+231|Porc sauté au gingembre, cébettes et aubergines|Porc, Gingembre, Cébettes (oignons verts), Aubergines|E||||PM
+235|Aiguillettes de poulet panées aux graines|Poulet, Graines|||||PM
+236-237|Mijoté de poulet au chocolat et croustillant de maïs|Poulet, Chocolat, Maïs|AH||||PM
+243|Tartare de truite au beurre noisette et aux pistaches|Truite, Poisson, Pistaches|||||EF
+244-245|Filet de maquereau, sauce vierge pistache et cardamome|Maquereau, Poisson, Pistaches, Cardamome, Tomates|E||||PF
+246|Saumon grillé, sauce aux pignons|Saumon, Poisson, Pignons|||||PF
+248-249|Truite rôtie, sauce vierge tomates, orange et épine-vinette|Truite, Poisson, Tomates, Orange, Épine-vinette|E||||PF
+250|Flétan à la tomate et au piment, sauce sésame|Flétan, Poisson, Tomates, Piments, Sésame|E||||PF
+252|Bâtonnets de poisson à la noix de coco|Poisson, Noix de coco|||||PF
+254|Tacos aux croquettes de poisson et à la mangue|Poisson, Mangue|||||PF
+257|Croquettes de poisson fumé au panais|Poisson, Panais|AH||||PEF
+258|Salade de légumes et de gambas grillés|Crevettes, Maïs, Tomates|E|Vinaigrette|||RPF
+259|Ragoût d’encornets au poivron rouge|Encornets, Poivrons|E||||PF
+260-261|Bar rôti au soja et au gingembre|Bar, Poisson, Sauce soja, Gingembre|||||PF
+262|Pétales de cabillaud, pois chiches et harissa|Cabillaud, Poisson, Pois chiches, Harissa|||||PF
+263|Croquettes de crevettes au maïs|Crevettes, Maïs|E||||PEAF
+268-269|Cheesecake sucré-salé à la cerise|Cerises|E||||D
+271|Crème aux œufs fraise-rhubarbe|Œufs, Fraises, Rhubarbe|P||||D
+272|Verrines de fraises rôties au sumac et yaourt égoutté|Fraises, Sumac, Yaourt|PE||||D
+274|Financier mûre-prune au laurier|Mûres, Prunes, Laurier, Amandes|EA|Gâteau|||D
+276|Cake aux myrtilles, citron et amandes|Myrtilles, Citron, Amandes|E|Gâteau|||D
+278|Clafoutis aux figues et au thym|Figues, Thym|EA||||D
+280-281|Cheesecake sans cuisson au miel et au yaourt|Miel, Yaourt|||||D
+283|Gâteau pêche-framboise aux noisettes|Pêches, Framboises, Noisettes|E||||D
+285|Gâteau aux pommes et aux épices|Pomme, Épices|AH||||D
+286-287|Roulés noisette, sésame et Nutella|Noisettes, Sésame, Chocolat|||||D
+288|Barres chocolatées à la menthe et à la pistache|Chocolat, Menthe, Pistaches|||||D
+290-291|Bruns de Bâle|Chocolat|||||D
+292-293|Semifreddo à la framboise|Framboises|E||||D
 `},
 {titre:"Comfort",auteur:"Ottolenghi",couleur:"#b3266f",pastille:"#f58a3c",recettes:`
-22|Dutch baby aux tomates rôties|Œufs, Tomates, Fromage|E|Crêpe|0
-25|Œufs et cresson au pesto|Œufs, Cresson, Pistaches|P|Pesto|0
-26|Sambal aux œufs façon chakchouka|Œufs, Tomates, Ail|E||0
-29|Frittata de poireaux, tomates et curcuma|Œufs, Poireaux, Tomates, Curcuma, Piments||Zhoug|0
-30-31|Tortang talong (omelette à l’aubergine)|Œufs, Aubergines, Tomates, Tahin, Yaourt, Harissa, Agneau|E|Sauce au tahin|0
-34|Œufs vapeur aux crevettes et à la ciboulette|Œufs, Crevettes, Ciboulette|||0
-39|Crêpes, recette de base|Œufs||Pancakes|0
-40|Crêpes et pâte à tartiner sésame-noisettes|Noisettes, Sésame, Praliné, Œufs, Chocolat|||0
-42|Crêpes au curry et fromage|Poulet, Curry, Fromage, Œufs, Haricots secs, Jambon|||0
-44|Crêpes au citron, mascarpone et thym|Citron, Mascarpone, Thym, Œufs|||0
-46|Pancakes de polenta et salade de maïs aux épices|Polenta, Maïs, Cacahuètes|E||0
-49|Pancakes pleins de trous|Semoule, Noix de pécan|||0
-53|Soupe d’aubergines, tomates et poivrons rôtis|Aubergines, Tomates, Poivrons, Ail|E||8
-54|Mulligatawny|Poulet, Poivrons, Riz, Tomates, Carottes, Crème de coco, Lentilles||Soupe tadka|8
-55|Soupe de pois cassés et jambon|Pois cassés, Jambon, Porc, Petits pois, Menthe, Tomates, Carottes|AH|Salsa aux petits pois et menthe|8
-58|Soupe aux boulettes de matzo|Œufs, Poulet, Hawaij|AH|Bouillon de volaille, Mélange d’épices hawaji|8
-61|Soupe au pain, fromage et chou vert|Pain, Fromage, Chou, Anchois|AH|Poisson|8
-62|Houmous|Pois chiches, Tahin, Piments|||3
-63|Houmous de pois chiches et fenouil|Pois chiches, Fenouil, Tomates, Olives, Poivrons|E|Garniture tomates, olives et poivron|3
-68|Beignets de riz au fromage|Riz, Fromage, Petits pois, Piments, Miel||Dip piment-miel|3
-69|Falafels de haricots mungo et dip au kimchi|Haricots mungo, Chou, Kimchi|||3
-72|Pakoras de chou-fleur et butternut|Chou-fleur, Butternut, Tamarin|AH|Courge, sauce au tamarin|2
-76|Beignets de crevettes à la malaisienne (cucur udang)|Crevettes, Piments, Gingembre||Dip au piment et gingembre|6
-78|Sando au poulet et mayonnaise à la harissa|Poulet, Pain, Harissa, Yaourt, Chou||Sandwich, yaourt aux épices|5
-80|Galettes de saumon et sauce rémoulade façon chermoula|Saumon, Poisson, Patates douces, Pommes de terre||Mayonnaise|6
-83|Boulettes de viande au nuoc cham, concombre et menthe|Porc, Riz, Concombre, Menthe, Piments|E||5
-86|Caponata au céleri et à la burrata|Céleri, Burrata, Fromage, Olives, Tomates, Aubergines|E||2
-87|Crème d’aubergine fumée façon salade César|Aubergines, Radis, Poivrons, Yaourt, Moutarde, Sirop d’érable, Ail, Anchois, Fromage, Laitue|E|Croûtons à la moutarde et au sirop d’érable, pain, Poisson, dip|2
-91|Salade de courgettes confites et saumon|Courgettes, Saumon, Poisson, Roquette, Pignons, Échalotes|E|Pickles d’échalotes marinées|6
-92|Vermicelles de riz et poisson au curcuma, aneth et oignons verts|Nouilles, Poisson, Curcuma, Aneth, Cébettes (oignons verts), Piments, Cacahuètes, Citron vert||Nuoc cham|4
-93|Aubergines à la vapeur|Aubergines, Tahin|E||2
-97|Épinards et artichauts « à la crème »|Épinards, Artichauts, Tofu, Piments, Câpres|P|Végan|2
-98|Ragù de champignons|Champignons, Céleri|A||2
-101|Haricots blancs aux tomates cerises rôties|Haricots blancs, Tomates, Yaourt|E||3
-102|Toasts aux haricots verts braisés|Haricots verts, Tomates, Pain, Fromage, Mascarpone|E||2
-105|Céleri-rave rôti et crème au gorgonzola|Céleri-rave, Fromage, Gorgonzola, Poivrons, Ail|AH||2
-106|Carottes rôties et dukkah aux feuilles de curry|Carottes, Noix de cajou, Feuilles de curry, Yaourt, Amandes, Cacahuètes|||2
-109|Chou-rave braisé au beurre et chimichurri aux olives|Chou-rave, Olives, Câpres, Haricots secs|EA||2
-110|Choux de Bruxelles « brûlés » à l’huile d’olive et au citron|Choux de Bruxelles, Citron, Ail, Huile d’olive|AH||2
-115|Betteraves rôties, vinaigrette à l’estragon et tarator aux noix|Betteraves, Noix, Estragon|AH|Salade|2
-116|Panais rôtis au parmesan et au poivre|Panais, Fromage, Parmesan|AH||2
-121|Poulet rôti avec la marinade de tante Pauline|Poulet, Citron vert, Lait de coco|||5
-122|Poulet aux épices de Steph|Poulet, Piments||Mélange d’épices|5
-124-125|Riz au lait de coco, sauce aux cacahuètes et relish au concombre|Riz, Cacahuètes, Concombre, Lait de coco|E||3
-125|Poulet mariné aux épices|Poulet|||5
-128|Poulet rôti et dukkah aux feuilles de curry|Poulet, Noix de cajou, Feuilles de curry, Ail, Cacahuètes|||5
-132|Poulet chasseur en version été, salsa aux herbes|Poulet, Tomates, Olives, Herbes, Pain, Ciboulette, Menthe|E||5
-133|Riz au citron et boulettes de fromage, beurre au piment|Riz, Citron, Fromage, Ricotta, Olives, Piments|||3
-136|Blancs de poulet pochés à l’asiatique, chou chinois et cacahuètes au rayu|Poulet, Chou chinois, Cacahuètes, Piments, Chou|AH||5
-139|Pain de viande shawarma aux oignons caramélisés|Oignons, Yaourt, Grenade, Courgettes, Agneau|E|Yaourt à la grenade|5
-140|Chou hispi rôti et beurre de miso|Chou, Miso|PE||2
-144|Chou-fleur rôti aux épices hawaij et sauce gribiche|Chou-fleur, Œufs, Hawaij|AH|Mélange d’épices hawaji|2
-146|Riz au fromage, gombos et tomates|Riz, Fromage, Gombos, Tomates|E||3
-148|Fenouil et cabillaud braisés aux haricots et beurre ’nduja|Cabillaud, Poisson, Fenouil, ’Nduja, Ail, Haricots secs|A||6
-153|Saumon rôti alla puttanesca|Saumon, Poisson, Tomates, Olives, Ail, Anchois, Câpres, Haricots verts|E|Salsa, huile parfumée|6
-157|Dahl de lentilles corail, pommes de terre et fenouil|Lentilles, Pommes de terre, Fenouil, Tomates, Lait de coco, Haricots mungo|AH||3
-158|Oyakodon|Poulet, Œufs, Riz, Gingembre|||5
-162|Poitrine de porc braisée à la sauce soja, œufs et tofu|Porc, Œufs, Tofu, Sauce soja, Ail|||5
-164|Ragoût de butternut au tamarin et lait de coco|Butternut, Tamarin, Ail, Lait de coco|AH|Courge|2
-165|Pains plats au cumin et à la coriandre|Pain, Cumin, Coriandre|||9
-169|Curry de crevettes et asperges au curcuma frais et au poivre|Crevettes, Asperges, Curcuma, Concombre, Piments, Lait de coco, Curry, Gingembre|P|Relish au concombre|6
-170|Curry de thon à la citronnelle et au galanga|Thon, Poisson, Citronnelle, Galanga, Pak choï, Lait de coco, Curry|||6
-174|Curry de poulet et feuilles de combava aux nouilles|Poulet, Nouilles, Combava, Lait de coco, Curry, Germes de soja, Haricots verts|||5
-176|Boulettes de poulet, pommes de terre et citron|Poulet, Pommes de terre, Citron, Yaourt, Ail||Sauce au yaourt|5
-179|Agneau braisé aux haricots blancs et au yaourt|Agneau, Haricots blancs, Tomates, Yaourt, Ail|AH||5
-181|Saucisses aux lentilles et crème à la moutarde|Saucisses, Lentilles, Moutarde, Poivrons|AH||5
-184|Nouilles au thé vert, avocat et radis|Nouilles, Thé vert, Avocat, Radis, Citron, Sauce soja|P|Radis marinés au saké, sauce citron-soja|4
-187|Nasi goreng aux crevettes et haricots verts|Riz, Crevettes, Haricots verts, Œufs, Piments|E||3
-188|Ramen express aux champignons|Nouilles, Champignons, Cébettes (oignons verts)|A|Sauce aux oignons verts|4
-191|Poisson et riz au gingembre|Poisson, Riz, Gingembre, Cébettes (oignons verts), Piments||Dip au piment et gingembre|6
-192|Tofu froid et vinaigrette épicée au sésame|Tofu, Sésame||Sauce|3
-194|Congee au poulet|Poulet, Riz, Oignons, Germes de soja, Gingembre|||3
-196|Mapo tofu aux champignons et kimchi|Tofu, Champignons, Kimchi, Cébettes (oignons verts)|A||2
-201|Pâtes au pesto, haricots grillés et pommes de terre|Pâtes, Pommes de terre, Pignons, Basilic, Fromage, Haricots verts|E||4
-202|Orecchiette aux oignons caramélisés, noisettes grillées et feuilles de sauge frites|Pâtes, Oignons, Noisettes, Sauge|AH||4
-205|Linguine au beurre miso, shiitake et épinards|Pâtes, Champignons, Shiitake, Épinards, Miso|PA||4
-206|Rigatoni al ragù bianco|Pâtes, Porc, Pommes de terre, Anchois, Bœuf||Poisson|4
-207|Pâtes à la bolognaise d’Helen|Pâtes, Porc, Concombre||Pappardelle|4
-210-211|Boulettes de viande Stroganoff|Porc, Pâtes, Bœuf, Champignons||Pappardelle, Linguine|5
-213|Poulet en cocotte à l’orzo et aux cèpes|Poulet, Pâtes, Champignons, Cèpes, Piments, Ail|A||5
-214|Lasagnes aux courgettes et fenouil|Pâtes, Courgettes, Fenouil, Fromage, Ricotta, Cébettes (oignons verts), Câpres|E||4
-215|Lasagnes au ragù de saucisse pour un repas solo|Pâtes, Saucisses, Tomates, Fromage|||4
-218|Pâtes au four aux tomates et aubergines|Pâtes, Tomates, Aubergines, Ail|E||4
-220|Sauté de dinde « rags-to-riches » et polenta|Dinde, Polenta|||5
-223|Polenta gratinée aux courgettes et harissa verte|Polenta, Courgettes, Harissa, Poivrons, Fromage|E||3
-224|Salade de pommes de terre de Verena|Pommes de terre, Pancetta, Concombre|||2
-227|Frites maison à l’indonésienne|Pommes de terre, Piments, Ail||Mayonnaise|2
-228|Pommes de terre croustillantes au romarin et au zaatar|Pommes de terre, Romarin, Zaatar|||2
-231|Aligot à l’ail et poireaux rôtis au thym|Pommes de terre, Poireaux, Fromage, Ail, Thym, Cébettes (oignons verts)|AH||2
-232|Gratin de pommes de terre, fenouil et saumon fumé|Pommes de terre, Fenouil, Saumon, Poisson, Citron|AH|Beurre citronné|2
-234|Pommes de terre et aubergines rôties, sauce verte au tahin|Pommes de terre, Aubergines, Tahin, Chou rouge, Menthe|E|Pickles express de chou rouge|2
-238-239|Börek aux épinards|Épinards, Fromage, Ricotta, Pignons, Tahin, Tomates, Harissa, Pâte filo|PA|Sauce tomate à la harissa, sauce au tahin|9
-242-243|Butteries au fromage et oignons verts|Fromage, Cébettes (oignons verts)||Petits pains|9
-246|Roulés à la saucisse et sauce moutarde au miel|Saucisses, Moutarde, Miel, Pâte feuilletée|||9
-249|Demi-lunes aux pommes de terre, fromage et chermoula|Pommes de terre, Fromage, Olives, Pâte feuilletée, Fromage frais||Cream cheese|9
-252-253|Tourte au bœuf, ail noir et baharat|Bœuf, Ail noir, Navets, Pommes de terre, Tomates, Olives, Pâte feuilletée, Ail|AH||9
-254|Rugelachs aux poireaux, fromage et zaatar|Poireaux, Fromage, Zaatar, Fromage frais|AH|Cream cheese|9
-256-257|Tarte aux tomates rôties, fromage et pâte Marmite|Tomates, Fromage, Ail, Fromage frais|E|Cream cheese|9
-260|Fish pie « bohème »|Poisson, Tomates, Céleri, Haricots blancs, Fenouil, Pâte filo, Fruits de mer||Purée de céleri et haricots blancs, tourte|6
-263|Pain aux épinards et asperges|Pain, Épinards, Asperges, Cresson, Fromage|P||9
-264|Pain express aux carottes et vadouvan|Pain, Carottes, Vadouvan, Yaourt|||9
-266-267|Bread rolls|Pain||Petits pains|9
-273|Pudding de flocons d’avoine à la cannelle, banane et fraises|Flocons d’avoine, Cannelle, Banane, Fraises|PE||7
-274|Biscuits sans gluten au chocolat blanc caramélisé et noix de macadamia|Chocolat, Noix de macadamia, Flocons d’avoine||Cookies|7
-277|Baked custard servie en affogato|Œufs, Noix de coco, Café||Crème, Meringue|7
-280|Mess au citron, myrtilles, pâte à kataifi et meringue|Citron, Myrtilles, Yaourt|E|Crème au yaourt|7
-282-283|Chocolate ripple cake|Chocolat, Fraises|PE|Gâteau|7
-286|Mousse au chocolat et caramel à l’orange|Chocolat, Orange, Œufs|||7
-289|Gâteau aux pommes, mûres et gingembre|Pomme, Mûres, Gingembre|A||7
-290-291|Gâteau hollandais aux pommes|Pomme, Amandes|AH||7
-295|Gâteau marbré-souvenir d’enfance de Verena|Chocolat|||7
-296|Cheesecake sans pâte et compote de prunes|Prunes, Yaourt|EA||7
-298|Gâteau texan végan|Chocolat|||7
-300-301|Kaiserschmarrn|Prunes|EA|Pancakes|7
-302|Cookies au chocolat façon brownies, fourrés d’une crème au tahin et halva|Chocolat, Tahin, Halva, Mascarpone||Biscuits|7
-305|Pudding malté aux figues|Figues, Chocolat, Malt|||7
+22|Dutch baby aux tomates rôties|Œufs, Tomates, Fromage|E|Crêpe|0||BPV
+25|Œufs et cresson au pesto|Œufs, Cresson, Pistaches|P|Pesto|0||BV
+26|Sambal aux œufs façon chakchouka|Œufs, Tomates, Ail|E||0||BPV
+29|Frittata de poireaux, tomates et curcuma|Œufs, Poireaux, Tomates, Curcuma, Piments||Zhoug|0||BPV
+30-31|Tortang talong (omelette à l’aubergine)|Œufs, Aubergines, Tomates, Tahin, Yaourt, Harissa, Agneau|E|Sauce au tahin|0||BPM
+34|Œufs vapeur aux crevettes et à la ciboulette|Œufs, Crevettes, Ciboulette|||0||BPF
+39|Crêpes, recette de base|Œufs||Pancakes|0||BDV
+40|Crêpes et pâte à tartiner sésame-noisettes|Noisettes, Sésame, Praliné, Œufs, Chocolat|||0||BDV
+42|Crêpes au curry et fromage|Poulet, Curry, Fromage, Œufs, Haricots secs, Jambon|||0||BPM
+44|Crêpes au citron, mascarpone et thym|Citron, Mascarpone, Thym, Œufs|||0||BDV
+46|Pancakes de polenta et salade de maïs aux épices|Polenta, Maïs, Cacahuètes|E||0||BV
+49|Pancakes pleins de trous|Semoule, Noix de pécan|||0||BV
+53|Soupe d’aubergines, tomates et poivrons rôtis|Aubergines, Tomates, Poivrons, Ail|E||8||SV
+54|Mulligatawny|Poulet, Poivrons, Riz, Tomates, Carottes, Crème de coco, Lentilles||Soupe tadka|8||SPM
+55|Soupe de pois cassés et jambon|Pois cassés, Jambon, Porc, Petits pois, Menthe, Tomates, Carottes|AH|Salsa aux petits pois et menthe|8||SPM
+58|Soupe aux boulettes de matzo|Œufs, Poulet, Hawaij|AH|Bouillon de volaille, Mélange d’épices hawaji|8||SPM
+61|Soupe au pain, fromage et chou vert|Pain, Fromage, Chou, Anchois|AH|Poisson|8||SPF
+62|Houmous|Pois chiches, Tahin, Piments|||3||AV
+63|Houmous de pois chiches et fenouil|Pois chiches, Fenouil, Tomates, Olives, Poivrons|E|Garniture tomates, olives et poivron|3||AV
+68|Beignets de riz au fromage|Riz, Fromage, Petits pois, Piments, Miel||Dip piment-miel|3||AEV
+69|Falafels de haricots mungo et dip au kimchi|Haricots mungo, Chou, Kimchi|||3||APV
+72|Pakoras de chou-fleur et butternut|Chou-fleur, Butternut, Tamarin|AH|Courge, sauce au tamarin|2||AEV
+76|Beignets de crevettes à la malaisienne (cucur udang)|Crevettes, Piments, Gingembre||Dip au piment et gingembre|6||AEF
+78|Sando au poulet et mayonnaise à la harissa|Poulet, Pain, Harissa, Yaourt, Chou||Sandwich, yaourt aux épices|5||PM
+80|Galettes de saumon et sauce rémoulade façon chermoula|Saumon, Poisson, Patates douces, Pommes de terre||Mayonnaise|6||PF
+83|Boulettes de viande au nuoc cham, concombre et menthe|Porc, Riz, Concombre, Menthe, Piments|E||5||PM
+86|Caponata au céleri et à la burrata|Céleri, Burrata, Fromage, Olives, Tomates, Aubergines|E||2||ELV
+87|Crème d’aubergine fumée façon salade César|Aubergines, Radis, Poivrons, Yaourt, Moutarde, Sirop d’érable, Ail, Anchois, Fromage, Laitue|E|Croûtons à la moutarde et au sirop d’érable, pain, Poisson, dip|2||AEF
+91|Salade de courgettes confites et saumon|Courgettes, Saumon, Poisson, Roquette, Pignons, Échalotes|E|Pickles d’échalotes marinées|6||ERPF
+92|Vermicelles de riz et poisson au curcuma, aneth et oignons verts|Nouilles, Poisson, Curcuma, Aneth, Cébettes (oignons verts), Piments, Cacahuètes, Citron vert||Nuoc cham|4||PF
+93|Aubergines à la vapeur|Aubergines, Tahin|E||2||LEV
+97|Épinards et artichauts « à la crème »|Épinards, Artichauts, Tofu, Piments, Câpres|P|Végan|2||ALV
+98|Ragù de champignons|Champignons, Céleri|A||2||PV
+101|Haricots blancs aux tomates cerises rôties|Haricots blancs, Tomates, Yaourt|E||3||PCV
+102|Toasts aux haricots verts braisés|Haricots verts, Tomates, Pain, Fromage, Mascarpone|E||2||EBV
+105|Céleri-rave rôti et crème au gorgonzola|Céleri-rave, Fromage, Gorgonzola, Poivrons, Ail|AH||2||LPV
+106|Carottes rôties et dukkah aux feuilles de curry|Carottes, Noix de cajou, Feuilles de curry, Yaourt, Amandes, Cacahuètes|||2||LV
+109|Chou-rave braisé au beurre et chimichurri aux olives|Chou-rave, Olives, Câpres, Haricots secs|EA||2||LPV
+110|Choux de Bruxelles « brûlés » à l’huile d’olive et au citron|Choux de Bruxelles, Citron, Ail, Huile d’olive|AH||2||LV
+115|Betteraves rôties, vinaigrette à l’estragon et tarator aux noix|Betteraves, Noix, Estragon|AH|Salade|2||LEV
+116|Panais rôtis au parmesan et au poivre|Panais, Fromage, Parmesan|AH||2||LV
+121|Poulet rôti avec la marinade de tante Pauline|Poulet, Citron vert, Lait de coco|||5||PM
+122|Poulet aux épices de Steph|Poulet, Piments||Mélange d’épices|5||PM
+124-125|Riz au lait de coco, sauce aux cacahuètes et relish au concombre|Riz, Cacahuètes, Concombre, Lait de coco|E||3||PCV
+125|Poulet mariné aux épices|Poulet|||5||PM
+128|Poulet rôti et dukkah aux feuilles de curry|Poulet, Noix de cajou, Feuilles de curry, Ail, Cacahuètes|||5||PM
+132|Poulet chasseur en version été, salsa aux herbes|Poulet, Tomates, Olives, Herbes, Pain, Ciboulette, Menthe|E||5||PM
+133|Riz au citron et boulettes de fromage, beurre au piment|Riz, Citron, Fromage, Ricotta, Olives, Piments|||3||PV
+136|Blancs de poulet pochés à l’asiatique, chou chinois et cacahuètes au rayu|Poulet, Chou chinois, Cacahuètes, Piments, Chou|AH||5||PM
+139|Pain de viande shawarma aux oignons caramélisés|Oignons, Yaourt, Grenade, Courgettes, Agneau|E|Yaourt à la grenade|5||PM
+140|Chou hispi rôti et beurre de miso|Chou, Miso|PE||2||LV
+144|Chou-fleur rôti aux épices hawaij et sauce gribiche|Chou-fleur, Œufs, Hawaij|AH|Mélange d’épices hawaji|2||LPV
+146|Riz au fromage, gombos et tomates|Riz, Fromage, Gombos, Tomates|E||3||PV
+148|Fenouil et cabillaud braisés aux haricots et beurre ’nduja|Cabillaud, Poisson, Fenouil, ’Nduja, Ail, Haricots secs|A||6||PMF
+153|Saumon rôti alla puttanesca|Saumon, Poisson, Tomates, Olives, Ail, Anchois, Câpres, Haricots verts|E|Salsa, huile parfumée|6||PF
+157|Dahl de lentilles corail, pommes de terre et fenouil|Lentilles, Pommes de terre, Fenouil, Tomates, Lait de coco, Haricots mungo|AH||3||PV
+158|Oyakodon|Poulet, Œufs, Riz, Gingembre|||5||PM
+162|Poitrine de porc braisée à la sauce soja, œufs et tofu|Porc, Œufs, Tofu, Sauce soja, Ail|||5||PM
+164|Ragoût de butternut au tamarin et lait de coco|Butternut, Tamarin, Ail, Lait de coco|AH|Courge|2||PV
+165|Pains plats au cumin et à la coriandre|Pain, Cumin, Coriandre|||9||TV
+169|Curry de crevettes et asperges au curcuma frais et au poivre|Crevettes, Asperges, Curcuma, Concombre, Piments, Lait de coco, Curry, Gingembre|P|Relish au concombre|6||PF
+170|Curry de thon à la citronnelle et au galanga|Thon, Poisson, Citronnelle, Galanga, Pak choï, Lait de coco, Curry|||6||PF
+174|Curry de poulet et feuilles de combava aux nouilles|Poulet, Nouilles, Combava, Lait de coco, Curry, Germes de soja, Haricots verts|||5||PM
+176|Boulettes de poulet, pommes de terre et citron|Poulet, Pommes de terre, Citron, Yaourt, Ail||Sauce au yaourt|5||PM
+179|Agneau braisé aux haricots blancs et au yaourt|Agneau, Haricots blancs, Tomates, Yaourt, Ail|AH||5||PM
+181|Saucisses aux lentilles et crème à la moutarde|Saucisses, Lentilles, Moutarde, Poivrons|AH||5||PM
+184|Nouilles au thé vert, avocat et radis|Nouilles, Thé vert, Avocat, Radis, Citron, Sauce soja|P|Radis marinés au saké, sauce citron-soja|4||PRV
+187|Nasi goreng aux crevettes et haricots verts|Riz, Crevettes, Haricots verts, Œufs, Piments|E||3||PF
+188|Ramen express aux champignons|Nouilles, Champignons, Cébettes (oignons verts)|A|Sauce aux oignons verts|4||PV
+191|Poisson et riz au gingembre|Poisson, Riz, Gingembre, Cébettes (oignons verts), Piments||Dip au piment et gingembre|6||PF
+192|Tofu froid et vinaigrette épicée au sésame|Tofu, Sésame||Sauce|3||EV
+194|Congee au poulet|Poulet, Riz, Oignons, Germes de soja, Gingembre|||3||PM
+196|Mapo tofu aux champignons et kimchi|Tofu, Champignons, Kimchi, Cébettes (oignons verts)|A||2||PV
+201|Pâtes au pesto, haricots grillés et pommes de terre|Pâtes, Pommes de terre, Pignons, Basilic, Fromage, Haricots verts|E||4||PV
+202|Orecchiette aux oignons caramélisés, noisettes grillées et feuilles de sauge frites|Pâtes, Oignons, Noisettes, Sauge|AH||4||PV
+205|Linguine au beurre miso, shiitake et épinards|Pâtes, Champignons, Shiitake, Épinards, Miso|PA||4||PV
+206|Rigatoni al ragù bianco|Pâtes, Porc, Pommes de terre, Anchois, Bœuf||Poisson|4||PMF
+207|Pâtes à la bolognaise d’Helen|Pâtes, Porc, Concombre||Pappardelle|4||PM
+210-211|Boulettes de viande Stroganoff|Porc, Pâtes, Bœuf, Champignons||Pappardelle, Linguine|5||PM
+213|Poulet en cocotte à l’orzo et aux cèpes|Poulet, Pâtes, Champignons, Cèpes, Piments, Ail|A||5||PM
+214|Lasagnes aux courgettes et fenouil|Pâtes, Courgettes, Fenouil, Fromage, Ricotta, Cébettes (oignons verts), Câpres|E||4||PV
+215|Lasagnes au ragù de saucisse pour un repas solo|Pâtes, Saucisses, Tomates, Fromage|||4||PM
+218|Pâtes au four aux tomates et aubergines|Pâtes, Tomates, Aubergines, Ail|E||4||PV
+220|Sauté de dinde « rags-to-riches » et polenta|Dinde, Polenta|||5||PM
+223|Polenta gratinée aux courgettes et harissa verte|Polenta, Courgettes, Harissa, Poivrons, Fromage|E||3||PV
+224|Salade de pommes de terre de Verena|Pommes de terre, Pancetta, Concombre|||2||LM
+227|Frites maison à l’indonésienne|Pommes de terre, Piments, Ail||Mayonnaise|2||LAV
+228|Pommes de terre croustillantes au romarin et au zaatar|Pommes de terre, Romarin, Zaatar|||2||LV
+231|Aligot à l’ail et poireaux rôtis au thym|Pommes de terre, Poireaux, Fromage, Ail, Thym, Cébettes (oignons verts)|AH||2||PLV
+232|Gratin de pommes de terre, fenouil et saumon fumé|Pommes de terre, Fenouil, Saumon, Poisson, Citron|AH|Beurre citronné|2||PLF
+234|Pommes de terre et aubergines rôties, sauce verte au tahin|Pommes de terre, Aubergines, Tahin, Chou rouge, Menthe|E|Pickles express de chou rouge|2||LPV
+238-239|Börek aux épinards|Épinards, Fromage, Ricotta, Pignons, Tahin, Tomates, Harissa, Pâte filo|PA|Sauce tomate à la harissa, sauce au tahin|9||TPV
+242-243|Butteries au fromage et oignons verts|Fromage, Cébettes (oignons verts)||Petits pains|9||TBV
+246|Roulés à la saucisse et sauce moutarde au miel|Saucisses, Moutarde, Miel, Pâte feuilletée|||9||TAM
+249|Demi-lunes aux pommes de terre, fromage et chermoula|Pommes de terre, Fromage, Olives, Pâte feuilletée, Fromage frais||Cream cheese|9||TAV
+252-253|Tourte au bœuf, ail noir et baharat|Bœuf, Ail noir, Navets, Pommes de terre, Tomates, Olives, Pâte feuilletée, Ail|AH||9||TPM
+254|Rugelachs aux poireaux, fromage et zaatar|Poireaux, Fromage, Zaatar, Fromage frais|AH|Cream cheese|9||TAV
+256-257|Tarte aux tomates rôties, fromage et pâte Marmite|Tomates, Fromage, Ail, Fromage frais|E|Cream cheese|9||TPV
+260|Fish pie « bohème »|Poisson, Tomates, Céleri, Haricots blancs, Fenouil, Pâte filo, Fruits de mer||Purée de céleri et haricots blancs, tourte|6||PF
+263|Pain aux épinards et asperges|Pain, Épinards, Asperges, Cresson, Fromage|P||9||TV
+264|Pain express aux carottes et vadouvan|Pain, Carottes, Vadouvan, Yaourt|||9||TV
+266-267|Bread rolls|Pain||Petits pains|9||TV
+273|Pudding de flocons d’avoine à la cannelle, banane et fraises|Flocons d’avoine, Cannelle, Banane, Fraises|PE||7||D
+274|Biscuits sans gluten au chocolat blanc caramélisé et noix de macadamia|Chocolat, Noix de macadamia, Flocons d’avoine||Cookies|7||D
+277|Baked custard servie en affogato|Œufs, Noix de coco, Café||Crème, Meringue|7||D
+280|Mess au citron, myrtilles, pâte à kataifi et meringue|Citron, Myrtilles, Yaourt|E|Crème au yaourt|7||D
+282-283|Chocolate ripple cake|Chocolat, Fraises|PE|Gâteau|7||D
+286|Mousse au chocolat et caramel à l’orange|Chocolat, Orange, Œufs|||7||D
+289|Gâteau aux pommes, mûres et gingembre|Pomme, Mûres, Gingembre|A||7||D
+290-291|Gâteau hollandais aux pommes|Pomme, Amandes|AH||7||D
+295|Gâteau marbré-souvenir d’enfance de Verena|Chocolat|||7||D
+296|Cheesecake sans pâte et compote de prunes|Prunes, Yaourt|EA||7||D
+298|Gâteau texan végan|Chocolat|||7||D
+300-301|Kaiserschmarrn|Prunes|EA|Pancakes|7||D
+302|Cookies au chocolat façon brownies, fourrés d’une crème au tahin et halva|Chocolat, Tahin, Halva, Mascarpone||Biscuits|7||D
+305|Pudding malté aux figues|Figues, Chocolat, Malt|||7||D
 `},
 {titre:"Shelf Love",cle:"Shelf",auteur:"Ottolenghi Test Kitchen",couleur:"#c9200f",pastille:"#f9b9c8",recettes:`
-15|Haricots blancs (en bocal) et huile au citron confit, au piment et aux herbes|Haricots blancs, Citron confit, Piments, Herbes, Tomates||Huile parfumée|3
-16-17|Soupe à l’oignon et pois chiches aux épices hawaij et toasts au fromage|Oignons, Pois chiches, Fromage, Hawaij, Pain, Beurre, Bouillon de volaille|AH||8
-20|Houmous crémeux à souhait|Pois chiches, Tahin||Dip|3
-23|Pitas|Pain|||9
-24|Polenta au fromage et à la sauce tomate|Polenta, Fromage, Tomates, Oignons, Beurre, Lait, Bouillon de volaille|||3
-27|Cannellinis aux herbes et au tahini|Haricots blancs, Herbes, Tahin, Piments, Pain||Huile pimentée|3
-28-31|Parathas au zaatar et pulpe de tomate|Zaatar, Tomates, Pain|E||9
-32-33|Frites de pois chiches et polenta au chaat masala|Pois chiches, Polenta, Oignons||Mayonnaise végane|3
-34|Purée de pois cassés jaunes, oignons au beurre et salsa aux câpres|Pois cassés, Oignons, Câpres, Beurre||Dip|3
-36-37|Porridge d’avoine et croustillant de gingembre et d’ail|Flocons d’avoine, Gingembre, Ail, Œufs, Cébettes (oignons verts), Beurre|||0
-38-39|Blettes et haricots mungo au tamarin et à l’huile de curcuma|Bettes, Haricots mungo, Tamarin, Curcuma, Oignons, Yaourt|EA|Légumes-feuilles|2
-41|Soda bread aux figues, à l’anis étoilé et à l’orange|Figues, Anis étoilé, Orange, Pain, Beurre, Lait, Yaourt|||9
-42-43|Riz au yaourt, chana dal et huile aux feuilles de curry|Riz, Yaourt, Lentilles, Feuilles de curry, Piments, Gingembre, Oignons||Chana dal, huile au piment|3
-44-47|Nouilles biang biang d’Ixta|Nouilles, Tahin, Sauce soja, Échalotes, Gingembre, Cébettes (oignons verts), Sésame|||4
-48-49|Galette de couscous super-géante|Couscous, Épinards, Poivrons, Fromage, Yaourt, Cébettes (oignons verts), Tomates||Sauce aux poivrons, semoule|3
-52-53|Brochettes de bœuf au citron noir séché et oignons au sumac|Bœuf, Citron noir, Oignons, Sumac, Pain||Naans|5
-54|Feta en croûte de sésame et sirop de miel au citron noir|Fromage, Feta, Sésame, Miel, Citron noir|||0
-56|Galettes de boulghour et sauce express au piment|Boulgour, Épinards, Piments, Oignons, Tomates||Beignets|3
-59|Semoule épicée et maïs doux aux cacahuètes et à la coriandre|Semoule, Maïs, Cacahuètes, Coriandre, Gingembre|E||3
-64|Bagna cauda aux herbes et crudités|Anchois, Herbes, Carottes, Radis, Pois mange-tout, Trévise, Oignons, Cébettes (oignons verts), Petits pois|P|Dip, poisson, légumes variés|1
-67|Salade de tomates pas comme les autres|Tomates, Gingembre, Oignons|E||1
-68|Écrasé de carottes, oignons marinés et pesto de coriandre-pistaches|Carottes, Oignons, Coriandre, Pistaches, Cébettes (oignons verts), Yaourt|||2
-70-71|Boulettes aux herbes (beaucoup !) et oignons caramélisés|Herbes, Oignons, Fromage, Cébettes (oignons verts), Beurre, Ricotta|||2
-72-73|Purée d’aubergines aux épices et petits pois aux herbes|Aubergines, Petits pois, Herbes, Gingembre, Oignons, Cébettes (oignons verts), Tomates, Yaourt|E||2
-75|Courgettes grillées, sauce chaude au yaourt et beurre au safran|Courgettes, Yaourt, Safran, Beurre|E||2
-76|Salade de poivrons grillés, concombre et fines herbes|Poivrons, Concombre, Herbes, Oignons, Tomates|E||1
-78|Pommes de terre rôties, aïoli et pignons sautés au beurre|Pommes de terre, Ail, Pignons, Beurre, Yaourt|||2
-81|Courgettes, tomates et ricotta|Courgettes, Tomates, Fromage, Ricotta, Sumac|E|Salsa de tomates|2
-83|Aubergines grillées, sauce tomate et tahini|Aubergines, Tomates, Tahin, Oignons, Pignons|E||2
-84-85|Chachouka de patate douce, beurre au sriracha et pickles d’oignons|Patates douces, Œufs, Oignons, Fromage, Sriracha, Beurre|AH||0
-86|Pain grillé aux tomates et à l’ail frit|Pain, Tomates, Ail|E||0
-88|Tomates râpées|Tomates|E||1
-91|Courge musquée, huile infusée à l’orange et miel brûlé|Butternut, Orange, Miel, Fromage, Graines de courge|AH|Courge|2
-92|Coleslaw au citron vert, graines de pavot et huile aux feuilles de curry|Chou, Carottes, Citron vert, Pavot, Feuilles de curry, Noix de cajou, Curcuma, Oignons|AH|Salade|1
-95|Salade de fenouil et courgette, vinaigrette au citron confit|Fenouil, Courgettes, Citron confit, Échalotes|E||1
-96|Panais confits grillés aux herbes et au vinaigre|Panais, Herbes, Pain|AH||2
-99|Salade de choux de Bruxelles et parmesan, vinaigrette au citron|Choux de Bruxelles, Fromage, Parmesan, Citron, Kale, Chou, Oignons, Anchois, Noisettes|AH|Poisson|1
-105|Pois chiches confits aux épices tandoori|Pois chiches, Tomates, Gingembre, Yaourt|||3
-106-109|Toad-in-the-hole riche en légumes|Betteraves, Céleri-rave, Rutabaga, Champignons, Tomates, Oignons, Lait|AH|Sauce aux champignons|2
-110-113|Vindaloo de porc aux épices|Porc, Curry, Piments, Gingembre, Oignons, Yaourt|||5
-114|Orzo puttanesca au four|Pâtes, Olives, Thon, Poisson, Tomates, Oignons, Anchois, Fromage|||4
-117|Poulet, carottes et pois chiches au berberé|Poulet, Carottes, Pois chiches, Oignons|||5
-119|Saumon au zaatar et au tahini|Saumon, Poisson, Zaatar, Tahin, Épinards|||6
-120-121|Pois chiches cacio e pepe|Pois chiches, Épinards, Fromage, Beurre|||3
-122|Cocotte de spaghettis croustillants et poulet|Pâtes, Poulet, Oignons, Fromage|||4
-124-125|Travers de bœuf braisés aux haricots et aux figues|Bœuf, Haricots blancs, Figues, Épinards, Gingembre, Oignons, Tomates|AH||5
-127|Pilaf de riz aux champignons et épices douces|Riz, Champignons, Abricots, Oignons, Cébettes (oignons verts), Pleurotes, Bouillon de volaille|A||3
-128|Tomates, oignons et poivrons rôtis à la feta et aux pignons de pin|Tomates, Oignons, Poivrons, Fromage, Feta, Pignons, Harissa, Jalapeño|E||2
-131|Prunes et saucisses en sauce aigre-douce|Prunes, Saucisses, Porc, Pommes de terre, Anis étoilé, Oignons|EA||5
-136-139|Strata au pesto de chou kale, gruyère et moutarde|Kale, Chou, Fromage, Gruyère, Moutarde, Pain, Échalotes, Crème, Lait|AH||0
-140-141|Mac and cheese revisité, pesto au zaatar|Pâtes, Fromage, Zaatar, Échalotes, Oignons, Beurre, Crème, Lait, Pignons|||4
-143|Soupe magique au poulet, au parmesan et aux pappardelle|Poulet, Fromage, Parmesan, Pâtes, Tomates, Carottes, Céleri, Oignons|AH||8
-144-145|Riz de fête à l’agneau et au poulet, yaourt à l’ail|Riz, Agneau, Poulet, Yaourt, Ail, Oignons, Beurre, Amandes, Pignons|||5
-146-147|Pâtes à la crème d’aubergines grillées-fumées, sauce au tahini|Pâtes, Aubergines, Tahin, Oignons, Tomates|E||4
-149|Keftas de poisson, sauce tomate aux piments ancho|Poisson, Tomates, Piments, Oignons, Cébettes (oignons verts), Bouillon de volaille||Boulettes|6
-150|Feta fumée marinée|Fromage, Feta|||0
-153|Riz frit à la méditerranéenne, sauce aux anchois et au citron|Riz, Anchois, Citron, Œufs, Cébettes (oignons verts), Poivrons||Poisson|3
-154-155|Pain de tomates-courgettes et chutney de tomates aux épices|Tomates, Courgettes, Fromage, Pain, Gingembre, Yaourt|E||9
-156-157|Keftas de bœuf et riz, sauce tomate aux épices|Bœuf, Riz, Tomates, Oignons, Agneau||Boulettes|5
-158-161|Gratin de chou et de pommes de terre aux herbes, au gruyère et à la ricotta|Chou, Pommes de terre, Fromage, Gruyère, Ricotta, Herbes, Échalotes, Cébettes (oignons verts), Bouillon de volaille|AH||2
-163|Écrasé de butternut aux épices et pancakes-omelettes (pomlettes)|Butternut, Gingembre, Oignons, Tomates, Lait, Yaourt|AH|Courge, œufs|0
-165|Salade à la russe revisitée|Pommes de terre, Œufs, Yaourt, Sésame|||1
-166|Assortiment de légumes grillés, sauce moutarde-parmesan|Asperges, Poivrons, Pommes de terre, Fromage, Parmesan, Moutarde, Laitue, Oignons|P|Légumes variés|2
-169|Crème de tomate, oignons au beurre et orecchiette|Tomates, Oignons, Pâtes, Beurre, Crème, Bouillon de volaille||Soupe|8
-170-173|Gnocchis, oignons au sumac et pignons de pin au beurre brun|Pommes de terre, Oignons, Sumac, Pignons, Ail, Beurre, Crème|||4
-179-181|Tourte de chou-fleur au fromage et au curry|Chou-fleur, Fromage, Curry, Pâte filo, Beurre, Lait|AH||9
-182|Petits pois, tahini et zaatar|Petits pois, Tahin, Zaatar, Cébettes (oignons verts), Radis|PE|Dip|2
-184-187|Salade Cobb, sauce mangue-citron vert|Laitue, Avocat, Asperges, Crevettes, Prosciutto, Maïs, Œufs, Mangue, Citron vert, Oignons, Tomates, Anchois|PE|Poisson|1
-188-189|Haricots verts braisés à la tomate, à la cardamome et à l’ail|Haricots verts, Tomates, Cardamome, Ail, Oignons|E||2
-190|Toum pour tuer les vampires|Ail||Dip, sauce|2
-193|Poisson pané au sarrasin, toum et piments marinés|Poisson, Sarrasin, Piments, Ail, Yaourt, Sésame|||6
-195|Salade de fèves et d’herbes au toum|Fèves, Herbes, Laitue, Ail, Yaourt|PE||1
-196-197|Beignets de légumes (mélange tout prêt) et pommes de terre à la harissa|Pommes de terre, Harissa|||2
-199|Poivrons farcis à la purée de maïs et jalapeños marinés|Poivrons, Maïs, Fromage, Jalapeño, Oignons, Crème|E||2
-200-203|Tarte aux herbes, aux pommes de terre et à la chermoula|Herbes, Pommes de terre, Épinards, Fromage, Oignons||Pâte à tarte, légumes-feuilles|9
-204-207|Crumble de fruits rouges et croûtons au beurre brun|Fruits rouges, Flocons d’avoine, Pain, Beurre, Crème|E||7
-212-213|Carrot cake en version macarons|Carottes, Fromage frais, Noix de pécan, Gingembre, Beurre, Noix de coco||Biscuits, gâteau, cream cheese|7
-214-215|Faloudeh|Vermicelles de riz, Grenade|A|Glace|7
-216-217|Gâteau de rêve à la noix de coco|Noix de coco, Fromage frais, Beurre, Yaourt||Cream cheese|7
-218-221|Pudding renversé citron-vanille, beurre au citron et au sirop d’érable|Citron, Vanille, Sirop d’érable, Beurre, Crème, Lait|||7
-222-223|Fruits rouges glacés pour les petits|Fruits rouges, Framboises, Chocolat, Crème, Noix de coco|E||7
-224-225|Biscuits de voyage de Verena|Flocons d’avoine, Raisins secs, Beurre|||7
-226-229|Chocoflan|Chocolat, Fromage frais, Beurre, Lait||Caramel, flan, gâteau, cream cheese|7
-230-231|Mouhalabieh au sirop d’orange et miel brûlé, kataifi et sucre de pistache|Orange, Miel, Pistaches, Kataifi, Beurre, Crème, Lait|||7
-232-235|Stromboli aux fruits et au fromage|Pêches, Myrtilles, Fromage, Ricotta|E|Fruits|7
-236-239|Biscuit aux amandes, baies d’épine-vinette, orange et piment d’Alep|Amandes, Épine-vinette, Orange, Piments, Chocolat, Beurre, Crème, Graines de courge, Noix, Noix de pécan, Sésame|||7
-240|Bananes collantes au miso, citron vert et riz grillé|Banane, Miso, Citron vert, Riz, Anis étoilé, Beurre, Crème, Sésame|||7
+15|Haricots blancs (en bocal) et huile au citron confit, au piment et aux herbes|Haricots blancs, Citron confit, Piments, Herbes, Tomates||Huile parfumée|3||ACV
+16-17|Soupe à l’oignon et pois chiches aux épices hawaij et toasts au fromage|Oignons, Pois chiches, Fromage, Hawaij, Pain, Beurre, Bouillon de volaille|AH||8||SP
+20|Houmous crémeux à souhait|Pois chiches, Tahin||Dip|3||AV
+23|Pitas|Pain|||9||TV
+24|Polenta au fromage et à la sauce tomate|Polenta, Fromage, Tomates, Oignons, Beurre, Lait, Bouillon de volaille|||3||P
+27|Cannellinis aux herbes et au tahini|Haricots blancs, Herbes, Tahin, Piments, Pain||Huile pimentée|3||ACV
+28-31|Parathas au zaatar et pulpe de tomate|Zaatar, Tomates, Pain|E||9||TBV
+32-33|Frites de pois chiches et polenta au chaat masala|Pois chiches, Polenta, Oignons||Mayonnaise végane|3||ACV
+34|Purée de pois cassés jaunes, oignons au beurre et salsa aux câpres|Pois cassés, Oignons, Câpres, Beurre||Dip|3||AV
+36-37|Porridge d’avoine et croustillant de gingembre et d’ail|Flocons d’avoine, Gingembre, Ail, Œufs, Cébettes (oignons verts), Beurre|||0||BV
+38-39|Blettes et haricots mungo au tamarin et à l’huile de curcuma|Bettes, Haricots mungo, Tamarin, Curcuma, Oignons, Yaourt|EA|Légumes-feuilles|2||LCV
+41|Soda bread aux figues, à l’anis étoilé et à l’orange|Figues, Anis étoilé, Orange, Pain, Beurre, Lait, Yaourt|||9||TBV
+42-43|Riz au yaourt, chana dal et huile aux feuilles de curry|Riz, Yaourt, Lentilles, Feuilles de curry, Piments, Gingembre, Oignons||Chana dal, huile au piment|3||PCV
+44-47|Nouilles biang biang d’Ixta|Nouilles, Tahin, Sauce soja, Échalotes, Gingembre, Cébettes (oignons verts), Sésame|||4||PV
+48-49|Galette de couscous super-géante|Couscous, Épinards, Poivrons, Fromage, Yaourt, Cébettes (oignons verts), Tomates||Sauce aux poivrons, semoule|3||PV
+52-53|Brochettes de bœuf au citron noir séché et oignons au sumac|Bœuf, Citron noir, Oignons, Sumac, Pain||Naans|5||PM
+54|Feta en croûte de sésame et sirop de miel au citron noir|Fromage, Feta, Sésame, Miel, Citron noir|||0||EAV
+56|Galettes de boulghour et sauce express au piment|Boulgour, Épinards, Piments, Oignons, Tomates||Beignets|3||APV
+59|Semoule épicée et maïs doux aux cacahuètes et à la coriandre|Semoule, Maïs, Cacahuètes, Coriandre, Gingembre|E||3||CV
+64|Bagna cauda aux herbes et crudités|Anchois, Herbes, Carottes, Radis, Pois mange-tout, Trévise, Oignons, Cébettes (oignons verts), Petits pois|P|Dip, poisson, légumes variés|1||AFU
+67|Salade de tomates pas comme les autres|Tomates, Gingembre, Oignons|E||1||EULV
+68|Écrasé de carottes, oignons marinés et pesto de coriandre-pistaches|Carottes, Oignons, Coriandre, Pistaches, Cébettes (oignons verts), Yaourt|||2||LAV
+70-71|Boulettes aux herbes (beaucoup !) et oignons caramélisés|Herbes, Oignons, Fromage, Cébettes (oignons verts), Beurre, Ricotta|||2||PAV
+72-73|Purée d’aubergines aux épices et petits pois aux herbes|Aubergines, Petits pois, Herbes, Gingembre, Oignons, Cébettes (oignons verts), Tomates, Yaourt|E||2||ALV
+75|Courgettes grillées, sauce chaude au yaourt et beurre au safran|Courgettes, Yaourt, Safran, Beurre|E||2||LEV
+76|Salade de poivrons grillés, concombre et fines herbes|Poivrons, Concombre, Herbes, Oignons, Tomates|E||1||LEV
+78|Pommes de terre rôties, aïoli et pignons sautés au beurre|Pommes de terre, Ail, Pignons, Beurre, Yaourt|||2||LV
+81|Courgettes, tomates et ricotta|Courgettes, Tomates, Fromage, Ricotta, Sumac|E|Salsa de tomates|2||LEV
+83|Aubergines grillées, sauce tomate et tahini|Aubergines, Tomates, Tahin, Oignons, Pignons|E||2||LEPV
+84-85|Chachouka de patate douce, beurre au sriracha et pickles d’oignons|Patates douces, Œufs, Oignons, Fromage, Sriracha, Beurre|AH||0||BPV
+86|Pain grillé aux tomates et à l’ail frit|Pain, Tomates, Ail|E||0||BEV
+88|Tomates râpées|Tomates|E||1||EUKV
+91|Courge musquée, huile infusée à l’orange et miel brûlé|Butternut, Orange, Miel, Fromage, Graines de courge|AH|Courge|2||LEV
+92|Coleslaw au citron vert, graines de pavot et huile aux feuilles de curry|Chou, Carottes, Citron vert, Pavot, Feuilles de curry, Noix de cajou, Curcuma, Oignons|AH|Salade|1||LVU
+95|Salade de fenouil et courgette, vinaigrette au citron confit|Fenouil, Courgettes, Citron confit, Échalotes|E||1||LEUV
+96|Panais confits grillés aux herbes et au vinaigre|Panais, Herbes, Pain|AH||2||LV
+99|Salade de choux de Bruxelles et parmesan, vinaigrette au citron|Choux de Bruxelles, Fromage, Parmesan, Citron, Kale, Chou, Oignons, Anchois, Noisettes|AH|Poisson|1||LEUF
+105|Pois chiches confits aux épices tandoori|Pois chiches, Tomates, Gingembre, Yaourt|||3||PCV
+106-109|Toad-in-the-hole riche en légumes|Betteraves, Céleri-rave, Rutabaga, Champignons, Tomates, Oignons, Lait|AH|Sauce aux champignons|2||PV
+110-113|Vindaloo de porc aux épices|Porc, Curry, Piments, Gingembre, Oignons, Yaourt|||5||PM
+114|Orzo puttanesca au four|Pâtes, Olives, Thon, Poisson, Tomates, Oignons, Anchois, Fromage|||4||PF
+117|Poulet, carottes et pois chiches au berberé|Poulet, Carottes, Pois chiches, Oignons|||5||PM
+119|Saumon au zaatar et au tahini|Saumon, Poisson, Zaatar, Tahin, Épinards|||6||PF
+120-121|Pois chiches cacio e pepe|Pois chiches, Épinards, Fromage, Beurre|||3||PV
+122|Cocotte de spaghettis croustillants et poulet|Pâtes, Poulet, Oignons, Fromage|||4||PM
+124-125|Travers de bœuf braisés aux haricots et aux figues|Bœuf, Haricots blancs, Figues, Épinards, Gingembre, Oignons, Tomates|AH||5||PM
+127|Pilaf de riz aux champignons et épices douces|Riz, Champignons, Abricots, Oignons, Cébettes (oignons verts), Pleurotes, Bouillon de volaille|A||3||CP
+128|Tomates, oignons et poivrons rôtis à la feta et aux pignons de pin|Tomates, Oignons, Poivrons, Fromage, Feta, Pignons, Harissa, Jalapeño|E||2||LEV
+131|Prunes et saucisses en sauce aigre-douce|Prunes, Saucisses, Porc, Pommes de terre, Anis étoilé, Oignons|EA||5||PM
+136-139|Strata au pesto de chou kale, gruyère et moutarde|Kale, Chou, Fromage, Gruyère, Moutarde, Pain, Échalotes, Crème, Lait|AH||0||BPV
+140-141|Mac and cheese revisité, pesto au zaatar|Pâtes, Fromage, Zaatar, Échalotes, Oignons, Beurre, Crème, Lait, Pignons|||4||PV
+143|Soupe magique au poulet, au parmesan et aux pappardelle|Poulet, Fromage, Parmesan, Pâtes, Tomates, Carottes, Céleri, Oignons|AH||8||SPM
+144-145|Riz de fête à l’agneau et au poulet, yaourt à l’ail|Riz, Agneau, Poulet, Yaourt, Ail, Oignons, Beurre, Amandes, Pignons|||5||PM
+146-147|Pâtes à la crème d’aubergines grillées-fumées, sauce au tahini|Pâtes, Aubergines, Tahin, Oignons, Tomates|E||4||PV
+149|Keftas de poisson, sauce tomate aux piments ancho|Poisson, Tomates, Piments, Oignons, Cébettes (oignons verts), Bouillon de volaille||Boulettes|6||PF
+150|Feta fumée marinée|Fromage, Feta|||0||AV
+153|Riz frit à la méditerranéenne, sauce aux anchois et au citron|Riz, Anchois, Citron, Œufs, Cébettes (oignons verts), Poivrons||Poisson|3||PF
+154-155|Pain de tomates-courgettes et chutney de tomates aux épices|Tomates, Courgettes, Fromage, Pain, Gingembre, Yaourt|E||9||TV
+156-157|Keftas de bœuf et riz, sauce tomate aux épices|Bœuf, Riz, Tomates, Oignons, Agneau||Boulettes|5||PM
+158-161|Gratin de chou et de pommes de terre aux herbes, au gruyère et à la ricotta|Chou, Pommes de terre, Fromage, Gruyère, Ricotta, Herbes, Échalotes, Cébettes (oignons verts), Bouillon de volaille|AH||2||PL
+163|Écrasé de butternut aux épices et pancakes-omelettes (pomlettes)|Butternut, Gingembre, Oignons, Tomates, Lait, Yaourt|AH|Courge, œufs|0||BPV
+165|Salade à la russe revisitée|Pommes de terre, Œufs, Yaourt, Sésame|||1||LEV
+166|Assortiment de légumes grillés, sauce moutarde-parmesan|Asperges, Poivrons, Pommes de terre, Fromage, Parmesan, Moutarde, Laitue, Oignons|P|Légumes variés|2||LV
+169|Crème de tomate, oignons au beurre et orecchiette|Tomates, Oignons, Pâtes, Beurre, Crème, Bouillon de volaille||Soupe|8||SP
+170-173|Gnocchis, oignons au sumac et pignons de pin au beurre brun|Pommes de terre, Oignons, Sumac, Pignons, Ail, Beurre, Crème|||4||PV
+179-181|Tourte de chou-fleur au fromage et au curry|Chou-fleur, Fromage, Curry, Pâte filo, Beurre, Lait|AH||9||TPV
+182|Petits pois, tahini et zaatar|Petits pois, Tahin, Zaatar, Cébettes (oignons verts), Radis|PE|Dip|2||ALV
+184-187|Salade Cobb, sauce mangue-citron vert|Laitue, Avocat, Asperges, Crevettes, Prosciutto, Maïs, Œufs, Mangue, Citron vert, Oignons, Tomates, Anchois|PE|Poisson|1||RPMF
+188-189|Haricots verts braisés à la tomate, à la cardamome et à l’ail|Haricots verts, Tomates, Cardamome, Ail, Oignons|E||2||LV
+190|Toum pour tuer les vampires|Ail||Dip, sauce|2||KV
+193|Poisson pané au sarrasin, toum et piments marinés|Poisson, Sarrasin, Piments, Ail, Yaourt, Sésame|||6||PF
+195|Salade de fèves et d’herbes au toum|Fèves, Herbes, Laitue, Ail, Yaourt|PE||1||LEV
+196-197|Beignets de légumes (mélange tout prêt) et pommes de terre à la harissa|Pommes de terre, Harissa|||2||ALV
+199|Poivrons farcis à la purée de maïs et jalapeños marinés|Poivrons, Maïs, Fromage, Jalapeño, Oignons, Crème|E||2||PEV
+200-203|Tarte aux herbes, aux pommes de terre et à la chermoula|Herbes, Pommes de terre, Épinards, Fromage, Oignons||Pâte à tarte, légumes-feuilles|9||TPV
+204-207|Crumble de fruits rouges et croûtons au beurre brun|Fruits rouges, Flocons d’avoine, Pain, Beurre, Crème|E||7||D
+212-213|Carrot cake en version macarons|Carottes, Fromage frais, Noix de pécan, Gingembre, Beurre, Noix de coco||Biscuits, gâteau, cream cheese|7||D
+214-215|Faloudeh|Vermicelles de riz, Grenade|A|Glace|7||D
+216-217|Gâteau de rêve à la noix de coco|Noix de coco, Fromage frais, Beurre, Yaourt||Cream cheese|7||D
+218-221|Pudding renversé citron-vanille, beurre au citron et au sirop d’érable|Citron, Vanille, Sirop d’érable, Beurre, Crème, Lait|||7||D
+222-223|Fruits rouges glacés pour les petits|Fruits rouges, Framboises, Chocolat, Crème, Noix de coco|E||7||D
+224-225|Biscuits de voyage de Verena|Flocons d’avoine, Raisins secs, Beurre|||7||D
+226-229|Chocoflan|Chocolat, Fromage frais, Beurre, Lait||Caramel, flan, gâteau, cream cheese|7||D
+230-231|Mouhalabieh au sirop d’orange et miel brûlé, kataifi et sucre de pistache|Orange, Miel, Pistaches, Kataifi, Beurre, Crème, Lait|||7||D
+232-235|Stromboli aux fruits et au fromage|Pêches, Myrtilles, Fromage, Ricotta|E|Fruits|7||D
+236-239|Biscuit aux amandes, baies d’épine-vinette, orange et piment d’Alep|Amandes, Épine-vinette, Orange, Piments, Chocolat, Beurre, Crème, Graines de courge, Noix, Noix de pécan, Sésame|||7||D
+240|Bananes collantes au miso, citron vert et riz grillé|Banane, Miso, Citron vert, Riz, Anis étoilé, Beurre, Crème, Sésame|||7||D
 `},
 {titre:"Flavour",auteur:"Ottolenghi",couleur:"#1f6b4c",pastille:"#8fbe3f",recettes:`
-37|Pêches et haricots d’Espagne grillés, par Calvin|Pêches, Haricots d’Espagne, Haricots verts, Fromage, Chèvre|E|Haricots plats|2
-38|Quartiers de laitue iceberg à la crème d’aubergine fumée|Laitue, Aubergines, Avocat, Radis, Yaourt|E|Salade|1
-41|Haricots de Lima à l’huile de cascabel fumée|Haricots de Lima, Haricots secs, Ail, Piments||Haricots blancs|3
-42|Soupe aux herbes et aux aubergines grillées|Aubergines, Herbes, Épinards, Coriandre, Persil|E||8
-44|Chou hispi et nam phrik|Chou, Piments, Galanga|PAH|Chou pointu|2
-45|Aubergines à la vapeur et salsa au piment grillé|Aubergines, Piments, Tomates, Ail, Gingembre|E|Huile à l’ail et au gingembre|2
-49|Haricots verts grillés, puis mijotés|Haricots verts, Haricots d’Espagne, Citron, Ail|E|Haricots plats|2
-50-51|Betterave Hasselback et beurre de feuilles de combava|Betteraves, Combava, Beurre, Yaourt, Crème|AH|Salsa aux feuilles de combava|2
-54-61|Céleri-rave entier rôti (de trois façons)|Céleri-rave|AH||2
-55|Céleri-rave rôti et mariné avec une vinaigrette au piment doux|Céleri-rave, Piments|AH|Pickles|2
-59|« Tacos » de chou au céleri-rave et sauce barbecue aux dattes|Céleri-rave, Chou, Dattes, Ail, Ail noir, Fromage, Chèvre|AH||2
-60|Steaks de céleri-rave et sauce Café de Paris|Céleri-rave|AH||2
-62|Banane plantain aux épices et salade de noix de coco, pommes et gingembre|Banane plantain, Noix de coco, Pomme, Gingembre|AH|Banane|2
-63|Steaks de rutabaga en croûte de curry|Rutabaga, Curry, Fenugrec, Pamplemousse|AH|Salade|2
-67|Purée de carottes au curry et au beurre brun|Carottes, Curry, Beurre|||2
-68-69|Ragoût d’orge, tomate et cresson|Orge perlé, Tomates, Cresson, Chou-rave, Ail|EA||3
-72|Gratin de pommes de terre au citron vert et noix de coco|Pommes de terre, Citron vert, Noix de coco, Crème de coco|AH|Aromates croustillants|2
-75|Bkaïla, ragoût de pommes de terre et haricots de Lima|Pommes de terre, Haricots de Lima, Haricots secs, Épinards|AH|Haricots blancs|3
-76|Purée de haricots blancs et aïoli|Haricots blancs, Haricots secs, Ail, Piments||Cannellini, Dip|3
-79|Houmous au citron, ail frit et piment|Pois chiches, Citron, Ail, Piments||Dip, Pois chiches cuits (recette de base)|3
-80|Salade de melon et mozzarella di buffala, kasha et feuilles de curry|Melon, Pastèque, Mozzarella, Fromage, Kasha, Sarrasin, Feuilles de curry|E||1
-82|Soupe d’avocat froide et huile croquante à l’ail|Avocat, Petits pois, Concombre, Ail|PE||8
-85|Pappa al pomodoro au citron vert et graines de moutarde|Tomates, Pain, Citron vert, Graines de moutarde, Feuilles de curry, Piments|E|Soupe, Levain, Moutarde|8
-86|Haricots noirs à la noix de coco, piment et citron vert|Haricots noirs, Haricots secs, Noix de coco, Citron vert, Piments||Aromates frits, Ancho|3
-89|Frites au four et mayonnaise aux feuilles de curry|Pommes de terre, Feuilles de curry, Cardamome, Citron vert|||2
-91|Pancakes de pois chiches et yaourt à la mangue|Pois chiches, Yaourt, Mangue, Feuilles de curry|||0
-93|Choux de Bruxelles à l’aigre-douce, châtaignes et raisins|Choux de Bruxelles, Châtaignes, Raisin, Échalotes|AH||2
-94-95|Gnocchis de rutabaga au beurre de miso|Rutabaga, Pommes de terre, Miso, Beurre, Liseron d’eau|AH||4
-99|Pommes de terre et œufs braisés au gochujang|Pommes de terre, Œufs, Gochujang, Chou-rave, Piments||Salsa|0
-101|Le ragù ultime cuit sur une plaque|Champignons, Cèpes, Lentilles, Orge perlé, Carottes, Harissa, Crème de coco|AH|Pâtes, Sauce|3
-102|Pancakes aux asperges et au gochujang|Asperges, Gochujang, Cébettes (oignons verts), Piments|P|Dip|0
-104|Cacio e pepe au zaatar|Pâtes, Fromage, Parmesan, Pecorino, Zaatar||Bucatini|4
-109|Légumes de printemps au bouillon de parmesan et salsa au citron grillé|Petits pois, Pois gourmands, Pois mange-tout, Fromage, Parmesan, Citron, Olives|P|Pois|2
-110|Figues grillées et vinaigrette au vin de Shaoxing|Figues, Roquette, Fromage, Ricotta|EA|Salade|1
-113|Salade de concombre inspirée par Xi’an Impression|Concombre, Tahin, Sauce soja|E||1
-131|Patates douces à la sauce tomate, citron vert et cardamome|Patates douces, Tomates, Citron vert, Cardamome|AH||2
-132|Galette de butternut, orange et sauge|Butternut, Courge, Carottes, Orange, Sauge, Mascarpone, Ail|AH|Tarte|9
-135|Caponata fusion au tofu soyeux|Aubergines, Tofu, Tomates, Piments|E||2
-136|Purée de courge, par Esme|Butternut, Courge|AH||2
-137|Couscous perlé et courge, sauce tomate à l’anis étoilé|Couscous, Courge, Tomates, Épinards, Anis étoilé, Ail|A|Courge bleue de Hongrie|3
-139|Orecchiette puttanesca façon one-pot|Pâtes, Pois chiches, Tomates, Olives, Ail|||4
-140|Poivrons grillés, polenta de maïs et jaunes d’œufs confits en sauce soja|Poivrons, Maïs, Polenta, Œufs, Sauce soja, Ail, Yaourt|EA||2
-145|Omelettes fines au lait de coco et curcuma|Œufs, Lait de coco, Curcuma, Germes de haricots, Radis, Pamplemousse||Germes de soja, Dip, Salade|0
-146-147|Schnitzels de poivrons rouges|Poivrons, Œufs, Chapelure, Combava|EA|Panko|2
-151|Pâtes mafalda et butternut rôtie, sauce chaude au yaourt|Pâtes, Butternut, Courge, Yaourt|AH||4
-152-153|Aubergines farcies au curry et dhal au lait de coco|Aubergines, Curry, Lentilles, Lait de coco, Paneer, Fromage, Épinards, Feuilles de curry, Gingembre|E||2
-156|Boulettes d’aubergine alla parmigiana|Aubergines, Fromage, Parmesan, Ricotta, Tomates, Olives, Chapelure, Ail|E||2
-158-159|Tamales au fromage avec plein de garnitures (ou un peu)|Maïs, Masa harina, Fromage, Mozzarella, Avocat, Tomates, Piments, Oignons|EA|Salade d’avocats, Ancho, Salsa roja, Hibiscus, Pickles, Huile pimentée|3
-163|Polenta au maïs frais et œufs braisés|Maïs, Polenta, Œufs, Fromage, Feta, Parmesan, Épinards|EA||0
-164|Salade de tomates et yaourt au citron vert et à la cardamome|Tomates, Yaourt, Citron vert, Cardamome, Fromage, Chèvre|E||1
-166-167|Beignets de riz au kimchi et au gruyère|Riz, Kimchi, Fromage, Gruyère, Haricots verts|||3
-171|Salade d’asperges au tamarin et au citron vert|Asperges, Tamarin, Citron vert, Pistaches|P||1
-172|Tofu à la cardamome et choy sum au citron vert|Tofu, Cardamome, Choy sum, Citron vert, Ail|||2
-175|Verdure braisée au yaourt|Kale, Chou, Yaourt, Citron noir|AH|Cavolo nero, Chou noir|2
-176|Tofu au citron noir séché, par Noor|Tofu, Citron noir, Nouilles, Épinards, Ail|||2
-180|Boulettes de riz gluant et rasam au tamarin|Riz, Tamarin, Tomates, Gingembre, Feuilles de curry||Bouillon, Soupe|8
-183|Bette arc-en-ciel aux tomates et olives vertes|Bettes, Tomates, Olives|EA||2
-184|Tempura de tiges, feuilles et herbes|Herbes, Aneth, Menthe, Betteraves, Mandarine||Tiges de betterave, Beignets|2
-186|Brocoli en deux façons, avec piment et cumin|Brocolis, Piments, Cumin|AH||2
-187|Salade de carottes rôties, sauce Chamoy|Carottes, Abricots, Piments|||1
-191|Salade de concombre, zaatar et citron haché|Concombre, Zaatar, Citron, Mâche|E||1
-192|Purée de patate douce au yaourt et citron vert|Patates douces, Yaourt, Citron vert|AH||2
-193|Pommes de terre au chaat masala, yaourt et tamarin|Pommes de terre, Yaourt, Tamarin, Coriandre||Chutney de coriandre|2
-196|Chou à la crème de gingembre et huile qui picote|Chou, Gingembre, Fromage frais, Fromage, Piments|AH|Fromage à la crème, Cream cheese|2
-198|Tagliatelles au safran|Pâtes, Safran||Pâtes fraîches|4
-199|Tagliatelles au safran, ricotta et échalotes frites au piment chipotle|Pâtes, Safran, Fromage, Ricotta, Échalotes, Piments||Piments verts marinés, Pickles|4
-202|Nouilles udon au tofu frit et nam jim à l’orange sanguine|Nouilles, Tofu, Orange, Piments|H||4
-204|Courgettes moelleuses à la harissa et au citron|Courgettes, Harissa, Citron, Ail|E||2
-205|Chou-fleur rôti au beurre pimenté|Chou-fleur, Beurre, Harissa, Piments|AH||2
-209|Ratatouille au berbéré et salsa à la crème de coco|Aubergines, Poivrons, Tomates, Chou-rave, Concombre, Crème de coco, Piments|E||2
-210|Steaks de portobello et purée de haricots de Lima|Champignons, Haricots de Lima, Haricots secs, Piments, Ail|A|Haricots blancs, Chipotle|2
-227|Brocolis, ketchup aux champignons et nori|Brocolis, Champignons, Shiitake, Cèpes, Nori, Cacahuètes, Piments|AH|Algue|2
-228-229|Lasagnes aux champignons épicés|Pâtes, Champignons, Cèpes, Fromage, Parmesan, Pecorino|AH||4
-233|Salade de nouilles et laab aux champignons et aux cacahuètes|Nouilles, Champignons, Cacahuètes, Haricots verts, Concombre, Citron vert, Tamarin|EA||4
-234|Houmous à l’ail confit et champignons grillés|Pois chiches, Champignons, Shiitake, Ail|A|Dip|3
-237|Candji de riz brun et shiitakes|Riz, Champignons, Shiitake, Radis, Ail, Piments, Sésame|AH|Congee, Rayu, Soupe|3
-238-239|Tacos aux pleurotes avec plein de garnitures (ou un peu)|Champignons, Pleurotes, Masa harina, Avocat, Crème de coco, Chou-rave, Oignons, Orange, Piments|A|Cascabel, Pickles|2
-242|Oignons grillés et gaspacho vert, par Neil|Oignons, Concombre, Poivrons, Fromage, Feta, Yaourt|E||2
-245|Pétales d’oignons à l’aigre-douce|Oignons, Grenade, Fromage, Chèvre|AH|Jus de grenade|2
-246-247|Pains plats à l’huile d’olive et beurre aux trois ails|Pain, Ail, Ail noir, Beurre, Huile d’olive|||9
-251|Aubergines aux herbes et à l’ail frit|Aubergines, Herbes, Ail|E||2
-252|Dirty rice|Riz, Châtaignes, Ail, Ail noir|AH||3
-255|Rondelles d’oignon frits au babeurre et au curcuma|Oignons, Cébettes (oignons verts), Babeurre, Curcuma||Beignets, Dip|2
-257|Poireaux et salsa au miso et à la ciboulette|Poireaux, Miso, Ciboulette|PAH||2
-258|Oignons au beurre de miso|Oignons, Beurre, Miso|AH||2
-260|Salade de « nouilles » de chou-rave|Chou-rave, Piments|||1
-263|Salade de radis et concombre, cacahuètes au piment chipotle|Radis, Concombre, Cacahuètes, Piments|PE|Daikon|1
-264|Ribs de maïs, beurre au citron noir et graines de courge|Maïs, Beurre, Citron noir, Graines de courge|EA||2
-267|Salade de tomates et de prunes, sel de sésame et nori|Tomates, Prunes, Sésame, Nori|E|Algue|1
-268|Boulettes de tofu korma|Tofu, Champignons, Noix de cajou, Curry, Chapelure||Panko|2
-270-271|Gâteau de navet et croquant au sirop d’érable|Navets, Châtaignes, Pignons, Sirop d’érable, Sauce soja|AH|Daikon|2
-275|Salade de pommes de terre et salsa au basilic thaï|Pommes de terre, Topinambours, Radis, Basilic|||1
-276|Pommes de terre rôties aux épices, sauce tahini et soja|Pommes de terre, Tahin, Sauce soja, Harissa|||2
-278|Flan de mandarine et piment ancho|Mandarine, Lait, Lait concentré, Piments|H||7
-280|Beignets de tapioca et sirop d’orange à l’anis étoilé|Tapioca, Orange, Anis étoilé|H||7
-282|Abricots pochés et mascarpone aux pistaches et biscuits amaretti|Abricots, Mascarpone, Pistaches, Amaretti|E|Sauternes, Vin|7
-283|Sorbet pastèque-fraise|Pastèque, Fraises, Citron vert, Combava|E||7
-286|Glace à la noix de coco, litchis et fruits de la Passion|Noix de coco, Crème de coco, Litchis, Fruits de la Passion|H|Aquafaba|7
-289|Les citrons givrés de Max et Flynn|Citron, Hibiscus||Sorbet, Tisane d’hibiscus|7
-290|Crêpes aux bananes rôties et crème de la Barbade|Banane, Yaourt, Mascarpone|||7
-291|Entremets café-pandanus|Café, Pandanus, Noix de macadamia, Œufs, Crème||Sirop de café|7
-295|Assiette de fruits rouges au labneh de brebis et huile d’orange|Fraises, Framboises, Mûres, Myrtilles, Cerises, Fruits rouges, Yaourt, Orange|E|Labneh, Yaourt de brebis|7
+37|Pêches et haricots d’Espagne grillés, par Calvin|Pêches, Haricots d’Espagne, Haricots verts, Fromage, Chèvre|E|Haricots plats|2||ELV
+38|Quartiers de laitue iceberg à la crème d’aubergine fumée|Laitue, Aubergines, Avocat, Radis, Yaourt|E|Salade|1||EUV
+41|Haricots de Lima à l’huile de cascabel fumée|Haricots de Lima, Haricots secs, Ail, Piments||Haricots blancs|3||CAV
+42|Soupe aux herbes et aux aubergines grillées|Aubergines, Herbes, Épinards, Coriandre, Persil|E||8||SV
+44|Chou hispi et nam phrik|Chou, Piments, Galanga|PAH|Chou pointu|2||LV
+45|Aubergines à la vapeur et salsa au piment grillé|Aubergines, Piments, Tomates, Ail, Gingembre|E|Huile à l’ail et au gingembre|2||LEV
+49|Haricots verts grillés, puis mijotés|Haricots verts, Haricots d’Espagne, Citron, Ail|E|Haricots plats|2||LV
+50-51|Betterave Hasselback et beurre de feuilles de combava|Betteraves, Combava, Beurre, Yaourt, Crème|AH|Salsa aux feuilles de combava|2||LEV
+54-61|Céleri-rave entier rôti (de trois façons)|Céleri-rave|AH||2||PLV
+55|Céleri-rave rôti et mariné avec une vinaigrette au piment doux|Céleri-rave, Piments|AH|Pickles|2||LEV
+59|« Tacos » de chou au céleri-rave et sauce barbecue aux dattes|Céleri-rave, Chou, Dattes, Ail, Ail noir, Fromage, Chèvre|AH||2||PV
+60|Steaks de céleri-rave et sauce Café de Paris|Céleri-rave|AH||2||PV
+62|Banane plantain aux épices et salade de noix de coco, pommes et gingembre|Banane plantain, Noix de coco, Pomme, Gingembre|AH|Banane|2||LV
+63|Steaks de rutabaga en croûte de curry|Rutabaga, Curry, Fenugrec, Pamplemousse|AH|Salade|2||PV
+67|Purée de carottes au curry et au beurre brun|Carottes, Curry, Beurre|||2||LAV
+68-69|Ragoût d’orge, tomate et cresson|Orge perlé, Tomates, Cresson, Chou-rave, Ail|EA||3||PV
+72|Gratin de pommes de terre au citron vert et noix de coco|Pommes de terre, Citron vert, Noix de coco, Crème de coco|AH|Aromates croustillants|2||LV
+75|Bkaïla, ragoût de pommes de terre et haricots de Lima|Pommes de terre, Haricots de Lima, Haricots secs, Épinards|AH|Haricots blancs|3||PV
+76|Purée de haricots blancs et aïoli|Haricots blancs, Haricots secs, Ail, Piments||Cannellini, Dip|3||ACV
+79|Houmous au citron, ail frit et piment|Pois chiches, Citron, Ail, Piments||Dip, Pois chiches cuits (recette de base)|3||AV
+80|Salade de melon et mozzarella di buffala, kasha et feuilles de curry|Melon, Pastèque, Mozzarella, Fromage, Kasha, Sarrasin, Feuilles de curry|E||1||ERV
+82|Soupe d’avocat froide et huile croquante à l’ail|Avocat, Petits pois, Concombre, Ail|PE||8||SV
+85|Pappa al pomodoro au citron vert et graines de moutarde|Tomates, Pain, Citron vert, Graines de moutarde, Feuilles de curry, Piments|E|Soupe, Levain, Moutarde|8||SPV
+86|Haricots noirs à la noix de coco, piment et citron vert|Haricots noirs, Haricots secs, Noix de coco, Citron vert, Piments||Aromates frits, Ancho|3||CV
+89|Frites au four et mayonnaise aux feuilles de curry|Pommes de terre, Feuilles de curry, Cardamome, Citron vert|||2||LAV
+91|Pancakes de pois chiches et yaourt à la mangue|Pois chiches, Yaourt, Mangue, Feuilles de curry|||0||BPV
+93|Choux de Bruxelles à l’aigre-douce, châtaignes et raisins|Choux de Bruxelles, Châtaignes, Raisin, Échalotes|AH||2||LV
+94-95|Gnocchis de rutabaga au beurre de miso|Rutabaga, Pommes de terre, Miso, Beurre, Liseron d’eau|AH||4||PV
+99|Pommes de terre et œufs braisés au gochujang|Pommes de terre, Œufs, Gochujang, Chou-rave, Piments||Salsa|0||BPV
+101|Le ragù ultime cuit sur une plaque|Champignons, Cèpes, Lentilles, Orge perlé, Carottes, Harissa, Crème de coco|AH|Pâtes, Sauce|3||PV
+102|Pancakes aux asperges et au gochujang|Asperges, Gochujang, Cébettes (oignons verts), Piments|P|Dip|0||BEV
+104|Cacio e pepe au zaatar|Pâtes, Fromage, Parmesan, Pecorino, Zaatar||Bucatini|4||PV
+109|Légumes de printemps au bouillon de parmesan et salsa au citron grillé|Petits pois, Pois gourmands, Pois mange-tout, Fromage, Parmesan, Citron, Olives|P|Pois|2||LEV
+110|Figues grillées et vinaigrette au vin de Shaoxing|Figues, Roquette, Fromage, Ricotta|EA|Salade|1||EV
+113|Salade de concombre inspirée par Xi’an Impression|Concombre, Tahin, Sauce soja|E||1||LEUV
+131|Patates douces à la sauce tomate, citron vert et cardamome|Patates douces, Tomates, Citron vert, Cardamome|AH||2||LPV
+132|Galette de butternut, orange et sauge|Butternut, Courge, Carottes, Orange, Sauge, Mascarpone, Ail|AH|Tarte|9||TPV
+135|Caponata fusion au tofu soyeux|Aubergines, Tofu, Tomates, Piments|E||2||EPV
+136|Purée de courge, par Esme|Butternut, Courge|AH||2||LV
+137|Couscous perlé et courge, sauce tomate à l’anis étoilé|Couscous, Courge, Tomates, Épinards, Anis étoilé, Ail|A|Courge bleue de Hongrie|3||PCV
+139|Orecchiette puttanesca façon one-pot|Pâtes, Pois chiches, Tomates, Olives, Ail|||4||PV
+140|Poivrons grillés, polenta de maïs et jaunes d’œufs confits en sauce soja|Poivrons, Maïs, Polenta, Œufs, Sauce soja, Ail, Yaourt|EA||2||PV
+145|Omelettes fines au lait de coco et curcuma|Œufs, Lait de coco, Curcuma, Germes de haricots, Radis, Pamplemousse||Germes de soja, Dip, Salade|0||BPV
+146-147|Schnitzels de poivrons rouges|Poivrons, Œufs, Chapelure, Combava|EA|Panko|2||PV
+151|Pâtes mafalda et butternut rôtie, sauce chaude au yaourt|Pâtes, Butternut, Courge, Yaourt|AH||4||PV
+152-153|Aubergines farcies au curry et dhal au lait de coco|Aubergines, Curry, Lentilles, Lait de coco, Paneer, Fromage, Épinards, Feuilles de curry, Gingembre|E||2||PV
+156|Boulettes d’aubergine alla parmigiana|Aubergines, Fromage, Parmesan, Ricotta, Tomates, Olives, Chapelure, Ail|E||2||PV
+158-159|Tamales au fromage avec plein de garnitures (ou un peu)|Maïs, Masa harina, Fromage, Mozzarella, Avocat, Tomates, Piments, Oignons|EA|Salade d’avocats, Ancho, Salsa roja, Hibiscus, Pickles, Huile pimentée|3||PV
+163|Polenta au maïs frais et œufs braisés|Maïs, Polenta, Œufs, Fromage, Feta, Parmesan, Épinards|EA||0||BPV
+164|Salade de tomates et yaourt au citron vert et à la cardamome|Tomates, Yaourt, Citron vert, Cardamome, Fromage, Chèvre|E||1||EULV
+166-167|Beignets de riz au kimchi et au gruyère|Riz, Kimchi, Fromage, Gruyère, Haricots verts|||3||AEV
+171|Salade d’asperges au tamarin et au citron vert|Asperges, Tamarin, Citron vert, Pistaches|P||1||EULV
+172|Tofu à la cardamome et choy sum au citron vert|Tofu, Cardamome, Choy sum, Citron vert, Ail|||2||PV
+175|Verdure braisée au yaourt|Kale, Chou, Yaourt, Citron noir|AH|Cavolo nero, Chou noir|2||LV
+176|Tofu au citron noir séché, par Noor|Tofu, Citron noir, Nouilles, Épinards, Ail|||2||PV
+180|Boulettes de riz gluant et rasam au tamarin|Riz, Tamarin, Tomates, Gingembre, Feuilles de curry||Bouillon, Soupe|8||SPV
+183|Bette arc-en-ciel aux tomates et olives vertes|Bettes, Tomates, Olives|EA||2||LV
+184|Tempura de tiges, feuilles et herbes|Herbes, Aneth, Menthe, Betteraves, Mandarine||Tiges de betterave, Beignets|2||AEV
+186|Brocoli en deux façons, avec piment et cumin|Brocolis, Piments, Cumin|AH||2||LV
+187|Salade de carottes rôties, sauce Chamoy|Carottes, Abricots, Piments|||1||LEV
+191|Salade de concombre, zaatar et citron haché|Concombre, Zaatar, Citron, Mâche|E||1||LEUV
+192|Purée de patate douce au yaourt et citron vert|Patates douces, Yaourt, Citron vert|AH||2||LV
+193|Pommes de terre au chaat masala, yaourt et tamarin|Pommes de terre, Yaourt, Tamarin, Coriandre||Chutney de coriandre|2||LV
+196|Chou à la crème de gingembre et huile qui picote|Chou, Gingembre, Fromage frais, Fromage, Piments|AH|Fromage à la crème, Cream cheese|2||LV
+198|Tagliatelles au safran|Pâtes, Safran||Pâtes fraîches|4||PV
+199|Tagliatelles au safran, ricotta et échalotes frites au piment chipotle|Pâtes, Safran, Fromage, Ricotta, Échalotes, Piments||Piments verts marinés, Pickles|4||PV
+202|Nouilles udon au tofu frit et nam jim à l’orange sanguine|Nouilles, Tofu, Orange, Piments|H||4||PV
+204|Courgettes moelleuses à la harissa et au citron|Courgettes, Harissa, Citron, Ail|E||2||LV
+205|Chou-fleur rôti au beurre pimenté|Chou-fleur, Beurre, Harissa, Piments|AH||2||LPV
+209|Ratatouille au berbéré et salsa à la crème de coco|Aubergines, Poivrons, Tomates, Chou-rave, Concombre, Crème de coco, Piments|E||2||PV
+210|Steaks de portobello et purée de haricots de Lima|Champignons, Haricots de Lima, Haricots secs, Piments, Ail|A|Haricots blancs, Chipotle|2||PV
+227|Brocolis, ketchup aux champignons et nori|Brocolis, Champignons, Shiitake, Cèpes, Nori, Cacahuètes, Piments|AH|Algue|2||LV
+228-229|Lasagnes aux champignons épicés|Pâtes, Champignons, Cèpes, Fromage, Parmesan, Pecorino|AH||4||PV
+233|Salade de nouilles et laab aux champignons et aux cacahuètes|Nouilles, Champignons, Cacahuètes, Haricots verts, Concombre, Citron vert, Tamarin|EA||4||RPV
+234|Houmous à l’ail confit et champignons grillés|Pois chiches, Champignons, Shiitake, Ail|A|Dip|3||AV
+237|Candji de riz brun et shiitakes|Riz, Champignons, Shiitake, Radis, Ail, Piments, Sésame|AH|Congee, Rayu, Soupe|3||PSV
+238-239|Tacos aux pleurotes avec plein de garnitures (ou un peu)|Champignons, Pleurotes, Masa harina, Avocat, Crème de coco, Chou-rave, Oignons, Orange, Piments|A|Cascabel, Pickles|2||PV
+242|Oignons grillés et gaspacho vert, par Neil|Oignons, Concombre, Poivrons, Fromage, Feta, Yaourt|E||2||EV
+245|Pétales d’oignons à l’aigre-douce|Oignons, Grenade, Fromage, Chèvre|AH|Jus de grenade|2||ELV
+246-247|Pains plats à l’huile d’olive et beurre aux trois ails|Pain, Ail, Ail noir, Beurre, Huile d’olive|||9||TV
+251|Aubergines aux herbes et à l’ail frit|Aubergines, Herbes, Ail|E||2||LEV
+252|Dirty rice|Riz, Châtaignes, Ail, Ail noir|AH||3||CV
+255|Rondelles d’oignon frits au babeurre et au curcuma|Oignons, Cébettes (oignons verts), Babeurre, Curcuma||Beignets, Dip|2||ALV
+257|Poireaux et salsa au miso et à la ciboulette|Poireaux, Miso, Ciboulette|PAH||2||LEV
+258|Oignons au beurre de miso|Oignons, Beurre, Miso|AH||2||LV
+260|Salade de « nouilles » de chou-rave|Chou-rave, Piments|||1||LEUV
+263|Salade de radis et concombre, cacahuètes au piment chipotle|Radis, Concombre, Cacahuètes, Piments|PE|Daikon|1||LEUV
+264|Ribs de maïs, beurre au citron noir et graines de courge|Maïs, Beurre, Citron noir, Graines de courge|EA||2||LAV
+267|Salade de tomates et de prunes, sel de sésame et nori|Tomates, Prunes, Sésame, Nori|E|Algue|1||EULV
+268|Boulettes de tofu korma|Tofu, Champignons, Noix de cajou, Curry, Chapelure||Panko|2||PV
+270-271|Gâteau de navet et croquant au sirop d’érable|Navets, Châtaignes, Pignons, Sirop d’érable, Sauce soja|AH|Daikon|2||PEV
+275|Salade de pommes de terre et salsa au basilic thaï|Pommes de terre, Topinambours, Radis, Basilic|||1||LRV
+276|Pommes de terre rôties aux épices, sauce tahini et soja|Pommes de terre, Tahin, Sauce soja, Harissa|||2||LV
+278|Flan de mandarine et piment ancho|Mandarine, Lait, Lait concentré, Piments|H||7||D
+280|Beignets de tapioca et sirop d’orange à l’anis étoilé|Tapioca, Orange, Anis étoilé|H||7||D
+282|Abricots pochés et mascarpone aux pistaches et biscuits amaretti|Abricots, Mascarpone, Pistaches, Amaretti|E|Sauternes, Vin|7||D
+283|Sorbet pastèque-fraise|Pastèque, Fraises, Citron vert, Combava|E||7||D
+286|Glace à la noix de coco, litchis et fruits de la Passion|Noix de coco, Crème de coco, Litchis, Fruits de la Passion|H|Aquafaba|7||D
+289|Les citrons givrés de Max et Flynn|Citron, Hibiscus||Sorbet, Tisane d’hibiscus|7||D
+290|Crêpes aux bananes rôties et crème de la Barbade|Banane, Yaourt, Mascarpone|||7||DB
+291|Entremets café-pandanus|Café, Pandanus, Noix de macadamia, Œufs, Crème||Sirop de café|7||D
+295|Assiette de fruits rouges au labneh de brebis et huile d’orange|Fraises, Framboises, Mûres, Myrtilles, Cerises, Fruits rouges, Yaourt, Orange|E|Labneh, Yaourt de brebis|7||D
 `},
 {titre:"Jerusalem",auteur:"Ottolenghi et Sami Tamimi",couleur:"#1f62ad",pastille:"#e2b34a",recettes:`
-26-27|Patates douces rôties et figues fraîches|Patates douces, Figues, Fromage, Chèvre|EA||2
-28-29|Fattouch de Na’ama|Concombre, Tomates, Radis, Pain, Yaourt|E|Salade fattoush mini-concombres|1
-30-31|Salade de jeunes épinards aux dattes et aux amandes|Épinards, Dattes, Amandes, Pain|PA|Pita|1
-33|Aubergine rôtie à l’oignon frit et au citron|Aubergines, Oignons, Citron|E||2
-36-37|Courge doubeurre et oignon rouge rôtis, tahini et zaatar|Butternut, Oignons, Tahin, Zaatar|AH|Courge|2
-38-39|Kuku de fèves|Fèves, Œufs, Épine-vinette|P|Omelette|0
-40-41|Salade d’artichaut cru et d’herbes|Artichauts, Roquette, Herbes|P||1
-42-43|Salade de haricots variés|Haricots verts, Poivrons|E||1
-44|Boulettes de viande au poireau citronné|Poireaux, Citron|AH||5
-46-47|Salade de chou-rave|Chou-rave, Cresson|PA||1
-48-49|Salade de chou et légumes-racines au labneh|Chou, Betteraves, Carottes, Céleri-rave, Labneh|AH|Yaourt|1
-50-51|Tomates frites à l’ail|Tomates, Ail|E||2
-52-53|Purée de betteraves au yaourt et au zaatar|Betteraves, Yaourt, Zaatar, Fromage, Chèvre|AH||2
-54-55|Beignets de blettes|Bettes, Fromage, Feta|PEA||2
-56-57|Salade de pois chiches épicés et légumes frais|Pois chiches, Concombre, Poivrons, Radis, Tomates|E|Mini-concombres|1
-58-59|Aubergine à la chermoula, boulgour et yaourt|Aubergines, Boulgour, Yaourt|E||2
-60-61|Chou-fleur frit au tahini|Chou-fleur, Tahin|AH||2
-62-63|Salade de chou-fleur rôti aux noisettes|Chou-fleur, Noisettes, Céleri|AH|Frit|2
-64|A’ja (beignets de pain)|Pain, Œufs, Fromage, Feta|||0
-65|Salade de carottes épicées|Carottes|||2
-66-67|Shakshuka|Œufs, Tomates, Poivrons, Labneh|E|Chakchouka yaourt|0
-68-69|Courge doubeurre au tahini|Butternut, Tahin|AH|Courge purée pkhali|2
-72-73|Salade de betteraves épicées aux poireaux et aux noix|Betteraves, Poireaux, Noix|AH||2
-74-75|Gombos grillés à la tomate, à l’ail et au citron confit|Gombos, Tomates, Ail, Citron confit|E||2
-76|Baba ghanoush|Aubergines|E|Baba ganoush caviar|2
-78-79|Aubergine « brûlée », ail, citron et graines de grenade|Aubergines, Ail, Citron, Grenade|EA||2
-80-81|Salade de persil et d’orge|Persil, Orge perlé, Fromage, Feta, Noix de cajou, Poivrons|E||3
-84|Salade de courgettes et de tomates|Courgettes, Tomates, Yaourt, Noix|E||2
-85|Taboulé|Boulgour, Persil, Tomates|E|Salade|1
-86-87|Pommes de terre rôties au caramel et aux pruneaux|Pommes de terre, Pruneaux|AH||2
-88-89|Blettes au tahini, yaourt et pignons dorés|Bettes, Tahin, Yaourt, Pignons|PEA|Pignons de pin|2
-90-91|Sabih (sandwichs à l’aubergine et salade émincée)|Aubergines, Œufs, Concombre, Tomates|E|Mini-concombres|2
-92-93|Latkes (galettes de pommes de terre)|Pommes de terre, Panais|AH||2
-98-99|Falafels|Pois chiches|||3
-100-101|Blé cassé et blettes à la mélasse de grenade|Blé cassé, Bettes, Poireaux, Grenade|PAH|Boulgour|3
-102|Balilah (salade de pois chiches)|Pois chiches, Persil|||3
-103|Riz basmati et orzo|Riz, Orzo||Pâtes|3
-104-105|Riz safrané aux épines-vinettes, pistaches et herbes|Riz, Safran, Épine-vinette, Pistaches, Herbes||Basmati|3
-106-107|Riz basmati et riz sauvage aux pois chiches, raisins secs et herbes|Riz, Pois chiches, Raisins secs, Herbes|||3
-108-109|Risotto d’orge à la feta marinée|Orge perlé, Fromage, Feta, Tomates|||3
-110-111|Conchiglie au yaourt, petits pois et piment|Pâtes, Yaourt, Petits pois, Piments, Fromage, Feta, Pignons|PE|Pignons de pin|4
-114-115|Houmous de base|Pois chiches, Tahin||Hummus|3
-116-118|Houmous kawarma à l’agneau, sauce citron|Pois chiches, Agneau, Tahin, Pignons, Citron||Hummus pignons de pin|5
-119|Musabaha (pois chiches chauds et houmous) et pain pita grillé|Pois chiches, Tahin, Pain, Citron||Hummus sauce|3
-120-121|Mejadra|Lentilles, Riz, Oignons||Basmati|3
-125-128|Maqluba|Aubergines, Chou-fleur, Poulet, Riz, Tomates, Pignons|EA|Basmati plat unique pignons de pin|5
-129|Couscous à la tomate et à l’oignon|Couscous, Tomates, Oignons|E||3
-132-133|Soupe de cresson et pois chiches à l’eau de rose et au ras-el-hanout|Cresson, Pois chiches, Carottes, Eau de rose|PA||8
-134|Soupe d’orge au yaourt chaud|Orge perlé, Yaourt|AH||8
-135|Soupe de haricots cannellini à l’agneau|Haricots blancs, Haricots secs, Agneau, Ail, Céleri-rave, Pommes de terre|AH||8
-136-137|Soupe de fruits de mer au fenouil|Fruits de mer, Moules, Palourdes, Crevettes, Fenouil, Pommes de terre, Tomates||Coquillages|8
-138|Soupe aux pistaches|Pistaches|AH||8
-140-141|Soupe à l’aubergine « brûlée » et au moghrabieh|Aubergines, Couscous, Tomates|E|Maftoul ptitim|8
-142-143|Soupe à la tomate et au levain|Tomates, Pain|E||8
-144-145|Bouillon de poulet aux knaidlach|Poulet, Carottes, Céleri, Navets|AH|Boulettes|8
-148-149|Soupe de freekeh épicée aux boulettes|Freekeh, Bœuf, Agneau, Carottes, Céleri, Tomates|AH|Blé vert|8
-153|Chou farci|Chou|AH|Mets farcis|5
-153|Shishbarak|||Mets farcis|5
-154-155|Coings farcis à l’agneau, grenade et coriandre|Coings, Agneau, Grenade, Coriandre|A|Mets farcis|5
-156|Gâteau au navet et au veau|Navets, Veau, Riz, Tomates|PAH|Basmati|5
-157|Oignons farcis|Oignons, Riz, Pignons|AH|Mets farcis basmati pignons de pin|2
-160-161|Gâteau au kebbeh|Agneau, Boulgour, Tahin, Pignons||Kibbeh pignons de pin|5
-162-163|Kebbeh hamousta|Bœuf, Bettes, Courgettes, Céleri, Semoule|E|Kibbeh|5
-164-165|Poivrons romano farcis de Ruth|Poivrons, Agneau, Riz|E|Mets farcis basmati|5
-166-167|Aubergine farcie à l’agneau et aux pignons de pin|Aubergines, Agneau, Pignons|E|Mets farcis|5
-168-169|Pommes de terre farcies, sauce tomate|Pommes de terre, Bœuf, Tomates, Chapelure||Mets farcis mafrum pirogen|5
-170-171|Artichauts farcis aux petits pois et à l’aneth|Artichauts, Petits pois, Aneth, Bœuf, Poireaux|P|Mets farcis|5
-174-175|Mixed grill de Jérusalem|Poulet, Foie de volaille||Cœur de poulet|5
-176-177|Cailles braisées aux abricots, raisins secs et tamarin|Cailles, Abricots, Raisins secs, Tamarin||Volaille|5
-178-179|Poulet rôti aux clémentines et à l’arak|Poulet, Clémentines, Fenouil, Arak|AH||5
-180-181|Poulet rôti à l’artichaut de Jérusalem et au citron|Poulet, Topinambours, Citron|AH||5
-182-183|Poulet poché au freekeh doucement épicé|Poulet, Freekeh||Blé vert|5
-184-185|Poulet à l’oignon caramélisé et riz à la cardamome|Poulet, Oignons, Riz, Cardamome, Épine-vinette||Basmati|5
-186|Émincé de foie|Foie de volaille, Œufs||Poulet|5
-188-189|Poulet au safran et salade d’herbes|Poulet, Safran, Fenouil, Herbes|PEA||5
-190-191|Poulet sofrito|Poulet, Pommes de terre|||5
-194-195|Keftas b’siniyah|Agneau, Bœuf, Veau, Tahin, Pignons||Boulettes kefta pignons de pin|5
-196-197|Boulettes de bœuf et d’agneau aux fèves et au citron|Bœuf, Agneau, Fèves, Citron, Chapelure|P||5
-198-199|Boulettes d’agneau aux épines-vinettes, yaourt et herbes|Agneau, Épine-vinette, Yaourt, Herbes|||5
-200-201|Burgers de dinde et de courgette à l’oignon nouveau et au cumin|Dinde, Courgettes, Cébettes (oignons verts), Cumin, Sumac, Crème|E|Crème aigre sauce boulettes|5
-202-203|Polpettone|Bœuf, Œufs, Pistaches, Cornichons, Chapelure, Persil||Salsina verde pain de viande|5
-204-205|Œufs braisés à l’agneau, au tahini et au sumac|Œufs, Agneau, Tahin, Sumac, Tomates, Yaourt|E|Sauce|5
-206-207|Veau mijoté aux pruneaux et au poireau|Veau, Pruneaux, Poireaux|AH||5
-210-213|Shawarma d’agneau|Agneau||Chawarma|5
-218-219|Dorade frite à la harissa et à la rose|Dorade, Poisson, Harissa, Rose||Eau de rose|6
-220-221|Kebabs de poisson aux câpres, aubergine « brûlée » et pickles de citron|Poisson, Câpres, Aubergines, Citron|E||6
-222-223|Maquereau frit à la betterave dorée et salsa d’orange|Maquereau, Poisson, Betteraves, Orange|AH||6
-224-225|Croquettes de cabillaud à la sauce tomate|Cabillaud, Poisson, Tomates|||6
-226|Brochettes de poisson grillé au hawayej et au persil|Poisson, Persil, Hawaij||Hawayej|6
-227|Salade fricassée|Thon, Poisson, Œufs, Pommes de terre, Poivrons|E|Piquillo|6
-232-233|Crevettes, Saint-Jacques et palourdes à la tomate et à la feta|Crevettes, Saint-Jacques, Palourdes, Fruits de mer, Tomates, Fromage, Feta||Coquillages|6
-234-235|Steaks de saumon, sauce chraimeh|Saumon, Poisson|||6
-237|Gefilte fish|Poisson||Froid|6
-238|Poisson aigre-doux mariné|Lieu, Poisson, Poivrons, Tomates|E||6
-242-243|Tartelettes au poivron rouge et à l’œuf|Poivrons, Œufs, Pâte feuilletée|E|Feuilletés|9
-244-245|Bricks|Feuilles de brick, Persil|||9
-246|Sfiha ou lahm bi’ajeen|Agneau||Pizza|9
-247-249|Ka’ach bilmalch, les biscuits salés d’Abadi||||9
-250-251|Tourte aux herbes|Herbes, Bettes, Céleri, Fromage, Feta, Ricotta, Cheddar, Pâte filo|PEA|Anari|9
-252-253|Acharuli khachapuri (pains au fromage)|Pain, Fromage, Feta, Ricotta, Œufs|||9
-254-255|Borekas|Fromage, Feta, Ricotta, Cheddar, Pecorino, Poireaux, Pâte feuilletée||Feuilletés cottage cheese|9
-258-259|Cigares filo sucrés|Pâte filo, Amandes, Pistaches, Miel|||7
-260|Ghraybeh (sablés)|Pistaches, Eau de rose||Biscuits|7
-261-263|Mutabbaq|Pâte filo, Fromage, Chèvre, Ricotta||Sirop fromage doux|7
-264-265|Cakes à la semoule, noix de coco et confiture d’oranges|Semoule, Noix de coco, Orange||Gâteau sirop marmelade|7
-266-267|Poires pochées au vin blanc et à la cardamome|Poires, Vin blanc, Cardamome|AH||7
-268-269|Entremets au yaourt et pêches pochées|Yaourt, Pêches, Arak|E||7
-270-271|Riz au lait à la cardamome, pistaches et eau de rose|Riz, Lait, Cardamome, Pistaches, Eau de rose||Basmati sirop|7
-274-275|Muhallabieh|||Sirop flan|7
-276-277|Crème façon crumble aux noix et aux fruits|Noix, Figues, Prunes, Goyaves|A|Compote de figues, compote de goyaves et prunes|7
-278-279|Biscuits aux épices|Chocolat, Raisins secs, Citron confit||Agrumes confits|7
-280-282|Challah|||Pain brioche gâteau levé|7
-284-287|Krantz au chocolat|Chocolat, Noix de pécan||Brioche babka gâteau levé sirop|7
-288-289|Ma’amul (biscuits noix et dattes)|Noix, Dattes||Mushabak|7
-290-291|Helbeh (gâteau au fenugrec)|Fenugrec, Pignons||Sirop pignons de pin|7
-292|Biscuits au tahini|Tahin|||7
-293|Massepain|Amandes|||7
-294-295|Gâteau au sirop de clémentine et d’amande|Clémentines, Amandes, Chocolat|AH|Glaçage chocolat|7
-298|Sauce tahini|Tahin||Condiment|3
-299|Baharat|||Condiment mélange d’épices|3
-299|Yaourt au concombre|Yaourt, Concombre|E|Condiment sauce|1
-300|Dukkah|Noisettes||Condiment|3
-301|Harissa|Poivrons, Harissa, Piments||Condiment|2
-301|Zhoug|Coriandre, Persil||Condiment|2
-302|Labneh|Labneh||Condiment yaourt fromage|1
-302|Pilpelchuma|Ail, Piments||Condiment|2
-303|Pickles rapides de citron|Citron||Condiment|2
-303|Citrons confits|Citron, Citron confit||Condiment conservation|2
-304|Pickles de concombre à l’aneth|Concombre, Aneth|E|Condiment cornichons|2
-307|Pickles de légumes au curry|Chou, Chou-fleur, Carottes, Céleri, Concombre, Curry||Condiment mini-concombres|2
-307|Pickles de navet et de betterave|Navets, Betteraves|AH|Condiment|2
+26-27|Patates douces rôties et figues fraîches|Patates douces, Figues, Fromage, Chèvre|EA||2||ELV
+28-29|Fattouch de Na’ama|Concombre, Tomates, Radis, Pain, Yaourt|E|Salade fattoush mini-concombres|1||EULV
+30-31|Salade de jeunes épinards aux dattes et aux amandes|Épinards, Dattes, Amandes, Pain|PA|Pita|1||EULV
+33|Aubergine rôtie à l’oignon frit et au citron|Aubergines, Oignons, Citron|E||2||ELV
+36-37|Courge doubeurre et oignon rouge rôtis, tahini et zaatar|Butternut, Oignons, Tahin, Zaatar|AH|Courge|2||LV
+38-39|Kuku de fèves|Fèves, Œufs, Épine-vinette|P|Omelette|0||BPEV
+40-41|Salade d’artichaut cru et d’herbes|Artichauts, Roquette, Herbes|P||1||EUV
+42-43|Salade de haricots variés|Haricots verts, Poivrons|E||1||LEV
+44|Boulettes de viande au poireau citronné|Poireaux, Citron|AH||5||PM
+46-47|Salade de chou-rave|Chou-rave, Cresson|PA||1||LEUV
+48-49|Salade de chou et légumes-racines au labneh|Chou, Betteraves, Carottes, Céleri-rave, Labneh|AH|Yaourt|1||LEUV
+50-51|Tomates frites à l’ail|Tomates, Ail|E||2||LEV
+52-53|Purée de betteraves au yaourt et au zaatar|Betteraves, Yaourt, Zaatar, Fromage, Chèvre|AH||2||AV
+54-55|Beignets de blettes|Bettes, Fromage, Feta|PEA||2||AEV
+56-57|Salade de pois chiches épicés et légumes frais|Pois chiches, Concombre, Poivrons, Radis, Tomates|E|Mini-concombres|1||REUV
+58-59|Aubergine à la chermoula, boulgour et yaourt|Aubergines, Boulgour, Yaourt|E||2||PEV
+60-61|Chou-fleur frit au tahini|Chou-fleur, Tahin|AH||2||LAV
+62-63|Salade de chou-fleur rôti aux noisettes|Chou-fleur, Noisettes, Céleri|AH|Frit|2||LEV
+64|A’ja (beignets de pain)|Pain, Œufs, Fromage, Feta|||0||BAV
+65|Salade de carottes épicées|Carottes|||2||LEV
+66-67|Shakshuka|Œufs, Tomates, Poivrons, Labneh|E|Chakchouka yaourt|0||BPV
+68-69|Courge doubeurre au tahini|Butternut, Tahin|AH|Courge purée pkhali|2||ALV
+72-73|Salade de betteraves épicées aux poireaux et aux noix|Betteraves, Poireaux, Noix|AH||2||AEV
+74-75|Gombos grillés à la tomate, à l’ail et au citron confit|Gombos, Tomates, Ail, Citron confit|E||2||LEV
+76|Baba ghanoush|Aubergines|E|Baba ganoush caviar|2||AV
+78-79|Aubergine « brûlée », ail, citron et graines de grenade|Aubergines, Ail, Citron, Grenade|EA||2||AEV
+80-81|Salade de persil et d’orge|Persil, Orge perlé, Fromage, Feta, Noix de cajou, Poivrons|E||3||CRV
+84|Salade de courgettes et de tomates|Courgettes, Tomates, Yaourt, Noix|E||2||LEV
+85|Taboulé|Boulgour, Persil, Tomates|E|Salade|1||CEUV
+86-87|Pommes de terre rôties au caramel et aux pruneaux|Pommes de terre, Pruneaux|AH||2||LV
+88-89|Blettes au tahini, yaourt et pignons dorés|Bettes, Tahin, Yaourt, Pignons|PEA|Pignons de pin|2||LEV
+90-91|Sabih (sandwichs à l’aubergine et salade émincée)|Aubergines, Œufs, Concombre, Tomates|E|Mini-concombres|2||PBV
+92-93|Latkes (galettes de pommes de terre)|Pommes de terre, Panais|AH||2||LAV
+98-99|Falafels|Pois chiches|||3||APV
+100-101|Blé cassé et blettes à la mélasse de grenade|Blé cassé, Bettes, Poireaux, Grenade|PAH|Boulgour|3||CV
+102|Balilah (salade de pois chiches)|Pois chiches, Persil|||3||CRV
+103|Riz basmati et orzo|Riz, Orzo||Pâtes|3||CV
+104-105|Riz safrané aux épines-vinettes, pistaches et herbes|Riz, Safran, Épine-vinette, Pistaches, Herbes||Basmati|3||CV
+106-107|Riz basmati et riz sauvage aux pois chiches, raisins secs et herbes|Riz, Pois chiches, Raisins secs, Herbes|||3||CV
+108-109|Risotto d’orge à la feta marinée|Orge perlé, Fromage, Feta, Tomates|||3||PV
+110-111|Conchiglie au yaourt, petits pois et piment|Pâtes, Yaourt, Petits pois, Piments, Fromage, Feta, Pignons|PE|Pignons de pin|4||PV
+114-115|Houmous de base|Pois chiches, Tahin||Hummus|3||AV
+116-118|Houmous kawarma à l’agneau, sauce citron|Pois chiches, Agneau, Tahin, Pignons, Citron||Hummus pignons de pin|5||PAM
+119|Musabaha (pois chiches chauds et houmous) et pain pita grillé|Pois chiches, Tahin, Pain, Citron||Hummus sauce|3||ABV
+120-121|Mejadra|Lentilles, Riz, Oignons||Basmati|3||CPV
+125-128|Maqluba|Aubergines, Chou-fleur, Poulet, Riz, Tomates, Pignons|EA|Basmati plat unique pignons de pin|5||PM
+129|Couscous à la tomate et à l’oignon|Couscous, Tomates, Oignons|E||3||CV
+132-133|Soupe de cresson et pois chiches à l’eau de rose et au ras-el-hanout|Cresson, Pois chiches, Carottes, Eau de rose|PA||8||SV
+134|Soupe d’orge au yaourt chaud|Orge perlé, Yaourt|AH||8||SV
+135|Soupe de haricots cannellini à l’agneau|Haricots blancs, Haricots secs, Agneau, Ail, Céleri-rave, Pommes de terre|AH||8||SPM
+136-137|Soupe de fruits de mer au fenouil|Fruits de mer, Moules, Palourdes, Crevettes, Fenouil, Pommes de terre, Tomates||Coquillages|8||SPF
+138|Soupe aux pistaches|Pistaches|AH||8||SV
+140-141|Soupe à l’aubergine « brûlée » et au moghrabieh|Aubergines, Couscous, Tomates|E|Maftoul ptitim|8||SV
+142-143|Soupe à la tomate et au levain|Tomates, Pain|E||8||SV
+144-145|Bouillon de poulet aux knaidlach|Poulet, Carottes, Céleri, Navets|AH|Boulettes|8||SPM
+148-149|Soupe de freekeh épicée aux boulettes|Freekeh, Bœuf, Agneau, Carottes, Céleri, Tomates|AH|Blé vert|8||SPM
+153|Chou farci|Chou|AH|Mets farcis|5||PM
+153|Shishbarak|||Mets farcis|5||PM
+154-155|Coings farcis à l’agneau, grenade et coriandre|Coings, Agneau, Grenade, Coriandre|A|Mets farcis|5||PM
+156|Gâteau au navet et au veau|Navets, Veau, Riz, Tomates|PAH|Basmati|5||PM
+157|Oignons farcis|Oignons, Riz, Pignons|AH|Mets farcis basmati pignons de pin|2||PEV
+160-161|Gâteau au kebbeh|Agneau, Boulgour, Tahin, Pignons||Kibbeh pignons de pin|5||PM
+162-163|Kebbeh hamousta|Bœuf, Bettes, Courgettes, Céleri, Semoule|E|Kibbeh|5||PM
+164-165|Poivrons romano farcis de Ruth|Poivrons, Agneau, Riz|E|Mets farcis basmati|5||PM
+166-167|Aubergine farcie à l’agneau et aux pignons de pin|Aubergines, Agneau, Pignons|E|Mets farcis|5||PM
+168-169|Pommes de terre farcies, sauce tomate|Pommes de terre, Bœuf, Tomates, Chapelure||Mets farcis mafrum pirogen|5||PM
+170-171|Artichauts farcis aux petits pois et à l’aneth|Artichauts, Petits pois, Aneth, Bœuf, Poireaux|P|Mets farcis|5||PM
+174-175|Mixed grill de Jérusalem|Poulet, Foie de volaille||Cœur de poulet|5||PM
+176-177|Cailles braisées aux abricots, raisins secs et tamarin|Cailles, Abricots, Raisins secs, Tamarin||Volaille|5||PM
+178-179|Poulet rôti aux clémentines et à l’arak|Poulet, Clémentines, Fenouil, Arak|AH||5||PM
+180-181|Poulet rôti à l’artichaut de Jérusalem et au citron|Poulet, Topinambours, Citron|AH||5||PM
+182-183|Poulet poché au freekeh doucement épicé|Poulet, Freekeh||Blé vert|5||PM
+184-185|Poulet à l’oignon caramélisé et riz à la cardamome|Poulet, Oignons, Riz, Cardamome, Épine-vinette||Basmati|5||PM
+186|Émincé de foie|Foie de volaille, Œufs||Poulet|5||PEM
+188-189|Poulet au safran et salade d’herbes|Poulet, Safran, Fenouil, Herbes|PEA||5||PRM
+190-191|Poulet sofrito|Poulet, Pommes de terre|||5||PM
+194-195|Keftas b’siniyah|Agneau, Bœuf, Veau, Tahin, Pignons||Boulettes kefta pignons de pin|5||PM
+196-197|Boulettes de bœuf et d’agneau aux fèves et au citron|Bœuf, Agneau, Fèves, Citron, Chapelure|P||5||PM
+198-199|Boulettes d’agneau aux épines-vinettes, yaourt et herbes|Agneau, Épine-vinette, Yaourt, Herbes|||5||PM
+200-201|Burgers de dinde et de courgette à l’oignon nouveau et au cumin|Dinde, Courgettes, Cébettes (oignons verts), Cumin, Sumac, Crème|E|Crème aigre sauce boulettes|5||PAM
+202-203|Polpettone|Bœuf, Œufs, Pistaches, Cornichons, Chapelure, Persil||Salsina verde pain de viande|5||PM
+204-205|Œufs braisés à l’agneau, au tahini et au sumac|Œufs, Agneau, Tahin, Sumac, Tomates, Yaourt|E|Sauce|5||BPM
+206-207|Veau mijoté aux pruneaux et au poireau|Veau, Pruneaux, Poireaux|AH||5||PM
+210-213|Shawarma d’agneau|Agneau||Chawarma|5||PM
+218-219|Dorade frite à la harissa et à la rose|Dorade, Poisson, Harissa, Rose||Eau de rose|6||PEF
+220-221|Kebabs de poisson aux câpres, aubergine « brûlée » et pickles de citron|Poisson, Câpres, Aubergines, Citron|E||6||PF
+222-223|Maquereau frit à la betterave dorée et salsa d’orange|Maquereau, Poisson, Betteraves, Orange|AH||6||PEF
+224-225|Croquettes de cabillaud à la sauce tomate|Cabillaud, Poisson, Tomates|||6||PF
+226|Brochettes de poisson grillé au hawayej et au persil|Poisson, Persil, Hawaij||Hawayej|6||PF
+227|Salade fricassée|Thon, Poisson, Œufs, Pommes de terre, Poivrons|E|Piquillo|6||RPF
+232-233|Crevettes, Saint-Jacques et palourdes à la tomate et à la feta|Crevettes, Saint-Jacques, Palourdes, Fruits de mer, Tomates, Fromage, Feta||Coquillages|6||PEF
+234-235|Steaks de saumon, sauce chraimeh|Saumon, Poisson|||6||PF
+237|Gefilte fish|Poisson||Froid|6||EF
+238|Poisson aigre-doux mariné|Lieu, Poisson, Poivrons, Tomates|E||6||PEF
+242-243|Tartelettes au poivron rouge et à l’œuf|Poivrons, Œufs, Pâte feuilletée|E|Feuilletés|9||TEV
+244-245|Bricks|Feuilles de brick, Persil|||9||TEAF
+246|Sfiha ou lahm bi’ajeen|Agneau||Pizza|9||TAM
+247-249|Ka’ach bilmalch, les biscuits salés d’Abadi||||9||TAV
+250-251|Tourte aux herbes|Herbes, Bettes, Céleri, Fromage, Feta, Ricotta, Cheddar, Pâte filo|PEA|Anari|9||TPV
+252-253|Acharuli khachapuri (pains au fromage)|Pain, Fromage, Feta, Ricotta, Œufs|||9||TBV
+254-255|Borekas|Fromage, Feta, Ricotta, Cheddar, Pecorino, Poireaux, Pâte feuilletée||Feuilletés cottage cheese|9||TAV
+258-259|Cigares filo sucrés|Pâte filo, Amandes, Pistaches, Miel|||7||D
+260|Ghraybeh (sablés)|Pistaches, Eau de rose||Biscuits|7||D
+261-263|Mutabbaq|Pâte filo, Fromage, Chèvre, Ricotta||Sirop fromage doux|7||D
+264-265|Cakes à la semoule, noix de coco et confiture d’oranges|Semoule, Noix de coco, Orange||Gâteau sirop marmelade|7||D
+266-267|Poires pochées au vin blanc et à la cardamome|Poires, Vin blanc, Cardamome|AH||7||D
+268-269|Entremets au yaourt et pêches pochées|Yaourt, Pêches, Arak|E||7||D
+270-271|Riz au lait à la cardamome, pistaches et eau de rose|Riz, Lait, Cardamome, Pistaches, Eau de rose||Basmati sirop|7||D
+274-275|Muhallabieh|||Sirop flan|7||D
+276-277|Crème façon crumble aux noix et aux fruits|Noix, Figues, Prunes, Goyaves|A|Compote de figues, compote de goyaves et prunes|7||D
+278-279|Biscuits aux épices|Chocolat, Raisins secs, Citron confit||Agrumes confits|7||D
+280-282|Challah|||Pain brioche gâteau levé|7||TB
+284-287|Krantz au chocolat|Chocolat, Noix de pécan||Brioche babka gâteau levé sirop|7||D
+288-289|Ma’amul (biscuits noix et dattes)|Noix, Dattes||Mushabak|7||D
+290-291|Helbeh (gâteau au fenugrec)|Fenugrec, Pignons||Sirop pignons de pin|7||D
+292|Biscuits au tahini|Tahin|||7||D
+293|Massepain|Amandes|||7||D
+294-295|Gâteau au sirop de clémentine et d’amande|Clémentines, Amandes, Chocolat|AH|Glaçage chocolat|7||D
+298|Sauce tahini|Tahin||Condiment|3||KV
+299|Baharat|||Condiment mélange d’épices|3||KV
+299|Yaourt au concombre|Yaourt, Concombre|E|Condiment sauce|1||KV
+300|Dukkah|Noisettes||Condiment|3||KV
+301|Harissa|Poivrons, Harissa, Piments||Condiment|2||KV
+301|Zhoug|Coriandre, Persil||Condiment|2||KV
+302|Labneh|Labneh||Condiment yaourt fromage|1||KAV
+302|Pilpelchuma|Ail, Piments||Condiment|2||KV
+303|Pickles rapides de citron|Citron||Condiment|2||KV
+303|Citrons confits|Citron, Citron confit||Condiment conservation|2||KV
+304|Pickles de concombre à l’aneth|Concombre, Aneth|E|Condiment cornichons|2||KV
+307|Pickles de légumes au curry|Chou, Chou-fleur, Carottes, Céleri, Concombre, Curry||Condiment mini-concombres|2||KV
+307|Pickles de navet et de betterave|Navets, Betteraves|AH|Condiment|2||KV
 `},
 {titre:"Simple Too",auteur:"Ottolenghi",couleur:"#1b1b1b",texte:"#ffd21f",pastille:"#ffc400",recettes:`
-16|Menemen|Œufs, Tomates|E|Œufs brouillés|0
-17|Jeunes épinards au lait de coco, piment et œufs|Épinards, Lait de coco, Piments, Œufs|PA||0
-18|Haricots blancs et beurre au piment d’Urfa|Haricots blancs, Haricots secs, Beurre, Piments|||0
-20|Polenta au four au fromage et aux œufs|Polenta, Fromage, Œufs|||0
-21|Frittata à la feta de Kat|Œufs, Fromage, Feta||Omelette|0
-24|Tomates rôties au zaatar et au mascarpone|Tomates, Zaatar, Mascarpone|E||0
-27|Soda bread aux herbes et au zaatar|Pain, Herbes, Zaatar|||9
-28|Breakfast patatas|Pommes de terre, Œufs||Petit déjeuner|0
-30|Granola de base|Flocons d’avoine||Petit déjeuner|0
-33|Pancakes du week-end et sirop de dattes au beurre|Dattes, Beurre||Petit déjeuner crêpes|0
-36|Beignets de patates douces|Patates douces|AH||2
-39|Beignets de chou-fleur et coriandre|Chou-fleur, Coriandre, Épinards|AH||2
-40|Pommes de terre rôties au chaat masala|Pommes de terre|||2
-42|Camembert rôti au miel et ’nduja|Fromage, Camembert, Miel, ’Nduja|AH|Apéritif|0
-44-45|Dip de maïs au fromage et salsa aux piments de Padrón|Maïs, Fromage, Piments|E|Apéritif|2
-46|Choux-raves con chorizo|Chou-rave, Chorizo, Piments|PA|Salsa verde|2
-47|Haricots aux épices et condiments|Haricots secs|||3
-50|Dip aux haricots blancs et huile de Kalamata|Haricots blancs, Haricots secs, Olives||Apéritif|3
-51|Chou-fleur rôti aux deux houmous|Chou-fleur, Pois chiches|AH|Hummus|2
-52|Omelette croustillante|Œufs, Fromage|||0
-55|Salade d’œufs|Œufs|||0
-56|Aubergines au gingembre et oignons verts|Aubergines, Gingembre, Cébettes (oignons verts)|E||2
-58|Soupe de poireaux et céleri-rave aux herbes|Poireaux, Céleri-rave, Herbes|AH||8
-59|Ragoût persan aux petits pois et pommes de terre|Petits pois, Pommes de terre|P||2
-63|Stoup aux lentilles, fenouil et parmesan, salsa de tomate|Lentilles, Fenouil, Fromage, Parmesan, Tomates|EA|Soupe ragoût|8
-66|Pasta e fagioli|Pâtes, Haricots secs||Soupe|8
-67|Soupe espagnole au pain|Pain, Haricots secs, Tomates|||8
-72|Salade d’Angelos au steak et beurre au zaatar|Bœuf, Beurre, Zaatar|E||5
-73|Traybake de salade César au poulet rôti|Poulet, Laitue||Caesar|5
-74|Poulet confit aux pois chiches|Poulet, Pois chiches, Tomates|||5
-77|Poulet rôti et chou au beurre et sauce soja|Poulet, Chou, Beurre, Sauce soja|AH||5
-78-79|Ragoût d’agneau et haricots aux dattes et lait de coco, salsa aux herbes|Agneau, Haricots secs, Dattes, Lait de coco, Herbes|AH||5
-80|Agneau confit aux raisins rouges|Agneau, Raisin|A||5
-82|Boulettes de poulet rôties à la mélasse de grenade|Poulet, Grenade|||5
-84-85|Schnitzels de poulet et tomates au curry|Poulet, Tomates, Curry|E|Escalopes panées|5
-87|Gratin d’agneau, aubergines et riz|Agneau, Aubergines, Riz, Lentilles, Tomates|E||5
-88|Keftas d’agneau et sauce au yaourt|Agneau, Courgettes, Yaourt|E|Boulettes kefta|5
-90|Boulettes de poulet et épinards aux pistaches|Poulet, Épinards, Pistaches|PA||5
-92|Saucisses sucrées-épicées aux pois chiches|Saucisses, Pois chiches|||5
-95|Cuisses de poulet rôties au yaourt et zaatar|Poulet, Yaourt, Zaatar|||5
-96|Poivrons farcis à l’agneau et au riz|Poivrons, Agneau, Riz|E||5
-98|Poitrine de porc caramélisée à l’orange et harissa|Porc, Orange, Harissa|AH||5
-100|Pastilla au poulet|Poulet, Pâte filo, Pâtes||Tourte|5
-106|Saumon au citron noir|Saumon, Poisson, Citron noir, Tomates|||6
-108|Merlu au yaourt et safran de Chaya|Merlu, Poisson, Yaourt, Safran|||6
-111|Beignets de merlu et crevettes aux épices Old Bay|Merlu, Poisson, Crevettes|||6
-112|Crevettes rôties aux tomates grillées et à la feta|Crevettes, Tomates, Fromage, Feta|E||6
-115|Crevettes au pilpelchuma et oignons verts|Crevettes, Cébettes (oignons verts), Harissa, Piments|||6
-116|Bar poêlé en bkeila|Bar, Poisson, Épinards|PA||6
-119|Saumon au pesto d’abricot et coriandre|Saumon, Poisson, Abricots, Coriandre|||6
-120|Buns de Jake au maquereau fumé|Maquereau, Poisson, Pain||Sandwich|6
-124|Parmigiana de butternut|Butternut, Fromage, Tomates|AH|Courge gratin|2
-126|Ragoût de pois chiches au baharat et à l’orange|Pois chiches, Orange, Tomates|AH||3
-129|Halloumi braisé aux tomates et haricots cornille|Fromage, Halloumi, Tomates, Haricots secs|E|Cornilles|2
-130|Gnocchis aux petits pois et fromage|Gnocchis, Petits pois, Fromage|PE||4
-132|Chou-fleur en soufflé gratiné|Chou-fleur, Œufs, Fromage, Tomates|AH|Cottage cheese|2
-134|Haricots mungo aux courgettes et pommes de terre|Haricots mungo, Courgettes, Pommes de terre|E||3
-138|Poivrons romano farcis|Poivrons, Fromage, Ricotta, Poisson|E||2
-141|Risotto vert au four|Riz, Fromage|P||3
-142|Lentilles fondantes au beurre de curry|Lentilles, Beurre, Curry||Dal|3
-145|Tofu à l’aigre-douce|Tofu, Épine-vinette|||2
-146|Quartiers de chou-fleur rôtis sauce romesco|Chou-fleur, Poivrons, Tomates|EA||2
-148|Tatin de fenouil aux raisins et olives|Fenouil, Raisin, Olives|A|Tarte|9
-156|Pâtes aux courgettes et câpres croustillantes|Pâtes, Courgettes, Câpres|E||4
-157|Orecchiette aux courgettes et pois chiches|Pâtes, Courgettes, Pois chiches|E||4
-159|Gâteau de pasta al diavolo|Pâtes, Fromage, Tomates||Spaghetti|4
-160|Carbonara à la courge|Pâtes, Butternut, Œufs, Fromage|AH|Courge|4
-162|Trofie aux champignons et au miso|Pâtes, Champignons, Miso|A||4
-165|Paccheri aux poireaux et citron|Pâtes, Poireaux, Citron|PAH||4
-168|One Sauce pour les pâtes|Pâtes, Tomates|||4
-170|Casarecce, pois chiches et palourdes|Pâtes, Pois chiches, Palourdes, Fruits de mer||Coquillages|4
-173|Pâtes au thon épicé et crème de parmesan|Pâtes, Thon, Poisson, Fromage, Parmesan, Tomates|||4
-176|Pâtes et riz au beurre noisette et citron|Pâtes, Riz, Beurre, Citron|||3
-177|Riz aux tomates, beurre et citron noir|Riz, Tomates, Beurre, Citron noir|E||3
-180|Riz à l’ail cuit au four|Riz, Ail|||3
-182|Haricots verts au miso et pamplemousse|Haricots verts, Miso, Pamplemousse|E||2
-183|Asperges au miso et aux olives|Asperges, Miso, Olives|P||2
-186|Courgettes confites|Courgettes|E||2
-189|Choux de Bruxelles au citron noir|Choux de Bruxelles, Citron noir|AH||2
-192|Oignons rôtis au sirop de caroube|Oignons, Caroube|AH||2
-194|Carottes braisées à l’orange et gremolata au mélange Old Bay|Carottes, Orange|AH||2
-196|Chou rôti à l’ail et au piment frit|Chou, Ail, Piments|AH||2
-199|Broccolinis rôtis et poudre de champignons|Brocolis, Champignons|PA|Brocoli|2
-200|Mini-épis de maïs au miel et à la harissa|Maïs, Miel, Harissa|E||2
-202|Choux-raves rôtis|Chou-rave|PA||2
-204|Pommes de terre rôties aux épices et yaourt|Pommes de terre, Yaourt|||2
-205|Pommes de terre rôties au tahin et sauce soja|Pommes de terre, Tahin, Sauce soja|||2
-208|Gratin d’endives|Endives, Fromage|H||2
-212|Salade de chou et carottes au tahin|Chou, Carottes, Tahin, Cacahuètes|AH|Coleslaw|1
-215|Mallung aux brocolis|Brocolis, Noix de coco|AH|Salade brocoli|1
-216|Salade d’aubergines et poires au gingembre|Aubergines, Poires, Gingembre|EA||2
-218|Salade toute verte|Concombre|PE||1
-219|Salade de légumes et pâte à kadaïf|Concombre, Tomates, Kataifi|E|Kadaïf|1
-222|Salade de haricots verts grillés|Haricots verts, Orange|E||2
-225|Salade de pâtes au chou-fleur|Pâtes, Chou-fleur, Fromage, Halloumi|||4
-226|Salade de maïs rôti|Maïs|E||2
-227|Concombres « tapés » aux amandes et mélasse de dattes|Concombre, Amandes, Dattes|E|Salade|1
-230|Laitue beurre aux pignons de pin|Laitue, Pignons|PE|Salade vinaigrette|1
-233|Laitue Little Gem à l’orange, noix de pécan et parmesan|Laitue, Orange, Noix de pécan, Fromage, Parmesan|H|Salade sucrine|1
-235|Salade de panais au citron confit et cresson|Panais, Citron confit, Cresson|AH|Citron jaune|2
-236|Salade de courgettes rôties, salsa de pistaches et feta|Courgettes, Pistaches, Fromage, Feta|E||2
-239|Haricots d’Espagne au kéfir et huile au zaatar|Haricots d’Espagne, Haricots verts, Kéfir, Zaatar|E|Haricots plats|2
-242|Tomates et gaspacho au tamarin|Tomates, Tamarin|E|Salade|1
-243|Salade de tomates et concombres, sauce sucrée-salée au tahin|Tomates, Concombre, Tahin|E|Vinaigrette|1
-244|Betteraves et fenouil aux cerises aigres|Betteraves, Fenouil, Cerises|AH|Salade griottes|2
-246|Aubergines aux câpres et à l’aneth|Aubergines, Câpres, Aneth|E|Salade|2
-247|Aubergines aux dattes caramélisées et graines de moutarde|Aubergines, Dattes, Graines de moutarde|E|Salade|2
-252|Cake au sucre brun et sa crème fouettée au sucre brun|Crème||Gâteau|7
-253|Fraises rôties au sumac|Fraises, Sumac|PE||7
-256|Ma’amoul en bouchées carrées|Dattes, Semoule||Maamoul biscuits pâte sablée|7
-259|Feuilletés au gingembre et à la pêche|Pêches, Gingembre, Pâte feuilletée|E|Biscuits au gingembre|7
-263|Clafoutis myrtilles-orange|Myrtilles, Orange|E||7
-264|Sablés double chocolat|Chocolat||Biscuits cookies pâte sablée|7
-266|Riz au lait aux mûres et citron|Riz, Mûres, Citron|E||7
-268-269|Bananes en pyjama|Banane, Chocolat|||7
-270|Pain perdu au panettone et crème au safran|Panettone, Œufs, Safran, Crème|H||7
-272-273|Gâteau au chocolat|Chocolat|||7
-275|Cake de polenta sans farine, à l’orange et à la ricotta|Polenta, Orange, Ricotta||Gâteau sans gluten|7
-276|Entremets aux abricots, marmelade d’oranges et amandes|Abricots, Orange, Amandes|E||7
-278-279|Semifreddo au « cranko »|Croissants, Crème||Glace|7
-280|Crème au citron vert, sirop de yuzu et croquant au sésame|Citron vert, Crème, Fromage frais, Yuzu, Sésame||Cream cheese|7
-286|Salsa verde|Piments, Herbes||Condiment sauce|2
-286|Sauce aigre-douce aux baies d’épine-vinette|Épine-vinette||Condiment|2
-287|Shatta rouge ou verte|Piments, Sésame||Condiment sauce|2
-287|Crème aigre au sumac|Crème, Sumac||Condiment sauce|2
-288|Huile aux oignons verts|Cébettes (oignons verts)||Condiment|2
-288|Huile au zaatar|Zaatar||Condiment|2
-289|Vinaigrette à la marmelade d’oranges|Orange||Condiment sauce|2
-289|Vinaigrette aux pignons de pin|Pignons||Condiment sauce|2
-290|One Sauce|Tomates||Condiment sauce|2
-291|Mayo verte|Herbes||Condiment mayonnaise sauce|2
-291|Dukkah aux pistaches et zaatar|Pistaches, Zaatar||Condiment|2
-292|Bkeila|Épinards, Herbes||Condiment|2
-293|Condiment croustillant du Moyen-Orient au piment|Piments|||2
+16|Menemen|Œufs, Tomates|E|Œufs brouillés|0||BV
+17|Jeunes épinards au lait de coco, piment et œufs|Épinards, Lait de coco, Piments, Œufs|PA||0||BV
+18|Haricots blancs et beurre au piment d’Urfa|Haricots blancs, Haricots secs, Beurre, Piments|||0||BCV
+20|Polenta au four au fromage et aux œufs|Polenta, Fromage, Œufs|||0||BPV
+21|Frittata à la feta de Kat|Œufs, Fromage, Feta||Omelette|0||BV
+24|Tomates rôties au zaatar et au mascarpone|Tomates, Zaatar, Mascarpone|E||0||BEV
+27|Soda bread aux herbes et au zaatar|Pain, Herbes, Zaatar|||9||TBV
+28|Breakfast patatas|Pommes de terre, Œufs||Petit déjeuner|0||BV
+30|Granola de base|Flocons d’avoine||Petit déjeuner|0||BV
+33|Pancakes du week-end et sirop de dattes au beurre|Dattes, Beurre||Petit déjeuner crêpes|0||BV
+36|Beignets de patates douces|Patates douces|AH||2||AEV
+39|Beignets de chou-fleur et coriandre|Chou-fleur, Coriandre, Épinards|AH||2||AEV
+40|Pommes de terre rôties au chaat masala|Pommes de terre|||2||LV
+42|Camembert rôti au miel et ’nduja|Fromage, Camembert, Miel, ’Nduja|AH|Apéritif|0||AM
+44-45|Dip de maïs au fromage et salsa aux piments de Padrón|Maïs, Fromage, Piments|E|Apéritif|2||AV
+46|Choux-raves con chorizo|Chou-rave, Chorizo, Piments|PA|Salsa verde|2||LAM
+47|Haricots aux épices et condiments|Haricots secs|||3||CV
+50|Dip aux haricots blancs et huile de Kalamata|Haricots blancs, Haricots secs, Olives||Apéritif|3||AV
+51|Chou-fleur rôti aux deux houmous|Chou-fleur, Pois chiches|AH|Hummus|2||PEV
+52|Omelette croustillante|Œufs, Fromage|||0||BV
+55|Salade d’œufs|Œufs|||0||BRV
+56|Aubergines au gingembre et oignons verts|Aubergines, Gingembre, Cébettes (oignons verts)|E||2||LV
+58|Soupe de poireaux et céleri-rave aux herbes|Poireaux, Céleri-rave, Herbes|AH||8||SV
+59|Ragoût persan aux petits pois et pommes de terre|Petits pois, Pommes de terre|P||2||PV
+63|Stoup aux lentilles, fenouil et parmesan, salsa de tomate|Lentilles, Fenouil, Fromage, Parmesan, Tomates|EA|Soupe ragoût|8||SPV
+66|Pasta e fagioli|Pâtes, Haricots secs||Soupe|8||SPV
+67|Soupe espagnole au pain|Pain, Haricots secs, Tomates|||8||SPV
+72|Salade d’Angelos au steak et beurre au zaatar|Bœuf, Beurre, Zaatar|E||5||RPM
+73|Traybake de salade César au poulet rôti|Poulet, Laitue||Caesar|5||RPM
+74|Poulet confit aux pois chiches|Poulet, Pois chiches, Tomates|||5||PM
+77|Poulet rôti et chou au beurre et sauce soja|Poulet, Chou, Beurre, Sauce soja|AH||5||PM
+78-79|Ragoût d’agneau et haricots aux dattes et lait de coco, salsa aux herbes|Agneau, Haricots secs, Dattes, Lait de coco, Herbes|AH||5||PM
+80|Agneau confit aux raisins rouges|Agneau, Raisin|A||5||PM
+82|Boulettes de poulet rôties à la mélasse de grenade|Poulet, Grenade|||5||PM
+84-85|Schnitzels de poulet et tomates au curry|Poulet, Tomates, Curry|E|Escalopes panées|5||PM
+87|Gratin d’agneau, aubergines et riz|Agneau, Aubergines, Riz, Lentilles, Tomates|E||5||PM
+88|Keftas d’agneau et sauce au yaourt|Agneau, Courgettes, Yaourt|E|Boulettes kefta|5||PM
+90|Boulettes de poulet et épinards aux pistaches|Poulet, Épinards, Pistaches|PA||5||PM
+92|Saucisses sucrées-épicées aux pois chiches|Saucisses, Pois chiches|||5||PM
+95|Cuisses de poulet rôties au yaourt et zaatar|Poulet, Yaourt, Zaatar|||5||PM
+96|Poivrons farcis à l’agneau et au riz|Poivrons, Agneau, Riz|E||5||PM
+98|Poitrine de porc caramélisée à l’orange et harissa|Porc, Orange, Harissa|AH||5||PM
+100|Pastilla au poulet|Poulet, Pâte filo, Pâtes||Tourte|5||PM
+106|Saumon au citron noir|Saumon, Poisson, Citron noir, Tomates|||6||PF
+108|Merlu au yaourt et safran de Chaya|Merlu, Poisson, Yaourt, Safran|||6||PF
+111|Beignets de merlu et crevettes aux épices Old Bay|Merlu, Poisson, Crevettes|||6||PAEF
+112|Crevettes rôties aux tomates grillées et à la feta|Crevettes, Tomates, Fromage, Feta|E||6||PEF
+115|Crevettes au pilpelchuma et oignons verts|Crevettes, Cébettes (oignons verts), Harissa, Piments|||6||PEF
+116|Bar poêlé en bkeila|Bar, Poisson, Épinards|PA||6||PF
+119|Saumon au pesto d’abricot et coriandre|Saumon, Poisson, Abricots, Coriandre|||6||PF
+120|Buns de Jake au maquereau fumé|Maquereau, Poisson, Pain||Sandwich|6||PF
+124|Parmigiana de butternut|Butternut, Fromage, Tomates|AH|Courge gratin|2||PV
+126|Ragoût de pois chiches au baharat et à l’orange|Pois chiches, Orange, Tomates|AH||3||PV
+129|Halloumi braisé aux tomates et haricots cornille|Fromage, Halloumi, Tomates, Haricots secs|E|Cornilles|2||PV
+130|Gnocchis aux petits pois et fromage|Gnocchis, Petits pois, Fromage|PE||4||PV
+132|Chou-fleur en soufflé gratiné|Chou-fleur, Œufs, Fromage, Tomates|AH|Cottage cheese|2||PV
+134|Haricots mungo aux courgettes et pommes de terre|Haricots mungo, Courgettes, Pommes de terre|E||3||PV
+138|Poivrons romano farcis|Poivrons, Fromage, Ricotta, Poisson|E||2||PEF
+141|Risotto vert au four|Riz, Fromage|P||3||PV
+142|Lentilles fondantes au beurre de curry|Lentilles, Beurre, Curry||Dal|3||PCV
+145|Tofu à l’aigre-douce|Tofu, Épine-vinette|||2||PV
+146|Quartiers de chou-fleur rôtis sauce romesco|Chou-fleur, Poivrons, Tomates|EA||2||LPV
+148|Tatin de fenouil aux raisins et olives|Fenouil, Raisin, Olives|A|Tarte|9||TPV
+156|Pâtes aux courgettes et câpres croustillantes|Pâtes, Courgettes, Câpres|E||4||PV
+157|Orecchiette aux courgettes et pois chiches|Pâtes, Courgettes, Pois chiches|E||4||PV
+159|Gâteau de pasta al diavolo|Pâtes, Fromage, Tomates||Spaghetti|4||PV
+160|Carbonara à la courge|Pâtes, Butternut, Œufs, Fromage|AH|Courge|4||PV
+162|Trofie aux champignons et au miso|Pâtes, Champignons, Miso|A||4||PV
+165|Paccheri aux poireaux et citron|Pâtes, Poireaux, Citron|PAH||4||PV
+168|One Sauce pour les pâtes|Pâtes, Tomates|||4||PV
+170|Casarecce, pois chiches et palourdes|Pâtes, Pois chiches, Palourdes, Fruits de mer||Coquillages|4||PF
+173|Pâtes au thon épicé et crème de parmesan|Pâtes, Thon, Poisson, Fromage, Parmesan, Tomates|||4||PF
+176|Pâtes et riz au beurre noisette et citron|Pâtes, Riz, Beurre, Citron|||3||CV
+177|Riz aux tomates, beurre et citron noir|Riz, Tomates, Beurre, Citron noir|E||3||CV
+180|Riz à l’ail cuit au four|Riz, Ail|||3||CV
+182|Haricots verts au miso et pamplemousse|Haricots verts, Miso, Pamplemousse|E||2||LV
+183|Asperges au miso et aux olives|Asperges, Miso, Olives|P||2||LV
+186|Courgettes confites|Courgettes|E||2||LV
+189|Choux de Bruxelles au citron noir|Choux de Bruxelles, Citron noir|AH||2||LV
+192|Oignons rôtis au sirop de caroube|Oignons, Caroube|AH||2||LV
+194|Carottes braisées à l’orange et gremolata au mélange Old Bay|Carottes, Orange|AH||2||LV
+196|Chou rôti à l’ail et au piment frit|Chou, Ail, Piments|AH||2||LV
+199|Broccolinis rôtis et poudre de champignons|Brocolis, Champignons|PA|Brocoli|2||LV
+200|Mini-épis de maïs au miel et à la harissa|Maïs, Miel, Harissa|E||2||LAV
+202|Choux-raves rôtis|Chou-rave|PA||2||LV
+204|Pommes de terre rôties aux épices et yaourt|Pommes de terre, Yaourt|||2||LV
+205|Pommes de terre rôties au tahin et sauce soja|Pommes de terre, Tahin, Sauce soja|||2||LV
+208|Gratin d’endives|Endives, Fromage|H||2||LPV
+212|Salade de chou et carottes au tahin|Chou, Carottes, Tahin, Cacahuètes|AH|Coleslaw|1||LVU
+215|Mallung aux brocolis|Brocolis, Noix de coco|AH|Salade brocoli|1||LV
+216|Salade d’aubergines et poires au gingembre|Aubergines, Poires, Gingembre|EA||2||ELV
+218|Salade toute verte|Concombre|PE||1||LVU
+219|Salade de légumes et pâte à kadaïf|Concombre, Tomates, Kataifi|E|Kadaïf|1||EULV
+222|Salade de haricots verts grillés|Haricots verts, Orange|E||2||ELV
+225|Salade de pâtes au chou-fleur|Pâtes, Chou-fleur, Fromage, Halloumi|||4||RPV
+226|Salade de maïs rôti|Maïs|E||2||LEV
+227|Concombres « tapés » aux amandes et mélasse de dattes|Concombre, Amandes, Dattes|E|Salade|1||LEUV
+230|Laitue beurre aux pignons de pin|Laitue, Pignons|PE|Salade vinaigrette|1||LVU
+233|Laitue Little Gem à l’orange, noix de pécan et parmesan|Laitue, Orange, Noix de pécan, Fromage, Parmesan|H|Salade sucrine|1||LEUV
+235|Salade de panais au citron confit et cresson|Panais, Citron confit, Cresson|AH|Citron jaune|2||LEV
+236|Salade de courgettes rôties, salsa de pistaches et feta|Courgettes, Pistaches, Fromage, Feta|E||2||LEV
+239|Haricots d’Espagne au kéfir et huile au zaatar|Haricots d’Espagne, Haricots verts, Kéfir, Zaatar|E|Haricots plats|2||LEV
+242|Tomates et gaspacho au tamarin|Tomates, Tamarin|E|Salade|1||EUV
+243|Salade de tomates et concombres, sauce sucrée-salée au tahin|Tomates, Concombre, Tahin|E|Vinaigrette|1||LEUV
+244|Betteraves et fenouil aux cerises aigres|Betteraves, Fenouil, Cerises|AH|Salade griottes|2||LEV
+246|Aubergines aux câpres et à l’aneth|Aubergines, Câpres, Aneth|E|Salade|2||LEV
+247|Aubergines aux dattes caramélisées et graines de moutarde|Aubergines, Dattes, Graines de moutarde|E|Salade|2||LEV
+252|Cake au sucre brun et sa crème fouettée au sucre brun|Crème||Gâteau|7||D
+253|Fraises rôties au sumac|Fraises, Sumac|PE||7||D
+256|Ma’amoul en bouchées carrées|Dattes, Semoule||Maamoul biscuits pâte sablée|7||D
+259|Feuilletés au gingembre et à la pêche|Pêches, Gingembre, Pâte feuilletée|E|Biscuits au gingembre|7||D
+263|Clafoutis myrtilles-orange|Myrtilles, Orange|E||7||D
+264|Sablés double chocolat|Chocolat||Biscuits cookies pâte sablée|7||D
+266|Riz au lait aux mûres et citron|Riz, Mûres, Citron|E||7||D
+268-269|Bananes en pyjama|Banane, Chocolat|||7||D
+270|Pain perdu au panettone et crème au safran|Panettone, Œufs, Safran, Crème|H||7||DB
+272-273|Gâteau au chocolat|Chocolat|||7||D
+275|Cake de polenta sans farine, à l’orange et à la ricotta|Polenta, Orange, Ricotta||Gâteau sans gluten|7||D
+276|Entremets aux abricots, marmelade d’oranges et amandes|Abricots, Orange, Amandes|E||7||D
+278-279|Semifreddo au « cranko »|Croissants, Crème||Glace|7||D
+280|Crème au citron vert, sirop de yuzu et croquant au sésame|Citron vert, Crème, Fromage frais, Yuzu, Sésame||Cream cheese|7||D
+286|Salsa verde|Piments, Herbes||Condiment sauce|2||KV
+286|Sauce aigre-douce aux baies d’épine-vinette|Épine-vinette||Condiment|2||KV
+287|Shatta rouge ou verte|Piments, Sésame||Condiment sauce|2||KV
+287|Crème aigre au sumac|Crème, Sumac||Condiment sauce|2||KV
+288|Huile aux oignons verts|Cébettes (oignons verts)||Condiment|2||KV
+288|Huile au zaatar|Zaatar||Condiment|2||KV
+289|Vinaigrette à la marmelade d’oranges|Orange||Condiment sauce|2||KV
+289|Vinaigrette aux pignons de pin|Pignons||Condiment sauce|2||KV
+290|One Sauce|Tomates||Condiment sauce|2||KV
+291|Mayo verte|Herbes||Condiment mayonnaise sauce|2||KV
+291|Dukkah aux pistaches et zaatar|Pistaches, Zaatar||Condiment|2||KV
+292|Bkeila|Épinards, Herbes||Condiment|2||KV
+293|Condiment croustillant du Moyen-Orient au piment|Piments|||2||KV
 `},
 {titre:"Plenty More",auteur:"Ottolenghi",couleur:"#c2182f",pastille:"#6fa8dc",recettes:`
-14-15|Salade de tomates et grenade|Tomates, Grenade|E||1
-16-17|Variation sur la salade Waldorf|Chou, Pomme|AH|Mayonnaise|1
-20|Coleslaw fantaisiste|Chou, Carottes, Fenouil, Poivrons, Radicchio, Noix de cajou|AH|Salade|1
-21|Salade de betteraves crues aux herbes|Betteraves, Herbes|AH||1
-22-23|Salade de céleri, feta et œufs mollets|Céleri, Fromage, Feta, Œufs|||1
-24-25|Salade de cresson aux œufs de caille, ricotta et graines|Cresson, Œufs, Fromage, Ricotta, Graines, Noix|P||1
-26|Salade de légumes crus|Asperges, Chou-fleur, Radis|P||1
-27|Légumes-racines croquants|Carottes, Chou-rave, Navets, Rutabaga|AH|Pickles|1
-28-29|Salade de figues|Figues|EA||1
-30-31|Salade de pomelos|Pamplemousse|H|Pomelo|1
-32-33|Salade de pamplemousses roses au sumac|Pamplemousse, Sumac|H||1
-34|Salade de persil, citron et haricots|Persil, Citron, Haricots secs, Quinoa|||1
-34|Salade de pommes acides et de céleri|Pomme, Céleri, Quinoa|AH||1
-35|Salade d’oranges et de dattes|Orange, Dattes|H||1
-36|Salade de graines germées|Graines germées, Avocat|||1
-37|Salade de graines germées, II|Graines germées, Avocat, Chou-rave, Edamame, Radis|P||1
-40-41|Salade de printemps|Asperges, Fèves, Haricots verts|P||1
-42-43|Dakos|Tomates, Fromage, Feta, Olives, Pain|E|Salade crétoise|1
-44-47|Salade de figues caramélisées, d’oranges et de feta|Figues, Orange, Fromage, Feta|A||1
-52-53|Aubergines à la vapeur, sésame et oignons verts|Aubergines, Sésame, Cébettes (oignons verts)|E||2
-54-55|Salade de riz aux amandes et aux griottes|Riz, Amandes, Cerises, Quinoa|||3
-56-59|Riz au citron et aux feuilles de curry|Riz, Citron, Feuilles de curry|||3
-60-61|Riz safrané aux dattes et aux amandes|Riz, Safran, Dattes, Amandes|||3
-62-63|Riz aux légumes et au miso, sauce au sésame noir|Riz, Miso, Sésame, Champignons|||3
-66-67|Salade de tomates et de citrons rôtis|Tomates, Citron|E||1
-68-69|Nouilles de riz aux oignons verts et aux haricots mungo|Nouilles, Cébettes (oignons verts), Haricots mungo|P||4
-70-71|Salade d’algues, de gingembre et de carottes|Algues, Gingembre, Carottes, Concombre|||1
-72|Navets aux épices|Navets|AH||2
-73|Nouilles soba et pickles de champignons|Nouilles, Champignons, Radis|||4
-74-75|Salade de brocoli à jets, edamame, feuilles de curry et noix de coco|Brocolis, Edamame, Feuilles de curry, Noix de coco|PH||2
-76-79|Salade de betteraves, avocats et petits pois|Betteraves, Avocat, Petits pois|PE||2
-80-81|Brocoli à jets, sauce au tahini doux|Brocolis, Tahin|PH||2
-82-83|Petits pois à l’oseille et à la moutarde|Petits pois, Oseille, Moutarde, Cébettes (oignons verts)|P||2
-86-87|Tagliatelles aux noix et au citron|Pâtes, Noix, Citron|||4
-88-91|Risotto aux choux de Bruxelles|Riz, Choux de Bruxelles|H||3
-92-93|Soupe de légumes (et de nouilles)|Nouilles, Pois chiches|||8
-94|Pilaf de fregola et d’artichauts|Fregola, Pâtes, Artichauts, Piments|P|Sauce verte aux piments|4
-95-97|Soupe aigre et piquante aux champignons|Champignons, Graines germées|A||8
-98|Soupe épicée aux pois chiches et au boulgour|Pois chiches, Boulgour, Fromage|||8
-99|Soupe aux oignons verts|Cébettes (oignons verts), Ail|P||8
-100-101|Soupe thaïe aux lentilles corail et huile au piment et aux aromates|Lentilles, Lait de coco, Piments|||8
-102-103|Gaspacho de tomates et de pastèque|Tomates, Pastèque|E||8
-104-105|Salade de pois chiches, mangue et curry|Pois chiches, Mangue, Curry, Chou-fleur|||3
-106-107|Betteraves chioggia aux lentilles et au yuzu|Betteraves, Lentilles, Yuzu|AH||2
-108-109|Salade de cœurs d’artichaut et mayonnaise au citron confit|Artichauts, Pommes de terre, Citron confit|P||2
-110-111|Cœurs d’artichaut et mozzarella au citron confit|Artichauts, Fromage, Mozzarella, Citron confit|P||2
-112|Curry laksa|Curry, Lait de coco, Tofu, Haricots verts, Graines germées||Soupe nouilles|8
-113-115|Porridge de quinoa aux tomates poêlées et à l’ail|Quinoa, Tomates, Ail, Fromage|E||3
-116|Pâtes à l’iranienne|Pâtes, Aubergines|E||4
-117|Courgettes farcies|Courgettes, Riz|E||2
-118-119|Toasts aux pois chiches de cinq heures et aux œufs pochés|Pois chiches, Œufs, Poivrons, Pain||Petit déjeuner|0
-120-121|Salade de quinoa et de fenouil|Quinoa, Fenouil, Fèves|P||3
-122-123|Haricots verts au freekeh et au tahini|Haricots verts, Freekeh, Tahin|E||3
-124-125|Urad dal à la noix de coco et à la coriandre|Noix de coco, Coriandre||Lentilles légumes secs|3
-128-129|Ragoût de lentilles aux champignons et au citron confit|Lentilles, Champignons, Citron confit|AH||3
-130-131|Cocotte de fèves, de petits pois et de laitue à l’étouffée, riz au parmesan|Fèves, Petits pois, Laitue, Riz, Fromage, Parmesan|P||2
-132|Fèves au citron et à la coriandre|Fèves, Citron, Coriandre|P||2
-133|Kale braisé aux échalotes croustillantes|Kale, Échalotes|AH||2
-134-135|Poireaux aigres-doux au caillé de chèvre et aux groseilles|Poireaux, Fromage, Chèvre, Groseilles|AH||2
-136-137|Courge butternut, polenta de sarrasin et citron en tempura|Butternut, Polenta, Sarrasin, Citron|AH||2
-138-139|Lentilles, radicchio et noix au miel de manuka|Lentilles, Radicchio, Noix, Miel|AH||3
-140-141|Ratatouille à l’indienne|Gombos, Poivrons, Pommes de terre, Tomates|E||2
-142-143|Fenouils aux câpres et aux olives|Fenouil, Câpres, Olives, Fromage|||2
-144-145|Champignons, ail, échalotes et ricotta citronnée|Champignons, Ail, Échalotes, Fromage, Ricotta, Citron|A||2
-146-147|Ragoût de légumes à l’iranienne|Courge, Épinards, Pommes de terre, Tomates|A||2
-150-151|Laitues grillées au farro et aux citrons|Laitue, Farro, Citron|PE|Épeautre|2
-152-153|Courgettes et fenouils grillés, crumble de ciabatta au safran|Courgettes, Fenouil, Safran|E|Pain|2
-154|Courge au labné, salsa aux pickles de noix|Courge, Labneh, Noix|AH||2
-156|Gratin de ziti à la feta|Pâtes, Fromage, Feta, Tomates|||4
-157-159|Salade de chou et de maïs doux|Chou, Maïs, Carottes|E||1
-160-161|Tataki de courge et nouilles udon en salade|Courge, Nouilles|A||4
-162-165|Baba ganoush de courgettes|Courgettes|E|Baba ghanoush caviar|2
-166|Épis de maïs grillés et mayonnaise au miso|Maïs, Miso|E||2
-167|Courge marrow aux tomates et à la feta|Courge, Tomates, Fromage, Feta|E|Courgette|2
-170-171|Aubergines rôties à l’ail noir|Aubergines, Ail noir|E||2
-172-173|Courge butternut à la cardamome et aux graines de nigelle|Butternut, Cardamome|AH||2
-174-175|Carottes rôties au miel, sauce au yaourt et au tahini|Carottes, Miel, Yaourt, Tahin|AH||2
-176-177|Oignons rouges et salsa aux noix|Oignons, Noix, Fromage, Chèvre|AH||2
-178|Salade de chou-fleur, raisins noirs et cheddar|Chou-fleur, Raisin, Fromage, Cheddar|A||2
-179|Aubergines rôties, pois chiches écrasés et yaourt aux herbes|Aubergines, Pois chiches, Yaourt, Herbes|E||2
-180-181|Salade de carottes et de haricots mungo|Carottes, Haricots mungo|||3
-182-183|Choux de Bruxelles grillés et pomelo aux étoiles de badiane|Choux de Bruxelles, Pamplemousse, Anis étoilé|H||2
-184-185|Betteraves fumées, yaourt et noix de macadamia caramélisées|Betteraves, Yaourt, Noix de macadamia|AH|Riz|2
-186-187|Patates douces rôties au sirop amer|Patates douces, Fromage, Chèvre|AH||2
-188-189|Curry de légumes-racines rôtis aux feuilles de combava|Carottes, Rutabaga, Combava, Curry|AH||2
-190-191|Salade de betteraves et de rhubarbe|Betteraves, Rhubarbe|P||2
-192-193|Courge rôtie, yaourt au piment et sauce à la coriandre|Courge, Yaourt, Piments, Coriandre|AH||2
-198-199|Croquettes de petits pois à la menthe|Petits pois, Menthe|PE||2
-200-201|Chips de polenta, sauce à l’avocat et au yaourt|Polenta, Avocat, Yaourt||Apéritif|3
-202-203|Girolles poêlées au riz gluant noir|Champignons, Riz, Fromage, Chèvre|A||3
-204-205|Légumes frits, yaourt à la menthe et huile verte au piment|Courgettes, Poivrons, Tomates, Yaourt, Menthe, Piments|E||2
-206-207|Frites de polenta fumée|Polenta, Tomates|||3
-208-209|Gombos frits et sauce tomate au pain|Gombos, Tomates, Pain|E||2
-210-211|Upma frits aux œufs pochés|Œufs, Semoule|||0
-212|Chou-fleur frit, sauce à la menthe et au tamarin|Chou-fleur, Menthe, Tamarin|AH||2
-213|Choux de Bruxelles à l’ail caramélisé et au zeste de citron|Choux de Bruxelles, Ail, Citron|H||2
-214-215|Galettes de quinoa à l’ail sauvage et sauce salvitxada|Quinoa, Ail, Poivrons, Tomates|P|Ail des ours|3
-216|Nouilles udon et aubergines frites aux noix et au miso|Nouilles, Aubergines, Noix, Miso|E||4
-217|Galettes croustillantes de couscous au safran|Couscous, Safran, Fromage|||3
-218-219|Aubergines, pommes de terre et tomates|Aubergines, Pommes de terre, Tomates, Œufs|E||2
-220-221|Olives panées et yaourt aux épices|Olives, Yaourt||Apéritif|2
-222-225|Orge, lentilles et champignons aux épices douces|Orge perlé, Lentilles, Champignons|A||3
-226-227|Aubergines pahi|Aubergines, Poivrons|E||2
-230-231|Purée de légumes-racines et échalotes braisées|Carottes, Céleri-rave, Patates douces, Échalotes, Lentilles|AH|Céleri|2
-233|Fava grecque|||Purée|3
-234-237|Purée de fèves à l’ail rôti et à la ricotta|Fèves, Ail, Fromage, Ricotta|P||2
-238-239|Purée de lentilles du Puy au tahini et au cumin|Lentilles, Tahin, Cumin, Œufs, Tomates|||3
-240-241|Purée de cannellini, pickles de champignons et croûtons de pita|Haricots blancs, Haricots secs, Champignons, Pain|||3
-242-243|Carottes écrasées aux pistaches et à la harissa|Carottes, Pistaches, Harissa||Purée|2
-244-245|Galettes de pommes de terre farcies|Pommes de terre|||2
-246-247|Dip aux feuilles de combava|Combava, Courgettes, Concombre, Yaourt|E||2
-250-251|Crespéou|Œufs, Fromage, Poivrons|E|Omelette|0
-252-253|Kuku iranien aux aubergines|Aubergines, Œufs|E|Omelette|0
-254-255|Gâteau aux aubergines|Aubergines, Fromage, Œufs, Tomates|E|Gâteau salé|2
-256-257|Beignets aux poivrons doux|Poivrons, Maïs, Courge, Lait de coco, Œufs|E||2
-258-259|Gâteau de chou-fleur|Chou-fleur, Œufs, Fromage|AH|Gâteau salé|2
-260-261|Quiche aux coings et au stilton|Coings, Fromage, Courge, Œufs|A|Bleu tarte|9
-262-263|Pancakes de maïs et d’oignons verts|Maïs, Cébettes (oignons verts), Œufs|E||0
-264-265|Œufs brouillés aux épices|Œufs|||0
-266-267|Pikelets au kale et au fromage|Kale, Fromage, Œufs|AH|Pancakes|0
-270-272|Tarte corse aux fleurs de courgette|Courgettes, Céleri, Fromage|E||9
-273-275|Nids de kadaïf aux aubergines|Kataifi, Aubergines, Fromage|E||9
-276-277|« Fondue » de pain et de citrouille|Pain, Citrouille, Fromage|A|Courge|2
-278-279|Pithiviers aux champignons|Champignons, Pâte feuilletée|AH||9
-280-281|Poivrons farcis au rutabaga et au fromage de chèvre|Poivrons, Rutabaga, Fromage, Chèvre|A||2
-282|Salade de cœurs d’artichaut rôtis et d’épeautre perlé|Artichauts, Épeautre, Laitue|P||3
-283|Gratin d’hiver au safran|Topinambours, Chou-rave, Rutabaga, Safran|H|Artichauts|2
-284-285|Tartes aux tomates et aux amandes|Tomates, Amandes, Fromage, Pâte feuilletée|E||9
-286-287|Pudding de pain au romarin et à la ricotta|Pain, Romarin, Fromage, Ricotta, Œufs, Navets|AH||2
-288-289|Orzo al forno|Orzo, Pâtes, Tomates, Fromage|E|Gratin|4
-290-291|Roulé au taleggio et aux épinards|Fromage, Épinards||Pain|9
-292|Batata harra|Pommes de terre, Poivrons|||2
-293|Baigan choka|Aubergines|E||2
-294-295|Pies aux légumes-racines|Carottes, Courge, Pommes de terre|AH|Tourtes|9
-298-301|Friands aux cassis|Cassis|E|Financiers gâteau|7
-302-303|Rhubarbe rôtie au labné|Rhubarbe, Labneh|P||7
-304-305|Coings pochés au jus de grenade|Coings, Grenade|A||7
-306-307|Fruits rouges glacés amers et crème fouettée au chocolat blanc|Fruits rouges, Chocolat, Crème|E||7
-308-309|Poires caramélisées au cognac et crackers au fenouil|Poires, Fenouil|AH||7
-310-311|Tarte aux figues et au fromage de chèvre frais|Figues, Chèvre|EA||7
-312-313|Figues rôties à la mélasse de grenade et au zeste d’orange|Figues, Grenade, Orange|A||7
-314-315|Fruits d’été grillés et yaourt au géranium citron|Yaourt|E||7
-316-317|Compote de mûres et crème anglaise au laurier et au gin|Mûres, Laurier|EA||7
-318-319|Cheesecake en pièces détachées et compote de prunes|Prunes, Fromage frais|A||7
-320-321|Gâteau aux abricots, aux noix et à la lavande|Abricots, Noix, Lavande|E||7
-322|Pudding d’Esme à la rhubarbe et aux pommes|Rhubarbe, Pomme|P||7
-323|Pancakes à la ricotta et chutney de groseilles|Ricotta, Groseilles|E|Fromage|7
-326-327|Cake aux noix et au halva|Noix, Halva||Gâteau|7
-328-329|Glace au halva, sauce au chocolat|Halva, Chocolat|||7
-330-331|Pain à la banane grillé, tahini et miel en rayons|Banane, Tahin, Miel, Pain||Banana bread|7
-332-333|Pain perdu|Pain|||7
-334-335|Beignets de ricotta à l’orange et au miel|Ricotta, Orange, Miel||Fromage|7
-336-337|Pudding à l’orge et au sésame, sirop à l’orange|Orge perlé, Sésame, Orange|H||7
-338-341|Tau fu fa|Tofu, Pandanus||Soja|7
-342-343|Pudding de riz à la feuille de pandanus, sirop de mangues et de citron vert|Riz, Pandanus, Mangue, Citron vert, Combava||Riz au lait|7
-344-345|Meringue roulée aux pétales de rose et aux framboises|Framboises, Rose|E||7
+14-15|Salade de tomates et grenade|Tomates, Grenade|E||1||EULV
+16-17|Variation sur la salade Waldorf|Chou, Pomme|AH|Mayonnaise|1||LEUV
+20|Coleslaw fantaisiste|Chou, Carottes, Fenouil, Poivrons, Radicchio, Noix de cajou|AH|Salade|1||LVU
+21|Salade de betteraves crues aux herbes|Betteraves, Herbes|AH||1||LEUV
+22-23|Salade de céleri, feta et œufs mollets|Céleri, Fromage, Feta, Œufs|||1||REUV
+24-25|Salade de cresson aux œufs de caille, ricotta et graines|Cresson, Œufs, Fromage, Ricotta, Graines, Noix|P||1||REUV
+26|Salade de légumes crus|Asperges, Chou-fleur, Radis|P||1||EUV
+27|Légumes-racines croquants|Carottes, Chou-rave, Navets, Rutabaga|AH|Pickles|1||AKVU
+28-29|Salade de figues|Figues|EA||1||EV
+30-31|Salade de pomelos|Pamplemousse|H|Pomelo|1||EV
+32-33|Salade de pamplemousses roses au sumac|Pamplemousse, Sumac|H||1||EV
+34|Salade de persil, citron et haricots|Persil, Citron, Haricots secs, Quinoa|||1||REV
+34|Salade de pommes acides et de céleri|Pomme, Céleri, Quinoa|AH||1||REUV
+35|Salade d’oranges et de dattes|Orange, Dattes|H||1||EV
+36|Salade de graines germées|Graines germées, Avocat|||1||LEUV
+37|Salade de graines germées, II|Graines germées, Avocat, Chou-rave, Edamame, Radis|P||1||REUV
+40-41|Salade de printemps|Asperges, Fèves, Haricots verts|P||1||EV
+42-43|Dakos|Tomates, Fromage, Feta, Olives, Pain|E|Salade crétoise|1||EURV
+44-47|Salade de figues caramélisées, d’oranges et de feta|Figues, Orange, Fromage, Feta|A||1||EV
+52-53|Aubergines à la vapeur, sésame et oignons verts|Aubergines, Sésame, Cébettes (oignons verts)|E||2||LEV
+54-55|Salade de riz aux amandes et aux griottes|Riz, Amandes, Cerises, Quinoa|||3||CRV
+56-59|Riz au citron et aux feuilles de curry|Riz, Citron, Feuilles de curry|||3||CV
+60-61|Riz safrané aux dattes et aux amandes|Riz, Safran, Dattes, Amandes|||3||CV
+62-63|Riz aux légumes et au miso, sauce au sésame noir|Riz, Miso, Sésame, Champignons|||3||PV
+66-67|Salade de tomates et de citrons rôtis|Tomates, Citron|E||1||ELV
+68-69|Nouilles de riz aux oignons verts et aux haricots mungo|Nouilles, Cébettes (oignons verts), Haricots mungo|P||4||PCV
+70-71|Salade d’algues, de gingembre et de carottes|Algues, Gingembre, Carottes, Concombre|||1||EULV
+72|Navets aux épices|Navets|AH||2||LV
+73|Nouilles soba et pickles de champignons|Nouilles, Champignons, Radis|||4||PRV
+74-75|Salade de brocoli à jets, edamame, feuilles de curry et noix de coco|Brocolis, Edamame, Feuilles de curry, Noix de coco|PH||2||LEV
+76-79|Salade de betteraves, avocats et petits pois|Betteraves, Avocat, Petits pois|PE||2||ELV
+80-81|Brocoli à jets, sauce au tahini doux|Brocolis, Tahin|PH||2||LV
+82-83|Petits pois à l’oseille et à la moutarde|Petits pois, Oseille, Moutarde, Cébettes (oignons verts)|P||2||LV
+86-87|Tagliatelles aux noix et au citron|Pâtes, Noix, Citron|||4||PV
+88-91|Risotto aux choux de Bruxelles|Riz, Choux de Bruxelles|H||3||PV
+92-93|Soupe de légumes (et de nouilles)|Nouilles, Pois chiches|||8||SPV
+94|Pilaf de fregola et d’artichauts|Fregola, Pâtes, Artichauts, Piments|P|Sauce verte aux piments|4||PCV
+95-97|Soupe aigre et piquante aux champignons|Champignons, Graines germées|A||8||SV
+98|Soupe épicée aux pois chiches et au boulgour|Pois chiches, Boulgour, Fromage|||8||SPV
+99|Soupe aux oignons verts|Cébettes (oignons verts), Ail|P||8||SV
+100-101|Soupe thaïe aux lentilles corail et huile au piment et aux aromates|Lentilles, Lait de coco, Piments|||8||SV
+102-103|Gaspacho de tomates et de pastèque|Tomates, Pastèque|E||8||SV
+104-105|Salade de pois chiches, mangue et curry|Pois chiches, Mangue, Curry, Chou-fleur|||3||RV
+106-107|Betteraves chioggia aux lentilles et au yuzu|Betteraves, Lentilles, Yuzu|AH||2||REV
+108-109|Salade de cœurs d’artichaut et mayonnaise au citron confit|Artichauts, Pommes de terre, Citron confit|P||2||REV
+110-111|Cœurs d’artichaut et mozzarella au citron confit|Artichauts, Fromage, Mozzarella, Citron confit|P||2||EV
+112|Curry laksa|Curry, Lait de coco, Tofu, Haricots verts, Graines germées||Soupe nouilles|8||SPV
+113-115|Porridge de quinoa aux tomates poêlées et à l’ail|Quinoa, Tomates, Ail, Fromage|E||3||PV
+116|Pâtes à l’iranienne|Pâtes, Aubergines|E||4||PV
+117|Courgettes farcies|Courgettes, Riz|E||2||PEV
+118-119|Toasts aux pois chiches de cinq heures et aux œufs pochés|Pois chiches, Œufs, Poivrons, Pain||Petit déjeuner|0||BPV
+120-121|Salade de quinoa et de fenouil|Quinoa, Fenouil, Fèves|P||3||RCV
+122-123|Haricots verts au freekeh et au tahini|Haricots verts, Freekeh, Tahin|E||3||LCV
+124-125|Urad dal à la noix de coco et à la coriandre|Noix de coco, Coriandre||Lentilles légumes secs|3||PCV
+128-129|Ragoût de lentilles aux champignons et au citron confit|Lentilles, Champignons, Citron confit|AH||3||PV
+130-131|Cocotte de fèves, de petits pois et de laitue à l’étouffée, riz au parmesan|Fèves, Petits pois, Laitue, Riz, Fromage, Parmesan|P||2||PV
+132|Fèves au citron et à la coriandre|Fèves, Citron, Coriandre|P||2||LAV
+133|Kale braisé aux échalotes croustillantes|Kale, Échalotes|AH||2||LV
+134-135|Poireaux aigres-doux au caillé de chèvre et aux groseilles|Poireaux, Fromage, Chèvre, Groseilles|AH||2||ELV
+136-137|Courge butternut, polenta de sarrasin et citron en tempura|Butternut, Polenta, Sarrasin, Citron|AH||2||PV
+138-139|Lentilles, radicchio et noix au miel de manuka|Lentilles, Radicchio, Noix, Miel|AH||3||RCV
+140-141|Ratatouille à l’indienne|Gombos, Poivrons, Pommes de terre, Tomates|E||2||PV
+142-143|Fenouils aux câpres et aux olives|Fenouil, Câpres, Olives, Fromage|||2||LV
+144-145|Champignons, ail, échalotes et ricotta citronnée|Champignons, Ail, Échalotes, Fromage, Ricotta, Citron|A||2||LEV
+146-147|Ragoût de légumes à l’iranienne|Courge, Épinards, Pommes de terre, Tomates|A||2||PV
+150-151|Laitues grillées au farro et aux citrons|Laitue, Farro, Citron|PE|Épeautre|2||PLV
+152-153|Courgettes et fenouils grillés, crumble de ciabatta au safran|Courgettes, Fenouil, Safran|E|Pain|2||LEV
+154|Courge au labné, salsa aux pickles de noix|Courge, Labneh, Noix|AH||2||LEV
+156|Gratin de ziti à la feta|Pâtes, Fromage, Feta, Tomates|||4||PV
+157-159|Salade de chou et de maïs doux|Chou, Maïs, Carottes|E||1||LVU
+160-161|Tataki de courge et nouilles udon en salade|Courge, Nouilles|A||4||RPV
+162-165|Baba ganoush de courgettes|Courgettes|E|Baba ghanoush caviar|2||AV
+166|Épis de maïs grillés et mayonnaise au miso|Maïs, Miso|E||2||LAV
+167|Courge marrow aux tomates et à la feta|Courge, Tomates, Fromage, Feta|E|Courgette|2||LPV
+170-171|Aubergines rôties à l’ail noir|Aubergines, Ail noir|E||2||LEV
+172-173|Courge butternut à la cardamome et aux graines de nigelle|Butternut, Cardamome|AH||2||LV
+174-175|Carottes rôties au miel, sauce au yaourt et au tahini|Carottes, Miel, Yaourt, Tahin|AH||2||LV
+176-177|Oignons rouges et salsa aux noix|Oignons, Noix, Fromage, Chèvre|AH||2||LEV
+178|Salade de chou-fleur, raisins noirs et cheddar|Chou-fleur, Raisin, Fromage, Cheddar|A||2||LEV
+179|Aubergines rôties, pois chiches écrasés et yaourt aux herbes|Aubergines, Pois chiches, Yaourt, Herbes|E||2||PEV
+180-181|Salade de carottes et de haricots mungo|Carottes, Haricots mungo|||3||LCV
+182-183|Choux de Bruxelles grillés et pomelo aux étoiles de badiane|Choux de Bruxelles, Pamplemousse, Anis étoilé|H||2||LV
+184-185|Betteraves fumées, yaourt et noix de macadamia caramélisées|Betteraves, Yaourt, Noix de macadamia|AH|Riz|2||LEV
+186-187|Patates douces rôties au sirop amer|Patates douces, Fromage, Chèvre|AH||2||LEV
+188-189|Curry de légumes-racines rôtis aux feuilles de combava|Carottes, Rutabaga, Combava, Curry|AH||2||PV
+190-191|Salade de betteraves et de rhubarbe|Betteraves, Rhubarbe|P||2||LEV
+192-193|Courge rôtie, yaourt au piment et sauce à la coriandre|Courge, Yaourt, Piments, Coriandre|AH||2||LPV
+198-199|Croquettes de petits pois à la menthe|Petits pois, Menthe|PE||2||APV
+200-201|Chips de polenta, sauce à l’avocat et au yaourt|Polenta, Avocat, Yaourt||Apéritif|3||AV
+202-203|Girolles poêlées au riz gluant noir|Champignons, Riz, Fromage, Chèvre|A||3||PEV
+204-205|Légumes frits, yaourt à la menthe et huile verte au piment|Courgettes, Poivrons, Tomates, Yaourt, Menthe, Piments|E||2||AEV
+206-207|Frites de polenta fumée|Polenta, Tomates|||3||ACV
+208-209|Gombos frits et sauce tomate au pain|Gombos, Tomates, Pain|E||2||AEV
+210-211|Upma frits aux œufs pochés|Œufs, Semoule|||0||BPV
+212|Chou-fleur frit, sauce à la menthe et au tamarin|Chou-fleur, Menthe, Tamarin|AH||2||ALV
+213|Choux de Bruxelles à l’ail caramélisé et au zeste de citron|Choux de Bruxelles, Ail, Citron|H||2||LV
+214-215|Galettes de quinoa à l’ail sauvage et sauce salvitxada|Quinoa, Ail, Poivrons, Tomates|P|Ail des ours|3||PAV
+216|Nouilles udon et aubergines frites aux noix et au miso|Nouilles, Aubergines, Noix, Miso|E||4||PV
+217|Galettes croustillantes de couscous au safran|Couscous, Safran, Fromage|||3||PCV
+218-219|Aubergines, pommes de terre et tomates|Aubergines, Pommes de terre, Tomates, Œufs|E||2||PV
+220-221|Olives panées et yaourt aux épices|Olives, Yaourt||Apéritif|2||AV
+222-225|Orge, lentilles et champignons aux épices douces|Orge perlé, Lentilles, Champignons|A||3||PCV
+226-227|Aubergines pahi|Aubergines, Poivrons|E||2||LV
+230-231|Purée de légumes-racines et échalotes braisées|Carottes, Céleri-rave, Patates douces, Échalotes, Lentilles|AH|Céleri|2||LPV
+233|Fava grecque|||Purée|3||ACV
+234-237|Purée de fèves à l’ail rôti et à la ricotta|Fèves, Ail, Fromage, Ricotta|P||2||AEV
+238-239|Purée de lentilles du Puy au tahini et au cumin|Lentilles, Tahin, Cumin, Œufs, Tomates|||3||APV
+240-241|Purée de cannellini, pickles de champignons et croûtons de pita|Haricots blancs, Haricots secs, Champignons, Pain|||3||AEV
+242-243|Carottes écrasées aux pistaches et à la harissa|Carottes, Pistaches, Harissa||Purée|2||ALV
+244-245|Galettes de pommes de terre farcies|Pommes de terre|||2||PLV
+246-247|Dip aux feuilles de combava|Combava, Courgettes, Concombre, Yaourt|E||2||AV
+250-251|Crespéou|Œufs, Fromage, Poivrons|E|Omelette|0||BPV
+252-253|Kuku iranien aux aubergines|Aubergines, Œufs|E|Omelette|0||BPV
+254-255|Gâteau aux aubergines|Aubergines, Fromage, Œufs, Tomates|E|Gâteau salé|2||PV
+256-257|Beignets aux poivrons doux|Poivrons, Maïs, Courge, Lait de coco, Œufs|E||2||AEPV
+258-259|Gâteau de chou-fleur|Chou-fleur, Œufs, Fromage|AH|Gâteau salé|2||PV
+260-261|Quiche aux coings et au stilton|Coings, Fromage, Courge, Œufs|A|Bleu tarte|9||TPV
+262-263|Pancakes de maïs et d’oignons verts|Maïs, Cébettes (oignons verts), Œufs|E||0||BPV
+264-265|Œufs brouillés aux épices|Œufs|||0||BV
+266-267|Pikelets au kale et au fromage|Kale, Fromage, Œufs|AH|Pancakes|0||BPV
+270-272|Tarte corse aux fleurs de courgette|Courgettes, Céleri, Fromage|E||9||TPV
+273-275|Nids de kadaïf aux aubergines|Kataifi, Aubergines, Fromage|E||9||PEV
+276-277|« Fondue » de pain et de citrouille|Pain, Citrouille, Fromage|A|Courge|2||PV
+278-279|Pithiviers aux champignons|Champignons, Pâte feuilletée|AH||9||TPV
+280-281|Poivrons farcis au rutabaga et au fromage de chèvre|Poivrons, Rutabaga, Fromage, Chèvre|A||2||PV
+282|Salade de cœurs d’artichaut rôtis et d’épeautre perlé|Artichauts, Épeautre, Laitue|P||3||REV
+283|Gratin d’hiver au safran|Topinambours, Chou-rave, Rutabaga, Safran|H|Artichauts|2||PV
+284-285|Tartes aux tomates et aux amandes|Tomates, Amandes, Fromage, Pâte feuilletée|E||9||TEV
+286-287|Pudding de pain au romarin et à la ricotta|Pain, Romarin, Fromage, Ricotta, Œufs, Navets|AH||2||PV
+288-289|Orzo al forno|Orzo, Pâtes, Tomates, Fromage|E|Gratin|4||PV
+290-291|Roulé au taleggio et aux épinards|Fromage, Épinards||Pain|9||TV
+292|Batata harra|Pommes de terre, Poivrons|||2||LV
+293|Baigan choka|Aubergines|E||2||ALV
+294-295|Pies aux légumes-racines|Carottes, Courge, Pommes de terre|AH|Tourtes|9||TPV
+298-301|Friands aux cassis|Cassis|E|Financiers gâteau|7||D
+302-303|Rhubarbe rôtie au labné|Rhubarbe, Labneh|P||7||D
+304-305|Coings pochés au jus de grenade|Coings, Grenade|A||7||D
+306-307|Fruits rouges glacés amers et crème fouettée au chocolat blanc|Fruits rouges, Chocolat, Crème|E||7||D
+308-309|Poires caramélisées au cognac et crackers au fenouil|Poires, Fenouil|AH||7||D
+310-311|Tarte aux figues et au fromage de chèvre frais|Figues, Chèvre|EA||7||D
+312-313|Figues rôties à la mélasse de grenade et au zeste d’orange|Figues, Grenade, Orange|A||7||D
+314-315|Fruits d’été grillés et yaourt au géranium citron|Yaourt|E||7||D
+316-317|Compote de mûres et crème anglaise au laurier et au gin|Mûres, Laurier|EA||7||D
+318-319|Cheesecake en pièces détachées et compote de prunes|Prunes, Fromage frais|A||7||D
+320-321|Gâteau aux abricots, aux noix et à la lavande|Abricots, Noix, Lavande|E||7||D
+322|Pudding d’Esme à la rhubarbe et aux pommes|Rhubarbe, Pomme|P||7||D
+323|Pancakes à la ricotta et chutney de groseilles|Ricotta, Groseilles|E|Fromage|7||DB
+326-327|Cake aux noix et au halva|Noix, Halva||Gâteau|7||D
+328-329|Glace au halva, sauce au chocolat|Halva, Chocolat|||7||D
+330-331|Pain à la banane grillé, tahini et miel en rayons|Banane, Tahin, Miel, Pain||Banana bread|7||DB
+332-333|Pain perdu|Pain|||7||DB
+334-335|Beignets de ricotta à l’orange et au miel|Ricotta, Orange, Miel||Fromage|7||D
+336-337|Pudding à l’orge et au sésame, sirop à l’orange|Orge perlé, Sésame, Orange|H||7||D
+338-341|Tau fu fa|Tofu, Pandanus||Soja|7||D
+342-343|Pudding de riz à la feuille de pandanus, sirop de mangues et de citron vert|Riz, Pandanus, Mangue, Citron vert, Combava||Riz au lait|7||D
+344-345|Meringue roulée aux pétales de rose et aux framboises|Framboises, Rose|E||7||D
 `}
 ];
-/* Recettes de vidéos : une ligne = adresse|créateur|recette|ingrédients|saisons|autres mots-clés|numéro du type|court descriptif, écrit avec nos mots.
+/* Recettes de vidéos : une ligne = adresse|créateur|recette|ingrédients|saisons|autres mots-clés|numéro du type|court descriptif, écrit avec nos mots|catégories (lettres de CATS).
    Chaque créateur devient une source, à côté des livres. */
 const VIDEOS=`
-https://www.instagram.com/p/DgNf9iEttx-/|louloukitchen_|Soupe de lentilles corail à la grecque|Lentilles, Carottes, Patates douces, Oignons, Feta, Citron, Ail, Concentré de tomate, Cumin, Coriandre, Paprika, Persil, Pain|AH|oignon rouge épices velouté four|8|Une soupe de lentilles corail aux légumes rôtis au four, avec feta, citron et huile d’olive.
-https://www.youtube.com/watch?v=HDJbMHGQH_0|France Inter|Cake au citron de Martine|Citron, Beurre, Œufs, Farine, Sucre||François-Régis Gaudry On va déguster gâteau goûter|7|Un cake au beurre imbibé de jus de citron sucré à la sortie du four, présenté par François-Régis Gaudry.
-https://www.instagram.com/reel/DV3GRTAN3Az/|louloukitchen_|Salade de saint-marcellin pané, vinaigrette à l’abricot|Fromage, Saint-marcellin, Salade verte, Abricots secs, Œufs, Chapelure, Pain, Zaatar, Citron|AH|castelfranco chicorée confiture croûtons panure st marcelin|1|Du saint-marcellin pané sur une salade croquante, avec abricots secs, croûtons au zaatar et vinaigrette à la confiture d’abricot.
+https://www.instagram.com/p/DgNf9iEttx-/|louloukitchen_|Soupe de lentilles corail à la grecque|Lentilles, Carottes, Patates douces, Oignons, Feta, Citron, Ail, Concentré de tomate, Cumin, Coriandre, Paprika, Persil, Pain|AH|oignon rouge épices velouté four|8|Une soupe de lentilles corail aux légumes rôtis au four, avec feta, citron et huile d’olive.|SPV
+https://www.youtube.com/watch?v=HDJbMHGQH_0|France Inter|Cake au citron de Martine|Citron, Beurre, Œufs, Farine, Sucre||François-Régis Gaudry On va déguster gâteau goûter|7|Un cake au beurre imbibé de jus de citron sucré à la sortie du four, présenté par François-Régis Gaudry.|D
+https://www.instagram.com/reel/DV3GRTAN3Az/|louloukitchen_|Salade de saint-marcellin pané, vinaigrette à l’abricot|Fromage, Saint-marcellin, Salade verte, Abricots secs, Œufs, Chapelure, Pain, Zaatar, Citron|AH|castelfranco chicorée confiture croûtons panure st marcelin|1|Du saint-marcellin pané sur une salade croquante, avec abricots secs, croûtons au zaatar et vinaigrette à la confiture d’abricot.|REV
 `.trim().split("\n").filter(Boolean).map(l=>l.split("|"));
 const TEINTES=["#0f7c80","#8a4fa3","#b4541a","#4a6a1f"];
 [...new Set(VIDEOS.map(v=>v[1]))].forEach((c,i)=>LIVRES.push({titre:c,auteur:"vidéo",video:true,couleur:TEINTES[i%TEINTES.length],pastille:TEINTES[i%TEINTES.length],recettes:VIDEOS.filter(v=>v[1]===c).map(([u,,...r])=>[u,...r].join("|")).join("\n")}));
@@ -1274,10 +1280,10 @@ const petit=b=>b.video&&b.titre.length>9?` style="font-size:${Math.max(10.5,Math
 const couv=(b,n)=>{const[d,y,f,t,h,x=50]=COUV[b.titre]||[`<circle cx="50" cy="50" r="48" fill="${b.pastille}"/>`,58,"#2b1420",28];
  return`<svg class="couv" viewBox="0 0 100 100" aria-hidden="true">${d}<text x="${x}" y="${y}" font-size="${t}" fill="${f}"${h?` stroke="${h}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`:""}><tspan font-size="${t*.56}" font-weight="600">p.</tspan>${n}</text></svg>`};
 const R=LIVRES.flatMap((b,bi)=>b.recettes.trim().split("\n").map(l=>{
- const [p,nom,ing,s,plus,ty,desc=""]=l.split("|"),p0=b.video?0:parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
- const W=new Set(words([nom,ing,plus,TYPES[cat],b.titre,b.auteur,b.video?reseau(p):""].join(" ")));
+ const [p,nom,ing,s,plus,ty,desc="",cats=""]=l.split("|"),p0=b.video?0:parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
+ const W=new Set(words([nom,ing,plus,TYPES[cat],...[...cats].map(c=>CATS[c][1]),b.titre,b.auteur,b.video?reseau(p):""].join(" ")));
  SYN.forEach(g=>g.some(x=>W.has(x))&&g.forEach(x=>W.add(x)));if(I.includes("Cébettes (oignons verts)"))W.add("nouveau");SOUDES.forEach(([x,...m])=>m.every(w=>W.has(w))&&W.add(x));
- return {p,p0,url:b.video?p:"",desc,nom,I,s,plus,cat,bi,tags:I.map(x=>words(x).join(" ")),txt:` ${[nom,...I,plus].map(x=>words(x||"").join(" ")).join(" | ")} `,w:W}}));
+ return {p,p0,url:b.video?p:"",desc,nom,I,s,plus,cat,cats,bi,tags:I.map(x=>words(x).join(" ")),txt:` ${[nom,...I,plus].map(x=>words(x||"").join(" ")).join(" | ")} `,w:W}}));
 /* Identifiant stable d'une recette : livre + première page (+ nom si la page est déjà prise).
    La corbeille en dépend : ne change ni la clé (ou le titre sans clé) d'un livre, ni l'ordre de deux recettes d'une même page. */
 const seen=new Set();
@@ -1353,7 +1359,7 @@ load();
 /* e : étiquette affichée ("*favoris", "*faites" ou "#nom") ; o : recette ouverte ; c : création d'une étiquette en cours */
 /* m : mots déjà validés, un par ingrédient ; ils s'ajoutent à q, le mot en cours */
 /* f : saisons de la recette ouverte avant sa correction ; elle garde sa place dans la liste jusqu'à ce qu'on referme sa fiche */
-const neuf=()=>({f:null,q:"",m:[],s:"",b:-1,i:[],e:"",o:"",c:false,n:60,t:false});
+const neuf=()=>({g:[],f:null,q:"",m:[],s:"",b:-1,i:[],e:"",o:"",c:false,n:60,t:false});
 let st=neuf(),pan=false;
 /* étiquettes connues : celles des recettes, plus celles vues depuis l'ouverture, pour qu'un décochage ne les fasse pas disparaître sous le doigt */
 const connues=new Set();
@@ -1372,7 +1378,7 @@ R.forEach(r=>r.s0=r.s);
 const saisons=()=>R.forEach(r=>{const v=D.saisons.get(r.id);r.s=v===undefined?r.s0:Object.keys(S).filter(k=>words(v).includes(cle(S[k]))).join("")});
 const puce=(k,v,on,h,c="")=>`<button class="chip ${c}" data-f="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
 const fiche=r=>{const e=deRecette(r.id);
- return `<div class="det">${r.url?`<a class="chip fort voir" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${svg("M7 4.500v15l12-7.500z","plein")}Voir la vidéo sur ${reseau(r.url)}</a>`:""}<div class="duo">${puce("favoris","",D.favoris.has(r.id),svg(COEUR)+"Favori")}${puce("faites","",D.faites.has(r.id),svg(FAIT)+"Déjà faite")}</div><div class="dsais" role="group" aria-label="Saisons de cette recette">${Object.keys(S).map(k=>puce("saisons",k,r.s.includes(k),S[k])).join("")}${puce("saisons","",!r.s,ANNEE)}</div><div class="row">${etiquettes().map(z=>puce("etiquettes",z,e.includes(z),esc(z))).join("")}${st.c?`<form id="fe"><input id="ne" maxlength="24" aria-label="Nom de la nouvelle étiquette" placeholder="Nom de l’étiquette" autocomplete="off" enterkeyhint="done"><button class="chip fort">Créer</button></form>`:`<button class="chip nouv" data-f="creer" data-v="">+ ${etiquettes().length?"Nouvelle":"Nouvelle étiquette"}</button>`}</div><textarea id="no" aria-label="Petite note" placeholder="Une petite note…" maxlength="480" rows="2">${esc(D.notes.get(r.id)||"")}</textarea><button class="link act" data-del="${esc(r.id)}">${svg(POUB)}Mettre à la corbeille</button></div>`};
+ return `<div class="det">${r.cats?`<p class="cats">${[...r.cats].map(c=>CATS[c][0]).join(" · ")}</p>`:""}${r.url?`<a class="chip fort voir" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${svg("M7 4.500v15l12-7.500z","plein")}Voir la vidéo sur ${reseau(r.url)}</a>`:""}<div class="duo">${puce("favoris","",D.favoris.has(r.id),svg(COEUR)+"Favori")}${puce("faites","",D.faites.has(r.id),svg(FAIT)+"Déjà faite")}</div><div class="dsais" role="group" aria-label="Saisons de cette recette">${Object.keys(S).map(k=>puce("saisons",k,r.s.includes(k),S[k])).join("")}${puce("saisons","",!r.s,ANNEE)}</div><div class="row">${etiquettes().map(z=>puce("etiquettes",z,e.includes(z),esc(z))).join("")}${st.c?`<form id="fe"><input id="ne" maxlength="24" aria-label="Nom de la nouvelle étiquette" placeholder="Nom de l’étiquette" autocomplete="off" enterkeyhint="done"><button class="chip fort">Créer</button></form>`:`<button class="chip nouv" data-f="creer" data-v="">+ ${etiquettes().length?"Nouvelle":"Nouvelle étiquette"}</button>`}</div><textarea id="no" aria-label="Petite note" placeholder="Une petite note…" maxlength="480" rows="2">${esc(D.notes.get(r.id)||"")}</textarea><button class="link act" data-del="${esc(r.id)}">${svg(POUB)}Mettre à la corbeille</button></div>`};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
 const card=r=>{const o=!st.t&&st.o===r.id,ouvre=st.t?"":` data-o="${esc(r.id)}"`;
  return `<li data-id="${esc(r.id)}" style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur};--t:${LIVRES[r.bi].texte||"#fff"}${LIVRES[r.bi].texte?";--r:#ffd21f":""}"><div class="past"${ouvre}>${r.url?couvVideo(LIVRES[r.bi],r.url):couv(LIVRES[r.bi],r.p0)}<span class="livre${LIVRES[r.bi].titre.length>8?" long":""}"${petit(LIVRES[r.bi])}>${esc(LIVRES[r.bi].titre)}</span></div><div>${st.t?`<b>${esc(r.nom)}</b>`:`<button class="nom"${ouvre} aria-expanded="${o}"><b>${esc(r.nom)}</b>${svg(o?"M6 14.500l6-6 6 6":"M6 9.500l6 6 6-6")}</button>`}<p class="meta"><span>${r.url?`Vidéo ${reseau(r.url)}`:`p. ${esc(r.p)}`} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:""}</p>${r.desc?`<p class="desc">${esc(r.desc)}</p>`:""}<div class="marques">${marques(r.id)}</div><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div>${o?fiche(r):""}</li>`};
@@ -1412,7 +1418,9 @@ function draw(){
  P.forEach(r=>r.I.forEach(i=>cnt[i]=(cnt[i]||0)+1));
  Object.keys(cnt).forEach(i=>{if(FAMILLES.has(cle(i)))cnt[i]=P.filter(r=>aIng(r,i)).length});
  const ings=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,"fr"));
- const F=P.filter(r=>(st.b<0||r.bi===st.b)&&(!st.s||!sa(r)||sa(r).includes(st.s))&&st.i.every(i=>aIng(r,i))&&(rangee(r,st.e)||r.id===st.o));
+ /* catégories : l'une ou l'autre dans un même groupe, les deux entre plats et régime */
+ const range=(r,G)=>{const x=st.g.filter(c=>G.includes(c));return!x.length||x.some(c=>r.cats.includes(c))};
+ const F=P.filter(r=>range(r,PLATS)&&range(r,REGIMES)&&(st.b<0||r.bi===st.b)&&(!st.s||!sa(r)||sa(r).includes(st.s))&&st.i.every(i=>aIng(r,i))&&(rangee(r,st.e)||r.id===st.o));
  let L=F.filter(r=>T.every(t=>t.m(r)||t.s&&r.id===st.o));
  /* aucun résultat avec tous les mots : on montre ceux qui en contiennent le plus */
  const nbMots=r=>T.filter(t=>t.m(r)).length,proches=!L.length&&T.length>1;
@@ -1425,7 +1433,7 @@ function draw(){
  $("out").innerHTML=!L.length?st.t&&!nb?`<p class="empty">La corbeille est vide.</p>`:`<p class="empty">Aucune recette ne correspond. Essaie un autre mot, ou enlève un filtre.</p>`
   :proches?ul(V):[`De saison : ${S[ref].toLowerCase()}`,"Bonnes toute l’année","Plutôt pour une autre saison"].map((h,g)=>{const x=V.filter(r=>groupe(r)===g);return x.length?`<h3>${h}</h3>`+ul(x):""}).join("");
  /* rien ici à cause d'un filtre, alors qu'il y a des recettes ailleurs : on le dit */
- const ailleurs=(!L.length||proches)&&(st.b>=0||st.s||st.e)?P.filter(r=>st.i.every(i=>aIng(r,i))&&T.every(t=>t.m(r))).length:0;
+ const ailleurs=(!L.length||proches)&&(st.b>=0||st.s||st.e||st.g.length)?P.filter(r=>st.i.every(i=>aIng(r,i))&&T.every(t=>t.m(r))).length:0;
  $("ailleurs").hidden=!ailleurs;$("ailleurs").textContent=`Enlever les filtres : ${ailleurs} recette${ailleurs>1?"s":""}`;
  $("n").textContent=(st.t?"Corbeille : ":"")+(proches&&L.length?"0 recette avec tout":L.length+(L.length>1?" recettes":" recette"));
  const aide=!L.length?"":(corr?`Recherche corrigée : ${corr}. `:"")+(proches?L.length>1?`Voici les ${L.length} recettes qui s’en approchent, les plus proches en premier.`:"Voici celle qui s’en approche le plus.":"");
@@ -1434,9 +1442,10 @@ function draw(){
  $("sum").textContent=`${R.length-nb} recettes : ${LIVRES.filter(b=>!b.video).length} livres et ${VIDEOS.length} vidéo${VIDEOS.length>1?"s":""}`;
  const M=[...new Set(L.map(r=>r.bi))].map(i=>LIVRES[i].incomplet).filter(Boolean);$("inc").hidden=!M.length;$("inc").textContent=M.join(" ");
  $("more").hidden=L.length<=st.n;$("clr").hidden=!st.q;$("sn").hidden=!st.s;
- $("reset").hidden=!(st.q||st.m.length||st.s||st.b>=0||st.i.length||st.e);
+ $("reset").hidden=!(st.q||st.g.length||st.m.length||st.s||st.b>=0||st.i.length||st.e);
  const E=[["*favoris",svg(COEUR)+"Favoris"],...etiquettes().map(e=>["#"+e,esc(e)]),["*faites",svg(FAIT)+"Déjà faites"]].map(([v,h])=>[v,h,P.filter(r=>rangee(r,v)).length]).filter(x=>x[2]||x[0]===st.e);
- const X=["sais","books","etqs"].map(i=>[i,$(i).scrollLeft]);
+ const X=["plats","sais","books","etqs"].map(i=>[i,$(i).scrollLeft]);
+ [["plats",PLATS],["reg3",REGIMES]].forEach(([i,G])=>$(i).innerHTML=[...G].map(c=>chip("g",c,st.g.includes(c),`${CATS[c][0]} <small>${P.filter(r=>r.cats.includes(c)).length}</small>`)).join(""));$("plats").hidden=st.t;
  $("sais").innerHTML=Object.keys(S).map(k=>chip("s",k,st.s===k,S[k]+(k===saison()?" <small>en ce moment</small>":""))).join("");
  $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,`<i style="--c:${b.couleur}${b.texte?`;--r:#ffd21f`:""}"></i>${esc(b.titre)}`)).join("");$("bf").hidden=LIVRES.length<2;
  $("etqs").innerHTML=E.map(([v,h,n])=>chip("e",v,st.e===v,`${h} <small>${n}</small>`)).join("");$("etqs").hidden=!E.length||st.t;X.forEach(([i,x])=>$(i).scrollLeft=x);
@@ -1445,7 +1454,7 @@ function draw(){
  proposer(F,all,mesMots);$("q").placeholder=st.m.length||st.i.length?"Ajoute un ingrédient…":"Courgette, feta, soupe…";
  $("pan").hidden=!pan;$("filt").setAttribute("aria-expanded",pan);
  const retirer=(k,v,h)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="true" aria-label="Retirer ${esc(h)}">${esc(h)} <span aria-hidden="true">×</span></button>`;
- $("sel").innerHTML=(st.s?retirer("s",st.s,S[st.s]):"")+(st.b>=0?retirer("b",st.b,LIVRES[st.b].titre):"")+st.m.map(x=>`<button class="chip" data-k="m" data-v="${esc(x)}" aria-pressed="true" aria-label="Retirer ${esc(x)}">${esc(x)} <span aria-hidden="true">×</span></button>`).join("")+st.i.map(i=>`<button class="chip" data-k="i" data-v="${esc(i)}" aria-pressed="true" aria-label="Retirer ${esc(i)}">${esc(i)} <span aria-hidden="true">×</span></button>`).join("");
+ $("sel").innerHTML=st.g.map(c=>retirer("g",c,CATS[c][0])).join("")+(st.s?retirer("s",st.s,S[st.s]):"")+(st.b>=0?retirer("b",st.b,LIVRES[st.b].titre):"")+st.m.map(x=>`<button class="chip" data-k="m" data-v="${esc(x)}" aria-pressed="true" aria-label="Retirer ${esc(x)}">${esc(x)} <span aria-hidden="true">×</span></button>`).join("")+st.i.map(i=>`<button class="chip" data-k="i" data-v="${esc(i)}" aria-pressed="true" aria-label="Retirer ${esc(i)}">${esc(i)} <span aria-hidden="true">×</span></button>`).join("");
  const c=champ&&$(champ.id);
  if(c&&c.closest("li").dataset.id===champ.de){c.value=champ.v;c.focus({preventScroll:true});c.setSelectionRange(champ.a,champ.b)}
  suivre(y0);
@@ -1455,7 +1464,7 @@ function draw(){
 let pile=[],fond=history.state?.etape||0,recule=false;
 history.scrollRestoration="manual";
 const suivre=y=>{
- const k=[st.t&&"t",st.s&&"s"+st.s,st.b>=0&&"b"+st.b,st.e&&"e"+st.e,...st.i.map(x=>"i"+x),...st.m.map(x=>"m"+x),st.q&&"q",document.querySelector("#out .det")&&"o"+st.o,pan&&"p"].filter(Boolean);
+ const k=[st.t&&"t",st.s&&"s"+st.s,st.b>=0&&"b"+st.b,st.e&&"e"+st.e,...st.g.map(x=>"g"+x),...st.i.map(x=>"i"+x),...st.m.map(x=>"m"+x),st.q&&"q",document.querySelector("#out .det")&&"o"+st.o,pan&&"p"].filter(Boolean);
  pile=pile.filter(x=>k.includes(x.k));
  k.forEach(x=>{if(!pile.some(z=>z.k===x))pile.push({k:x,y})});
  /* les filtres dépliés se referment toujours en premier */
@@ -1471,7 +1480,7 @@ const defaire=({k,y})=>{
  if(k[0]==="p"){pan=false;draw();return}
  if(k[0]==="t")st=neuf();
  else if(k[0]==="q")st.q=$("q").value="";
- else if(k[0]==="i"||k[0]==="m")st[k[0]]=st[k[0]].filter(x=>x!==v);
+ else if("gim".includes(k[0]))st[k[0]]=st[k[0]].filter(x=>x!==v);
  else st[k[0]]=k[0]==="b"?-1:"";
  /* assez de recettes affichées pour retrouver l'endroit où l'on était */
  draw();while(!$("more").hidden&&document.documentElement.scrollHeight<y+innerHeight){st.n+=60;draw()}
@@ -1522,6 +1531,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("[data-k]");if(!b)return;
  const k=b.dataset.k,v=b.dataset.v,box=b.parentElement.id,inCard=b.closest("li");
  if(k==="m")st.m=st.m.filter(x=>x!==v);else if(k==="i"&&!st.i.includes(v)&&st.m.some(x=>cle(x)===cle(v)))st.m=inCard?st.m:st.m.filter(x=>cle(x)!==cle(v));else if(k==="i")st.i=st.i.includes(v)?st.i.filter(x=>x!==v):[...st.i,v];
+ else if(k==="g")st.g=st.g.includes(v)?st.g.filter(x=>x!==v):[...st.g,v];
  else if(k==="s")st.s=st.s===v?"":v;else if(k==="e"){st.e=st.e===v?"":v;st.o="";st.c=false}else st.b=st.b===+v?-1:+v;
  st.n=60;draw();
  if(inCard)$("sel").scrollIntoView({block:"center"});
@@ -1551,7 +1561,7 @@ $("sug").addEventListener("mousedown",e=>e.preventDefault());
 $("q").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return;e.preventDefault();words(st.q).length?valider(st.q):e.target.blur()});
 $("clr").addEventListener("click",()=>{st.q=$("q").value="";draw();$("q").focus()});
 $("reset").addEventListener("click",()=>{st={...neuf(),t:st.t};$("q").value="";draw()});
-$("ailleurs").addEventListener("click",()=>{st.s="";st.b=-1;st.e="";draw();$("sel").scrollIntoView({block:"start"})});
+$("ailleurs").addEventListener("click",()=>{st.s="";st.b=-1;st.e="";st.g=[];draw();$("sel").scrollIntoView({block:"start"})});
 $("undo").addEventListener("click",()=>{move([last],false);$("toast").hidden=true;draw()});
 $("bin").addEventListener("click",()=>{st={...neuf(),t:!st.t};pan=false;$("q").value="";$("toast").hidden=true;draw();$("n").scrollIntoView({block:"center"})});
 addEventListener("storage",e=>{if(e.key===null||[KEY,FICHES,LIEN,ATT].includes(e.key)){lien=lire(LIEN);pend=lirePend();bin=new Set();D=vide();load();draw()}});
