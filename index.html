@@ -1038,6 +1038,7 @@ const LIVRES=[
 const VIDEOS=`
 https://www.instagram.com/p/DgNf9iEttx-/|louloukitchen_|Soupe de lentilles corail à la grecque|Lentilles, Carottes, Patates douces, Oignons, Feta, Citron, Ail, Concentré de tomate, Cumin, Coriandre, Paprika, Persil, Pain|AH|oignon rouge épices velouté four|8|Une soupe de lentilles corail aux légumes rôtis au four, avec feta, citron et huile d’olive.
 https://www.youtube.com/watch?v=HDJbMHGQH_0|France Inter|Cake au citron de Martine|Citron, Beurre, Œufs, Farine, Sucre||François-Régis Gaudry On va déguster gâteau goûter|7|Un cake au beurre imbibé de jus de citron sucré à la sortie du four, présenté par François-Régis Gaudry.
+https://www.instagram.com/reel/DV3GRTAN3Az/|louloukitchen_|Salade de saint-marcellin pané, vinaigrette à l’abricot|Fromage, Saint-marcellin, Salade verte, Abricots secs, Œufs, Chapelure, Pain, Zaatar, Citron|AH|castelfranco chicorée confiture croûtons panure st marcelin|1|Du saint-marcellin pané sur une salade croquante, avec abricots secs, croûtons au zaatar et vinaigrette à la confiture d’abricot.
 `.trim().split("\n").filter(Boolean).map(l=>l.split("|"));
 const TEINTES=["#0f7c80","#8a4fa3","#b4541a","#4a6a1f"];
 [...new Set(VIDEOS.map(v=>v[1]))].forEach((c,i)=>LIVRES.push({titre:c,auteur:"vidéo",video:true,couleur:TEINTES[i%TEINTES.length],pastille:TEINTES[i%TEINTES.length],recettes:VIDEOS.filter(v=>v[1]===c).map(([u,,...r])=>[u,...r].join("|")).join("\n")}));
