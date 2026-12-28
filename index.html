@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Mes livres de cuisine</title>
-<meta name="claude:search" content="Moteur de recherche de recettes dans des livres de cuisine papier. On cherche par mot-clé, ingrédient, saison ou type de plat, et chaque résultat donne le nom de la recette, le livre et la page. Grandes formes colorées superposées et pois multicolores numérotés. Index de recettes, cookbook index, recipe finder.">
+<meta name="claude:search" content="Moteur de recherche de recettes dans des livres de cuisine papier. On cherche par mot-clé, ingrédient, saison ou livre, et chaque résultat donne le nom de la recette, le livre et la page. Grandes formes colorées superposées et pois multicolores numérotés. Index de recettes, cookbook index, recipe finder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#d8342b">
 <meta name="apple-mobile-web-app-title" content="Mes recettes"><meta name="application-name" content="Mes recettes">
@@ -51,7 +51,7 @@ h3{font-size:20px;font-weight:600;margin:30px 0 4px}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));column-gap:44px}
 li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1.5px solid var(--line);align-items:start}
 .past{text-align:center}
-.dot{width:74px;height:74px;margin:auto;padding-bottom:12px;border-radius:50%;background:var(--c);color:var(--t);display:grid;place-items:center;font-weight:800;font-size:26px}
+.dot{width:74px;height:74px;margin:auto;padding-bottom:12px;border-radius:50%;background:var(--c);color:#2b1420;display:grid;place-items:center;font-weight:800;font-size:26px}
 .livre{display:inline-block;max-width:100%;position:relative;margin-top:-17px;padding:6px 10px 7px;border:2.5px solid var(--bg);border-radius:14px;background:var(--b);color:#fff;font-weight:800;font-size:16px;line-height:1;transform:rotate(-4deg);overflow-wrap:break-word}
 li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
 .meta{color:var(--soft);font-size:15px;margin:3px 0 4px}
@@ -61,7 +61,7 @@ li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
 #more{margin:26px 0 0}
 footer{margin-top:56px;background:#e23b2e;color:#fff;padding-block:26px}
 footer p{margin:0;max-width:68ch;font-weight:500}
-@media(max-width:700px){#sais,#cats,#books{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#cats .chip,#books .chip{flex:none;padding-inline:14px}#sais small{display:none}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:16px}header .in{padding-block:38px 62px}}
+@media(max-width:700px){#sais,#books{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip{flex:none;padding-inline:14px}#sais small{display:none}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:16px}header .in{padding-block:38px 62px}}
 </style></head><body>
 <header>
 <svg viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -81,7 +81,6 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <input id="q" type="search" placeholder="Courgette, feta, soupe…" aria-label="Chercher une recette" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="Effacer la recherche" hidden>×</button></div></div></div>
 <main class="in">
 <fieldset><legend>Saison</legend><div class="row" id="sais"></div></fieldset>
-<fieldset><legend>Type de plat</legend><div class="row" id="cats"></div></fieldset>
 <fieldset id="bf" hidden><legend>Livre</legend><div class="row" id="books"></div></fieldset>
 <details id="det"><summary>Tous les ingrédients</summary><div class="row" id="ings"></div></details>
 <div class="row" id="sel"></div>
@@ -94,13 +93,14 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <script>
 {
 /* Pour ajouter un livre : un objet de plus dans LIVRES.
-   Une ligne = pages|recette|ingrédients|saisons (P, E, A, H ; vide = toute l'année)|autres mots-clés|numéro du type (facultatif)
+   Une ligne = pages|recette|ingrédients|saisons (P, E, A, H ; vide = toute l'année)|autres mots-clés|numéro du type (facultatif, sert à la recherche : « dessert », « soupe »)
+   pastille : fond clair du numéro de page (texte foncé)
    couleur : fond de l'étiquette du livre (assez foncé pour un texte blanc)
    incomplet : texte affiché tant qu'il manque des pages de l'index
    chapitres : [première page, numéro du type dans TYPES] */
-const TYPES=[["Brunch","#f3c63f","#2b1420"],["Légumes crus","#a5cf4c","#2b1420"],["Légumes cuits","#3b8a34","#fff"],["Riz, céréales, légumes secs","#f08a35","#2b1420"],["Pâtes et nouilles","#2aa6a4","#2b1420"],["Viandes","#cf2c30","#fff"],["Poissons","#2f5fb3","#fff"],["Desserts","#cf3a86","#fff"],["Soupes","#7a4a9e","#fff"],["Pains, tartes et tourtes","#8c4a2f","#fff"]];
+const TYPES=["Brunch", "Légumes crus", "Légumes cuits", "Riz, céréales, légumes secs", "Pâtes et nouilles", "Viandes", "Poissons", "Desserts", "Soupes", "Pains, tartes et tourtes"];
 const LIVRES=[
-{titre:"Simple",auteur:"Ottolenghi",couleur:"#2450a0",chapitres:[[1,0],[25,1],[49,2],[154,3],[176,4],[200,5],[241,6],[266,7]],recettes:`
+{titre:"Simple",auteur:"Ottolenghi",couleur:"#2450a0",pastille:"#86bdf2",chapitres:[[1,0],[25,1],[49,2],[154,3],[176,4],[200,5],[241,6],[266,7]],recettes:`
 6|Œufs braisés aux poireaux et au zaatar|Œufs, Poireaux, Zaatar|AH||
 7|Omelettes à la harissa et au manchego|Œufs, Harissa, Fromage, Manchego|||
 9|Frittata moelleuse aux courgettes|Œufs, Courgettes|E||
@@ -241,7 +241,7 @@ const LIVRES=[
 290-291|Bruns de Bâle|Chocolat|||
 292-293|Semifreddo à la framboise|Framboises|E||
 `},
-{titre:"Comfort",auteur:"Ottolenghi",couleur:"#c23a1c",recettes:`
+{titre:"Comfort",auteur:"Ottolenghi",couleur:"#c23a1c",pastille:"#f89a4e",recettes:`
 22|Dutch baby aux tomates rôties|Œufs, Tomates, Fromage|E|Crêpe|0
 25|Œufs et cresson au pesto|Œufs, Cresson, Pistaches|P|Pesto|0
 26|Sambal aux œufs façon chakchouka|Œufs, Tomates, Ail|E||0
@@ -368,16 +368,16 @@ const words=s=>s.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u
 const R=LIVRES.flatMap((b,bi)=>b.recettes.trim().split("\n").map(l=>{
  const [p,nom,ing,s,plus,ty]=l.split("|"),p0=parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
  const extra=I.includes("Crevettes")?" gambas":"";
- return {p,p0,nom,I,s,plus,cat,bi,tags:I.map(x=>words(x).join(" ")),w:new Set(words([nom,ing,plus,TYPES[cat][0],b.titre,b.auteur].join(" ")+extra))}}));
+ return {p,p0,nom,I,s,plus,cat,bi,tags:I.map(x=>words(x).join(" ")),w:new Set(words([nom,ing,plus,TYPES[cat],b.titre,b.auteur].join(" ")+extra))}}));
 const all=new Set(R.flatMap(r=>[...r.w])),cnt={};
 R.forEach(r=>r.I.forEach(i=>cnt[i]=(cnt[i]||0)+1));
 const ings=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,"fr"));
-let st={q:"",s:"",c:-1,b:-1,i:[],n:60};
+let st={q:"",s:"",b:-1,i:[],n:60};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
-const card=r=>`<li style="--c:${TYPES[r.cat][1]};--t:${TYPES[r.cat][2]};--b:${LIVRES[r.bi].couleur}"><div class="past"><span class="dot" aria-hidden="true">${r.p0}</span><span class="livre">${esc(LIVRES[r.bi].titre)}</span></div><div><b>${esc(r.nom)}</b><p class="meta">p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</p><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div></li>`;
+const card=r=>`<li style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur}"><div class="past"><span class="dot" aria-hidden="true">${r.p0}</span><span class="livre">${esc(LIVRES[r.bi].titre)}</span></div><div><b>${esc(r.nom)}</b><p class="meta">p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</p><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div></li>`;
 function draw(){
  const q=words(st.q),qs=q.join(" ");
- let L=R.filter(r=>(st.c<0||r.cat===st.c)&&(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i))
+ let L=R.filter(r=>(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i))
   &&q.every(t=>all.has(t)?r.w.has(t):[...r.w].some(w=>w.startsWith(t))));
  const rank=r=>(st.s&&!r.s?10:0)+(qs&&!r.tags.some(t=>t===qs)?1:0);
  L.sort((a,b)=>rank(a)-rank(b)||a.bi-b.bi||a.p0-b.p0);
@@ -388,10 +388,9 @@ function draw(){
  $("n").textContent=L.length+(L.length>1?" recettes":" recette");
  const M=[...new Set(L.map(r=>r.bi))].map(i=>LIVRES[i].incomplet).filter(Boolean);$("inc").hidden=!M.length;$("inc").textContent=M.join(" ");
  $("more").hidden=L.length<=st.n;$("clr").hidden=!st.q;$("sn").hidden=!st.s;
- $("reset").hidden=!(st.q||st.s||st.c>=0||st.b>=0||st.i.length);
- const X=["sais","cats","books"].map(i=>[i,$(i).scrollLeft]);
+ $("reset").hidden=!(st.q||st.s||st.b>=0||st.i.length);
+ const X=["sais","books"].map(i=>[i,$(i).scrollLeft]);
  $("sais").innerHTML=Object.keys(S).map(k=>chip("s",k,st.s===k,S[k]+(k===now?" <small>en ce moment</small>":""))).join("");
- $("cats").innerHTML=TYPES.map((t,i)=>chip("c",i,st.c===i,`<i style="--c:${t[1]}"></i>${t[0]}`)).join("");
  $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,`<i style="--c:${b.couleur}"></i>${esc(b.titre)}`)).join("");$("bf").hidden=LIVRES.length<2;X.forEach(([i,x])=>$(i).scrollLeft=x);
  const y=$("ings").scrollTop;
  $("ings").innerHTML=ings.map(i=>chip("i",i,st.i.includes(i),`${esc(i)} <small>${cnt[i]}</small>`)).join("");$("ings").scrollTop=y;
@@ -401,7 +400,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("[data-k]");if(!b)return;
  const k=b.dataset.k,v=b.dataset.v,box=b.parentElement.id,inCard=b.closest("li");
  if(k==="i")st.i=st.i.includes(v)?st.i.filter(x=>x!==v):[...st.i,v];
- else if(k==="s")st.s=st.s===v?"":v;else st[k]=st[k]===+v?-1:+v;
+ else if(k==="s")st.s=st.s===v?"":v;else st.b=st.b===+v?-1:+v;
  st.n=60;draw();
  if(inCard)$("sel").scrollIntoView({block:"center"});
  else if(box)[...$(box).children].find(x=>x.dataset.v===v)?.focus({preventScroll:true});
@@ -409,7 +408,7 @@ document.addEventListener("click",e=>{
 $("q").addEventListener("input",e=>{st.q=e.target.value;st.n=60;draw()});
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
 $("clr").addEventListener("click",()=>{st.q=$("q").value="";draw();$("q").focus()});
-$("reset").addEventListener("click",()=>{st={q:"",s:"",c:-1,b:-1,i:[],n:60};$("q").value="";draw()});
+$("reset").addEventListener("click",()=>{st={q:"",s:"",b:-1,i:[],n:60};$("q").value="";draw()});
 $("more").addEventListener("click",()=>{st.n+=60;draw()});
 $("sum").textContent=`${R.length} recettes dans ${LIVRES.length} livres`;
 const start=d=>{if(d&&d.st){st={...st,...d.st};$("q").value=st.q}draw()};
