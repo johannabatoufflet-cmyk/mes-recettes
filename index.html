@@ -87,6 +87,8 @@ dialog textarea{display:block;width:100%;height:84px;margin:6px 0 12px;padding:1
 .det{grid-column:1/-1;background:var(--tint);border-radius:22px;padding:14px;display:grid;gap:12px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo .chip{justify-content:center;padding:0 6px}
 .dsais{display:flex;flex-wrap:wrap;gap:6px}.dsais .chip{flex:1 1 auto;justify-content:center;padding:0 8px;font-size:15px;min-height:42px}
+.desc{margin:0 0 4px;font-size:15px}
+.voir{justify-content:center;text-decoration:none}
 .nouv{border-style:dashed;border-color:var(--soft)}
 #fe{display:flex;gap:8px;width:100%}#fe input{flex:1;height:46px;padding:0 16px;border:1.5px solid var(--soft);border-radius:23px;background:var(--field)}
 .det textarea{display:block;width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--field);color:inherit;font:inherit;resize:vertical}
@@ -119,7 +121,7 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <div class="rap"><button class="chip fort" id="filt" aria-expanded="false" aria-controls="pan">Filtres<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button><div class="row" id="etqs" role="group" aria-label="Mes étiquettes"></div></div>
 <div id="pan" hidden>
 <fieldset><legend>Saison</legend><div class="row" id="sais"></div></fieldset>
-<fieldset id="bf" hidden><legend>Livre</legend><div class="row" id="books"></div></fieldset>
+<fieldset id="bf" hidden><legend>Livre ou créateur</legend><div class="row" id="books"></div></fieldset>
 <details id="det"><summary>Tous les ingrédients</summary><div class="row" id="ings"></div></details>
 </div>
 <div class="row" id="sel"></div>
@@ -1031,6 +1033,14 @@ const LIVRES=[
 344-345|Meringue roulée aux pétales de rose et aux framboises|Framboises, Rose|E||7
 `}
 ];
+/* Recettes de vidéos : une ligne = adresse|créateur|recette|ingrédients|saisons|autres mots-clés|numéro du type|court descriptif, écrit avec nos mots.
+   Chaque créateur devient une source, à côté des livres. */
+const VIDEOS=`
+https://www.instagram.com/p/DgNf9iEttx-/|louloukitchen_|Soupe de lentilles corail à la grecque|Lentilles, Carottes, Patates douces, Oignons, Feta, Citron, Ail, Concentré de tomate, Cumin, Coriandre, Paprika, Persil, Pain|AH|oignon rouge épices velouté four|8|Une soupe de lentilles corail aux légumes rôtis au four, avec feta, citron et huile d’olive.
+https://www.youtube.com/watch?v=HDJbMHGQH_0|France Inter|Cake au citron de Martine|Citron, Beurre, Œufs, Farine, Sucre||François-Régis Gaudry On va déguster gâteau goûter|7|Un cake au beurre imbibé de jus de citron sucré à la sortie du four, présenté par François-Régis Gaudry.
+`.trim().split("\n").filter(Boolean).map(l=>l.split("|"));
+const TEINTES=["#0f7c80","#8a4fa3","#b4541a","#4a6a1f"];
+[...new Set(VIDEOS.map(v=>v[1]))].forEach((c,i)=>LIVRES.push({titre:c,auteur:"vidéo",video:true,couleur:TEINTES[i%TEINTES.length],pastille:TEINTES[i%TEINTES.length],recettes:VIDEOS.filter(v=>v[1]===c).map(([u,,...r])=>[u,...r].join("|")).join("\n")}));
 const S={P:"Printemps",E:"Été",A:"Automne",H:"Hiver"},$=i=>document.getElementById(i);
 /* saison du jour, d'après la date de l'appareil ; relue à chaque affichage, donc juste même si l'appli reste ouverte */
 const saison=()=>"HHPPPEEEAAAH"[new Date().getMonth()];
@@ -1078,17 +1088,35 @@ const COUV=(()=>{
   "Shelf Love":[r(20,2,60,15,"#e62e17",5)+p("M25 17H75V21Q87 24 87 36V84Q87 96 75 96H25Q13 96 13 84V36Q13 24 25 21Z","#f9b9c8")+p("M13 74H87V84Q87 96 75 96H25Q13 96 13 84Z","#e62e17"),58,"#a5140a",28],
   "Jerusalem":[tour(16,t=>c(k(50,40*Math.cos(t)),k(49,40*Math.sin(t)),9,"#e2b34a"))+c(50,49,42,"#fbf3df")+`<path d="${traits}" stroke="#b98a2e" stroke-width="2" stroke-linecap="round" fill="none"/>`+`<circle cx="50" cy="49" r="32.5" fill="#fff" stroke="#b98a2e" stroke-width="2"/>`,59,"#1f62ad",28],
   "Plenty More":[at(1,2,.98,0,p("M38 0H62C62 12 57 18 50 18C43 18 38 12 38 0Z","#d3203a")+p("M22 17H70L92 8Q96 8 94 12L73 24Q70 30 64 30H30Q24 28 22 17Z","#f0a020")+p("M9 29H91Q91 60 66 66H34Q9 60 9 29Z","#1f6fbd")+r(20,63,60,7,"#3da455",2)+p("M17 69H83V90Q83 97 76 97H24Q17 97 17 90Z","#d3203a")+r(6,73,14,6,"#d3203a",3)+r(80,73,14,6,"#d3203a",3)),55,"#fff",26]}})();
+/* Icône d'une vidéo : le cadre dit la plateforme (carré dégradé et son point pour Instagram, écran rouge pour YouTube),
+   l'objet au centre dit le créateur. Un objet par créateur dans CREATEURS, centré sur 0,0, dans un carré d'environ 56 de côté ;
+   sans objet, c'est son initiale. Dessins originaux : ni logo, ni photo de profil, ni visage. */
+const CREATEURS={
+ /* Loulou Kitchen : un petit loup avec une toque */
+ "louloukitchen_":`<path d="M-24-12L-21 8Q-15 24 0 29Q15 24 21 8L24-12L10-5H-10Z" fill="#0f7c80"/><path d="M-21 8Q-10 5 0 14Q10 5 21 8Q15 24 0 29Q-15 24-21 8Z" fill="#fff"/><path d="M-21 8Q-15 24 0 29Q15 24 21 8" fill="none" stroke="#0f7c80" stroke-width="2.500"/><circle cx="-8.500" cy="4" r="2.600" fill="#2b1420"/><circle cx="8.500" cy="4" r="2.600" fill="#2b1420"/><path d="M-5 18Q0 15 5 18Q3 24 0 24Q-3 24-5 18Z" fill="#2b1420"/><path d="M-10-6V-14Q-19-16-16-23Q-13-29-7-27Q0-34 7-27Q13-29 16-23Q19-16 10-14V-6Q0-9-10-6Z" fill="#fff" stroke="#2b1420" stroke-width="2.200" stroke-linejoin="round"/>`,
+ /* France Inter : un micro de radio */
+ "France Inter":`<path d="M-17-4V0A17 17 0 0 0 17 0V-4M0 17V25M-10 25H10" fill="none" stroke="#2b1420" stroke-width="4" stroke-linecap="round"/><rect x="-11" y="-28" width="22" height="39" rx="11" fill="#8a4fa3"/><path d="M-11-14H-3M-11-6H-3M11-14H3M11-6H3" stroke="#fff6df" stroke-width="2.600" stroke-linecap="round"/>`};
+const couvVideo=(b,u)=>{
+ const y=/youtu/.test(u),o=CREATEURS[b.titre]||`<text y="12" font-size="36" fill="${b.pastille}">${esc(b.titre[0].toUpperCase())}</text>`;
+ return`<svg class="couv" viewBox="0 0 100 100" aria-hidden="true">${y?`<rect x="-2" y="9" width="104" height="80" rx="20" fill="#e3211c"/><rect x="7" y="18" width="66" height="62" rx="12" fill="#fff6df"/><path d="M79 41.500Q79 38 82 39.800L95 47.200Q98 49 95 50.800L82 58.200Q79 60 79 56.500Z" fill="#fff"/><g transform="translate(40 50)">${o}</g>`
+  :/instagram/.test(u)?`<linearGradient id="insta" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#fbb034"/><stop offset=".5" stop-color="#e5316f"/><stop offset="1" stop-color="#7b3fc4"/></linearGradient><rect x="3" y="1" width="94" height="94" rx="27" fill="url(#insta)"/><circle cx="50" cy="49" r="37" fill="#fff6df"/><circle cx="85" cy="13.500" r="5" fill="#fff"/><g transform="translate(50 49)">${o}</g>`
+  :`<circle cx="50" cy="49" r="47" fill="${b.pastille}"/><circle cx="50" cy="49" r="37" fill="#fff6df"/><g transform="translate(50 49)">${o}</g>`}</svg>`};
+const reseau=u=>/instagram/.test(u)?"Instagram":/youtu/.test(u)?"YouTube":"en ligne";
+/* le nom du créateur tient toujours sur l'étiquette, quitte à être écrit plus petit */
+const petit=b=>b.video&&b.titre.length>9?` style="font-size:${Math.max(10.5,Math.min(14,150/b.titre.length)).toFixed(1)}px"`:"";
 const couv=(b,n)=>{const[d,y,f,t,h,x=50]=COUV[b.titre]||[`<circle cx="50" cy="50" r="48" fill="${b.pastille}"/>`,58,"#2b1420",28];
  return`<svg class="couv" viewBox="0 0 100 100" aria-hidden="true">${d}<text x="${x}" y="${y}" font-size="${t}" fill="${f}"${h?` stroke="${h}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`:""}><tspan font-size="${t*.56}" font-weight="600">p.</tspan>${n}</text></svg>`};
 const R=LIVRES.flatMap((b,bi)=>b.recettes.trim().split("\n").map(l=>{
- const [p,nom,ing,s,plus,ty]=l.split("|"),p0=parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
- const W=new Set(words([nom,ing,plus,TYPES[cat],b.titre,b.auteur].join(" ")));
+ const [p,nom,ing,s,plus,ty,desc=""]=l.split("|"),p0=b.video?0:parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
+ const W=new Set(words([nom,ing,plus,TYPES[cat],b.titre,b.auteur,b.video?reseau(p):""].join(" ")));
  SYN.forEach(g=>g.some(x=>W.has(x))&&g.forEach(x=>W.add(x)));if(I.includes("Cébettes (oignons verts)"))W.add("nouveau");SOUDES.forEach(([x,...m])=>m.every(w=>W.has(w))&&W.add(x));
- return {p,p0,nom,I,s,plus,cat,bi,tags:I.map(x=>words(x).join(" ")),w:W}}));
+ return {p,p0,url:b.video?p:"",desc,nom,I,s,plus,cat,bi,tags:I.map(x=>words(x).join(" ")),w:W}}));
 /* Identifiant stable d'une recette : livre + première page (+ nom si la page est déjà prise).
    La corbeille en dépend : ne change ni la clé (ou le titre sans clé) d'un livre, ni l'ordre de deux recettes d'une même page. */
 const seen=new Set();
-R.forEach(r=>{const k=(LIVRES[r.bi].cle||LIVRES[r.bi].titre)+"|"+r.p0;r.id=seen.has(k)?k+"|"+words(r.nom).join(" "):k;seen.add(r.id)});
+/* une vidéo est reconnue par son code dans l'adresse : corriger son nom ou son créateur ne perd ni favori ni note */
+const code=u=>u.match(/(?:\/(?:p|reels?|shorts)\/|[?&]v=|youtu\.be\/)([\w-]+)/)?.[1]||u;
+R.forEach(r=>{const k=r.url?"Vidéo|"+code(r.url):(LIVRES[r.bi].cle||LIVRES[r.bi].titre)+"|"+r.p0;r.id=seen.has(k)?k+"|"+words(r.nom).join(" "):k;seen.add(r.id)});
 const KEY="mes-recettes.corbeille";
 let bin=new Set(),stored=true;
 /* Le rangement des recettes, à part de la corbeille : par liste, identifiant -> texte.
@@ -1177,10 +1205,10 @@ R.forEach(r=>r.s0=r.s);
 const saisons=()=>R.forEach(r=>{const v=D.saisons.get(r.id);r.s=v===undefined?r.s0:Object.keys(S).filter(k=>words(v).includes(cle(S[k]))).join("")});
 const puce=(k,v,on,h,c="")=>`<button class="chip ${c}" data-f="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
 const fiche=r=>{const e=deRecette(r.id);
- return `<div class="det"><div class="duo">${puce("favoris","",D.favoris.has(r.id),svg(COEUR)+"Favori")}${puce("faites","",D.faites.has(r.id),svg(FAIT)+"Déjà faite")}</div><div class="dsais" role="group" aria-label="Saisons de cette recette">${Object.keys(S).map(k=>puce("saisons",k,r.s.includes(k),S[k])).join("")}${puce("saisons","",!r.s,ANNEE)}</div><div class="row">${etiquettes().map(z=>puce("etiquettes",z,e.includes(z),esc(z))).join("")}${st.c?`<form id="fe"><input id="ne" maxlength="24" aria-label="Nom de la nouvelle étiquette" placeholder="Nom de l’étiquette" autocomplete="off" enterkeyhint="done"><button class="chip fort">Créer</button></form>`:`<button class="chip nouv" data-f="creer" data-v="">+ ${etiquettes().length?"Nouvelle":"Nouvelle étiquette"}</button>`}</div><textarea id="no" aria-label="Petite note" placeholder="Une petite note…" maxlength="480" rows="2">${esc(D.notes.get(r.id)||"")}</textarea><button class="link act" data-del="${esc(r.id)}">${svg(POUB)}Mettre à la corbeille</button></div>`};
+ return `<div class="det">${r.url?`<a class="chip fort voir" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${svg("M7 4.500v15l12-7.500z","plein")}Voir la vidéo sur ${reseau(r.url)}</a>`:""}<div class="duo">${puce("favoris","",D.favoris.has(r.id),svg(COEUR)+"Favori")}${puce("faites","",D.faites.has(r.id),svg(FAIT)+"Déjà faite")}</div><div class="dsais" role="group" aria-label="Saisons de cette recette">${Object.keys(S).map(k=>puce("saisons",k,r.s.includes(k),S[k])).join("")}${puce("saisons","",!r.s,ANNEE)}</div><div class="row">${etiquettes().map(z=>puce("etiquettes",z,e.includes(z),esc(z))).join("")}${st.c?`<form id="fe"><input id="ne" maxlength="24" aria-label="Nom de la nouvelle étiquette" placeholder="Nom de l’étiquette" autocomplete="off" enterkeyhint="done"><button class="chip fort">Créer</button></form>`:`<button class="chip nouv" data-f="creer" data-v="">+ ${etiquettes().length?"Nouvelle":"Nouvelle étiquette"}</button>`}</div><textarea id="no" aria-label="Petite note" placeholder="Une petite note…" maxlength="480" rows="2">${esc(D.notes.get(r.id)||"")}</textarea><button class="link act" data-del="${esc(r.id)}">${svg(POUB)}Mettre à la corbeille</button></div>`};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
 const card=r=>{const o=!st.t&&st.o===r.id,ouvre=st.t?"":` data-o="${esc(r.id)}"`;
- return `<li data-id="${esc(r.id)}" style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur};--t:${LIVRES[r.bi].texte||"#fff"}${LIVRES[r.bi].texte?";--r:#ffd21f":""}"><div class="past"${ouvre}>${couv(LIVRES[r.bi],r.p0)}<span class="livre${LIVRES[r.bi].titre.length>8?" long":""}">${esc(LIVRES[r.bi].titre)}</span></div><div>${st.t?`<b>${esc(r.nom)}</b>`:`<button class="nom"${ouvre} aria-expanded="${o}"><b>${esc(r.nom)}</b>${svg(o?"M6 14.500l6-6 6 6":"M6 9.500l6 6 6-6")}</button>`}<p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:""}</p><div class="marques">${marques(r.id)}</div><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div>${o?fiche(r):""}</li>`};
+ return `<li data-id="${esc(r.id)}" style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur};--t:${LIVRES[r.bi].texte||"#fff"}${LIVRES[r.bi].texte?";--r:#ffd21f":""}"><div class="past"${ouvre}>${r.url?couvVideo(LIVRES[r.bi],r.url):couv(LIVRES[r.bi],r.p0)}<span class="livre${LIVRES[r.bi].titre.length>8?" long":""}"${petit(LIVRES[r.bi])}>${esc(LIVRES[r.bi].titre)}</span></div><div>${st.t?`<b>${esc(r.nom)}</b>`:`<button class="nom"${ouvre} aria-expanded="${o}"><b>${esc(r.nom)}</b>${svg(o?"M6 14.500l6-6 6 6":"M6 9.500l6 6 6-6")}</button>`}<p class="meta"><span>${r.url?`Vidéo ${reseau(r.url)}`:`p. ${esc(r.p)}`} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:""}</p>${r.desc?`<p class="desc">${esc(r.desc)}</p>`:""}<div class="marques">${marques(r.id)}</div><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div>${o?fiche(r):""}</li>`};
 const phrase=()=>!lien?"Ta corbeille, tes étiquettes et tes notes sont enregistrées sur cet appareil seulement.":etat==="ok"?ancien?"Le script de ton Google Sheet date un peu : seule la corbeille y est complète. Recolle le nouveau script depuis les étapes de réglage.":"Ta corbeille, tes étiquettes et tes notes sont enregistrées dans ton Google Sheet.":etat==="code"?"Ton Google Sheet refuse le code de cet appareil. Ouvre à nouveau le lien de l’onglet « Connexion ».":etat==="panne"?"Ton Google Sheet ne répond pas. L’appli continue de marcher et enverra tes changements dès que possible.":"Connexion à ton Google Sheet en cours…";
 const notes=()=>{
  $("bn").textContent="Ces recettes n’apparaissent plus dans tes recherches. "+phrase();
@@ -1233,7 +1261,7 @@ function draw(){
  const aide=!L.length?"":(corr?`Recherche corrigée : ${corr}. `:"")+(proches?L.length>1?`Voici les ${L.length} recettes qui s’en approchent, les plus proches en premier.`:"Voici celle qui s’en approche le plus.":"");
  $("aide").textContent=aide;$("aide").hidden=!aide;
  $("bin").hidden=!st.t&&!nb;$("bin").textContent=st.t?"Retour aux recettes":`Corbeille (${nb})`;$("bn").hidden=!st.t;notes();
- $("sum").textContent=`${R.length-nb} recettes dans ${LIVRES.length} livres`;
+ $("sum").textContent=`${R.length-nb} recettes : ${LIVRES.filter(b=>!b.video).length} livres et ${VIDEOS.length} vidéo${VIDEOS.length>1?"s":""}`;
  const M=[...new Set(L.map(r=>r.bi))].map(i=>LIVRES[i].incomplet).filter(Boolean);$("inc").hidden=!M.length;$("inc").textContent=M.join(" ");
  $("more").hidden=L.length<=st.n;$("clr").hidden=!st.q;$("sn").hidden=!st.s;
  $("reset").hidden=!(st.q||st.m.length||st.s||st.b>=0||st.i.length||st.e);
