@@ -54,6 +54,7 @@ li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;padding:18px 0
 .dot{width:74px;height:74px;margin:auto;padding-bottom:12px;border-radius:50%;background:var(--c);color:#2b1420;display:grid;place-items:center;font-weight:800;font-size:25px;letter-spacing:-.02em}
 .dot small{font-size:15px;font-weight:600;letter-spacing:0;margin-right:2px}
 .livre{display:inline-block;max-width:100%;position:relative;margin-top:-17px;padding:6px 10px 7px;border:2.5px solid var(--bg);border-radius:14px;background:var(--b);color:#fff;font-weight:800;font-size:16px;line-height:1;transform:rotate(-4deg);overflow-wrap:break-word}
+.livre.long{font-size:14px;padding-inline:4px}
 li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
 .meta{color:var(--soft);font-size:15px;margin:3px 0 4px}
 .tags{display:flex;flex-wrap:wrap;column-gap:14px}
@@ -594,6 +595,139 @@ const LIVRES=[
 290|Crêpes aux bananes rôties et crème de la Barbade|Banane, Yaourt, Mascarpone|||7
 291|Entremets café-pandanus|Café, Pandanus, Noix de macadamia, Œufs, Crème||Sirop de café|7
 295|Assiette de fruits rouges au labneh de brebis et huile d’orange|Fraises, Framboises, Mûres, Myrtilles, Cerises, Fruits rouges, Yaourt, Orange|E|Labneh, Yaourt de brebis|7
+`},
+{titre:"Jerusalem",auteur:"Ottolenghi et Sami Tamimi",couleur:"#7a5200",pastille:"#f5cd55",recettes:`
+26-27|Patates douces rôties et figues fraîches|Patates douces, Figues, Fromage, Chèvre|EA||2
+28-29|Fattouch de Na’ama|Concombre, Tomates, Radis, Pain, Yaourt|E|Salade fattoush mini-concombres|1
+30-31|Salade de jeunes épinards aux dattes et aux amandes|Épinards, Dattes, Amandes, Pain|PA|Pita|1
+33|Aubergine rôtie à l’oignon frit et au citron|Aubergines, Oignons, Citron|E||2
+36-37|Courge doubeurre et oignon rouge rôtis, tahini et zaatar|Butternut, Oignons, Tahin, Zaatar|AH|Courge|2
+38-39|Kuku de fèves|Fèves, Œufs, Épine-vinette|P|Omelette|0
+40-41|Salade d’artichaut cru et d’herbes|Artichauts, Roquette, Herbes|P||1
+42-43|Salade de haricots variés|Haricots verts, Poivrons|E||1
+44|Boulettes de viande au poireau citronné|Poireaux, Citron|AH||5
+46-47|Salade de chou-rave|Chou-rave, Cresson|PA||1
+48-49|Salade de chou et légumes-racines au labneh|Chou, Betteraves, Carottes, Céleri-rave, Labneh|AH|Yaourt|1
+50-51|Tomates frites à l’ail|Tomates, Ail|E||2
+52-53|Purée de betteraves au yaourt et au zaatar|Betteraves, Yaourt, Zaatar, Fromage, Chèvre|AH||2
+54-55|Beignets de blettes|Bettes, Fromage, Feta|PEA||2
+56-57|Salade de pois chiches épicés et légumes frais|Pois chiches, Concombre, Poivrons, Radis, Tomates|E|Mini-concombres|1
+58-59|Aubergine à la chermoula, boulgour et yaourt|Aubergines, Boulgour, Yaourt|E||2
+60-61|Chou-fleur frit au tahini|Chou-fleur, Tahin|AH||2
+62-63|Salade de chou-fleur rôti aux noisettes|Chou-fleur, Noisettes, Céleri|AH|Frit|2
+64|A’ja (beignets de pain)|Pain, Œufs, Fromage, Feta|||0
+65|Salade de carottes épicées|Carottes|||2
+66-67|Shakshuka|Œufs, Tomates, Poivrons, Labneh|E|Chakchouka yaourt|0
+68-69|Courge doubeurre au tahini|Butternut, Tahin|AH|Courge purée pkhali|2
+72-73|Salade de betteraves épicées aux poireaux et aux noix|Betteraves, Poireaux, Noix|AH||2
+74-75|Gombos grillés à la tomate, à l’ail et au citron confit|Gombos, Tomates, Ail, Citron confit|E||2
+76|Baba ghanoush|Aubergines|E|Baba ganoush caviar|2
+78-79|Aubergine « brûlée », ail, citron et graines de grenade|Aubergines, Ail, Citron, Grenade|EA||2
+80-81|Salade de persil et d’orge|Persil, Orge perlé, Fromage, Feta, Noix de cajou, Poivrons|E||3
+84|Salade de courgettes et de tomates|Courgettes, Tomates, Yaourt, Noix|E||2
+85|Taboulé|Boulgour, Persil, Tomates|E|Salade|1
+86-87|Pommes de terre rôties au caramel et aux pruneaux|Pommes de terre, Pruneaux|AH||2
+88-89|Blettes au tahini, yaourt et pignons dorés|Bettes, Tahin, Yaourt, Pignons|PEA|Pignons de pin|2
+90-91|Sabih (sandwichs à l’aubergine et salade émincée)|Aubergines, Œufs, Concombre, Tomates|E|Mini-concombres|2
+92-93|Latkes (galettes de pommes de terre)|Pommes de terre, Panais|AH||2
+98-99|Falafels|Pois chiches|||3
+100-101|Blé cassé et blettes à la mélasse de grenade|Blé cassé, Bettes, Poireaux, Grenade|PAH|Boulgour|3
+102|Balilah (salade de pois chiches)|Pois chiches, Persil|||3
+103|Riz basmati et orzo|Riz, Orzo||Pâtes|3
+104-105|Riz safrané aux épines-vinettes, pistaches et herbes|Riz, Safran, Épine-vinette, Pistaches, Herbes||Basmati|3
+106-107|Riz basmati et riz sauvage aux pois chiches, raisins secs et herbes|Riz, Pois chiches, Raisins secs, Herbes|||3
+108-109|Risotto d’orge à la feta marinée|Orge perlé, Fromage, Feta, Tomates|||3
+110-111|Conchiglie au yaourt, petits pois et piment|Pâtes, Yaourt, Petits pois, Piments, Fromage, Feta, Pignons|PE|Pignons de pin|4
+114-115|Houmous de base|Pois chiches, Tahin||Hummus|3
+116-118|Houmous kawarma à l’agneau, sauce citron|Pois chiches, Agneau, Tahin, Pignons, Citron||Hummus pignons de pin|5
+119|Musabaha (pois chiches chauds et houmous) et pain pita grillé|Pois chiches, Tahin, Pain, Citron||Hummus sauce|3
+120-121|Mejadra|Lentilles, Riz, Oignons||Basmati|3
+125-128|Maqluba|Aubergines, Chou-fleur, Poulet, Riz, Tomates, Pignons|EA|Basmati plat unique pignons de pin|5
+129|Couscous à la tomate et à l’oignon|Couscous, Tomates, Oignons|E||3
+132-133|Soupe de cresson et pois chiches à l’eau de rose et au ras-el-hanout|Cresson, Pois chiches, Carottes, Eau de rose|PA||8
+134|Soupe d’orge au yaourt chaud|Orge perlé, Yaourt|AH||8
+135|Soupe de haricots cannellini à l’agneau|Haricots blancs, Haricots secs, Agneau, Ail, Céleri-rave, Pommes de terre|AH||8
+136-137|Soupe de fruits de mer au fenouil|Fruits de mer, Moules, Palourdes, Crevettes, Fenouil, Pommes de terre, Tomates||Coquillages|8
+138|Soupe aux pistaches|Pistaches|AH||8
+140-141|Soupe à l’aubergine « brûlée » et au moghrabieh|Aubergines, Couscous, Tomates|E|Maftoul ptitim|8
+142-143|Soupe à la tomate et au levain|Tomates, Pain|E||8
+144-145|Bouillon de poulet aux knaidlach|Poulet, Carottes, Céleri, Navets|AH|Boulettes|8
+148-149|Soupe de freekeh épicée aux boulettes|Freekeh, Bœuf, Agneau, Carottes, Céleri, Tomates|AH|Blé vert|8
+153|Chou farci|Chou|AH|Mets farcis|5
+153|Shishbarak|||Mets farcis|5
+154-155|Coings farcis à l’agneau, grenade et coriandre|Coings, Agneau, Grenade, Coriandre|A|Mets farcis|5
+156|Gâteau au navet et au veau|Navets, Veau, Riz, Tomates|PAH|Basmati|5
+157|Oignons farcis|Oignons, Riz, Pignons|AH|Mets farcis basmati pignons de pin|2
+160-161|Gâteau au kebbeh|Agneau, Boulgour, Tahin, Pignons||Kibbeh pignons de pin|5
+162-163|Kebbeh hamousta|Bœuf, Bettes, Courgettes, Céleri, Semoule|E|Kibbeh|5
+164-165|Poivrons romano farcis de Ruth|Poivrons, Agneau, Riz|E|Mets farcis basmati|5
+166-167|Aubergine farcie à l’agneau et aux pignons de pin|Aubergines, Agneau, Pignons|E|Mets farcis|5
+168-169|Pommes de terre farcies, sauce tomate|Pommes de terre, Bœuf, Tomates, Chapelure||Mets farcis mafrum pirogen|5
+170-171|Artichauts farcis aux petits pois et à l’aneth|Artichauts, Petits pois, Aneth, Bœuf, Poireaux|P|Mets farcis|5
+174-175|Mixed grill de Jérusalem|Poulet, Foie de volaille||Cœur de poulet|5
+176-177|Cailles braisées aux abricots, raisins secs et tamarin|Cailles, Abricots, Raisins secs, Tamarin||Volaille|5
+178-179|Poulet rôti aux clémentines et à l’arak|Poulet, Clémentines, Fenouil, Arak|AH||5
+180-181|Poulet rôti à l’artichaut de Jérusalem et au citron|Poulet, Topinambours, Citron|AH||5
+182-183|Poulet poché au freekeh doucement épicé|Poulet, Freekeh||Blé vert|5
+184-185|Poulet à l’oignon caramélisé et riz à la cardamome|Poulet, Oignons, Riz, Cardamome, Épine-vinette||Basmati|5
+186|Émincé de foie|Foie de volaille, Œufs||Poulet|5
+188-189|Poulet au safran et salade d’herbes|Poulet, Safran, Fenouil, Herbes|PEA||5
+190-191|Poulet sofrito|Poulet, Pommes de terre|||5
+194-195|Keftas b’siniyah|Agneau, Bœuf, Veau, Tahin, Pignons||Boulettes kefta pignons de pin|5
+196-197|Boulettes de bœuf et d’agneau aux fèves et au citron|Bœuf, Agneau, Fèves, Citron, Chapelure|P||5
+198-199|Boulettes d’agneau aux épines-vinettes, yaourt et herbes|Agneau, Épine-vinette, Yaourt, Herbes|||5
+200-201|Burgers de dinde et de courgette à l’oignon nouveau et au cumin|Dinde, Courgettes, Cébettes (oignons verts), Cumin, Sumac, Crème|E|Crème aigre sauce boulettes|5
+202-203|Polpettone|Bœuf, Œufs, Pistaches, Cornichons, Chapelure, Persil||Salsina verde pain de viande|5
+204-205|Œufs braisés à l’agneau, au tahini et au sumac|Œufs, Agneau, Tahin, Sumac, Tomates, Yaourt|E|Sauce|5
+206-207|Veau mijoté aux pruneaux et au poireau|Veau, Pruneaux, Poireaux|AH||5
+210-213|Shawarma d’agneau|Agneau||Chawarma|5
+218-219|Dorade frite à la harissa et à la rose|Dorade, Poisson, Harissa, Rose||Eau de rose|6
+220-221|Kebabs de poisson aux câpres, aubergine « brûlée » et pickles de citron|Poisson, Câpres, Aubergines, Citron|E||6
+222-223|Maquereau frit à la betterave dorée et salsa d’orange|Maquereau, Poisson, Betteraves, Orange|AH||6
+224-225|Croquettes de cabillaud à la sauce tomate|Cabillaud, Poisson, Tomates|||6
+226|Brochettes de poisson grillé au hawayej et au persil|Poisson, Persil, Hawaij||Hawayej|6
+227|Salade fricassée|Thon, Poisson, Œufs, Pommes de terre, Poivrons|E|Piquillo|6
+232-233|Crevettes, Saint-Jacques et palourdes à la tomate et à la feta|Crevettes, Saint-Jacques, Palourdes, Fruits de mer, Tomates, Fromage, Feta||Coquillages|6
+234-235|Steaks de saumon, sauce chraimeh|Saumon, Poisson|||6
+237|Gefilte fish|Poisson||Froid|6
+238|Poisson aigre-doux mariné|Lieu, Poisson, Poivrons, Tomates|E||6
+242-243|Tartelettes au poivron rouge et à l’œuf|Poivrons, Œufs, Pâte feuilletée|E|Feuilletés|9
+244-245|Bricks|Feuilles de brick, Persil|||9
+246|Sfiha ou lahm bi’ajeen|Agneau||Pizza|9
+247-249|Ka’ach bilmalch, les biscuits salés d’Abadi||||9
+250-251|Tourte aux herbes|Herbes, Bettes, Céleri, Fromage, Feta, Ricotta, Cheddar, Pâte filo|PEA|Anari|9
+252-253|Acharuli khachapuri (pains au fromage)|Pain, Fromage, Feta, Ricotta, Œufs|||9
+254-255|Borekas|Fromage, Feta, Ricotta, Cheddar, Pecorino, Poireaux, Pâte feuilletée||Feuilletés cottage cheese|9
+258-259|Cigares filo sucrés|Pâte filo, Amandes, Pistaches, Miel|||7
+260|Ghraybeh (sablés)|Pistaches, Eau de rose||Biscuits|7
+261-263|Mutabbaq|Pâte filo, Fromage, Chèvre, Ricotta||Sirop fromage doux|7
+264-265|Cakes à la semoule, noix de coco et confiture d’oranges|Semoule, Noix de coco, Orange||Gâteau sirop marmelade|7
+266-267|Poires pochées au vin blanc et à la cardamome|Poires, Vin blanc, Cardamome|AH||7
+268-269|Entremets au yaourt et pêches pochées|Yaourt, Pêches, Arak|E||7
+270-271|Riz au lait à la cardamome, pistaches et eau de rose|Riz, Lait, Cardamome, Pistaches, Eau de rose||Basmati sirop|7
+274-275|Muhallabieh|||Sirop flan|7
+276-277|Crème façon crumble aux noix et aux fruits|Noix, Figues, Prunes, Goyaves|A|Compote de figues, compote de goyaves et prunes|7
+278-279|Biscuits aux épices|Chocolat, Raisins secs, Citron confit||Agrumes confits|7
+280-282|Challah|||Pain brioche gâteau levé|7
+284-287|Krantz au chocolat|Chocolat, Noix de pécan||Brioche babka gâteau levé sirop|7
+288-289|Ma’amul (biscuits noix et dattes)|Noix, Dattes||Mushabak|7
+290-291|Helbeh (gâteau au fenugrec)|Fenugrec, Pignons||Sirop pignons de pin|7
+292|Biscuits au tahini|Tahin|||7
+293|Massepain|Amandes|||7
+294-295|Gâteau au sirop de clémentine et d’amande|Clémentines, Amandes, Chocolat|AH|Glaçage chocolat|7
+298|Sauce tahini|Tahin||Condiment|3
+299|Baharat|||Condiment mélange d’épices|3
+299|Yaourt au concombre|Yaourt, Concombre|E|Condiment sauce|1
+300|Dukkah|Noisettes||Condiment|3
+301|Harissa|Poivrons, Harissa, Piments||Condiment|2
+301|Zhoug|Coriandre, Persil||Condiment|2
+302|Labneh|Labneh||Condiment yaourt fromage|1
+302|Pilpelchuma|Ail, Piments||Condiment|2
+303|Pickles rapides de citron|Citron||Condiment|2
+303|Citrons confits|Citron, Citron confit||Condiment conservation|2
+304|Pickles de concombre à l’aneth|Concombre, Aneth|E|Condiment cornichons|2
+307|Pickles de légumes au curry|Chou, Chou-fleur, Carottes, Céleri, Concombre, Curry||Condiment mini-concombres|2
+307|Pickles de navet et de betterave|Navets, Betteraves|AH|Condiment|2
 `}
 ];
 const S={P:"Printemps",E:"Été",A:"Automne",H:"Hiver"},$=i=>document.getElementById(i);
@@ -602,7 +736,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
 const STOP=new Set("a au aux de des du d l la le les et en un une avec sur".split(" "));
 const words=s=>s.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w)).map(w=>w.length>3?w.replace(/[sx]$/,""):w);
 /* mots équivalents pour la recherche, écrits sans accent ni pluriel */
-const SYN=[["bette","blette"],["boulgour","boulghour"],["tahin","tahini"],["crevette","gamba"]];
+const SYN=[["bette","blette"],["boulgour","boulghour"],["tahin","tahini"],["butternut","doubeurre"],["crevette","gamba"]];
 /* mots cherchés -> autres mots à trouver aussi (écrits sans accent ni pluriel) ; ils s'ajoutent toujours, sans rien retirer */
 const COURGES=["courge","butternut","citrouille"],AUSSI={courge:COURGES,citrouille:COURGES,potiron:COURGES,potimarron:COURGES};
 /* nombre de fautes entre deux mots (lettre en trop, manquante, changée ou inversée) */
@@ -614,7 +748,9 @@ const ecart=(a,b)=>{
  return v[b.length]};
 /* Prépare un mot cherché : m(recette) vaut 0 (absent), 1 (le mot même), 2 (équivalent, étiquette ou saison) ou 3 (bonne toute l'année) */
 const terme=(t,voc,mes)=>{
- const s=Object.keys(S).find(k=>words(S[k])[0]===t),autres=AUSSI[t]||[];
+ const s=Object.keys(S).find(k=>words(S[k])[0]===t),autres=[...AUSSI[t]||[]];
+ /* même mot à une terminaison près : grill, grillé, grillée */
+ if(t.length>4)["e","ee","r"].forEach(f=>{if(voc.has(t+f))autres.push(t+f);if(t.endsWith(f)&&t.length-f.length>4&&voc.has(t.slice(0,-f.length)))autres.push(t.slice(0,-f.length))});
  let vus=voc.has(t)?[t]:[...voc].filter(w=>w.startsWith(t)),corrige=false;
  const mien=r=>(mes.get(r.id)||[]).some(w=>w.startsWith(t));
  if(!vus.length&&!s&&!autres.length&&![...mes.values()].flat().some(w=>w.startsWith(t))&&t.length>3&&!/\d/.test(t)){
@@ -712,7 +848,7 @@ const fiche=r=>{const e=deRecette(r.id);
  return `<div class="det"><div class="duo">${puce("favoris","",D.favoris.has(r.id),svg(COEUR)+"Favori")}${puce("faites","",D.faites.has(r.id),svg(FAIT)+"Déjà faite")}</div><div class="row">${etiquettes().map(z=>puce("etiquettes",z,e.includes(z),esc(z))).join("")}${st.c?`<form id="fe"><input id="ne" maxlength="24" aria-label="Nom de la nouvelle étiquette" placeholder="Nom de l’étiquette" autocomplete="off" enterkeyhint="done"><button class="chip fort">Créer</button></form>`:`<button class="chip nouv" data-f="creer" data-v="">+ ${etiquettes().length?"Nouvelle":"Nouvelle étiquette"}</button>`}</div><textarea id="no" aria-label="Petite note" placeholder="Une petite note…" maxlength="480" rows="2">${esc(D.notes.get(r.id)||"")}</textarea><button class="link act" data-del="${esc(r.id)}">${svg(POUB)}Mettre à la corbeille</button></div>`};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
 const card=r=>{const o=!st.t&&st.o===r.id,ouvre=st.t?"":` data-o="${esc(r.id)}"`;
- return `<li data-id="${esc(r.id)}" style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur}"><div class="past"${ouvre}><span class="dot" aria-hidden="true"><span><small>p.</small>${r.p0}</span></span><span class="livre">${esc(LIVRES[r.bi].titre)}</span></div><div>${st.t?`<b>${esc(r.nom)}</b>`:`<button class="nom"${ouvre} aria-expanded="${o}"><b>${esc(r.nom)}</b>${svg(o?"M6 14.500l6-6 6 6":"M6 9.500l6 6 6-6")}</button>`}<p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:""}</p><div class="marques">${marques(r.id)}</div><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div>${o?fiche(r):""}</li>`};
+ return `<li data-id="${esc(r.id)}" style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur}"><div class="past"${ouvre}><span class="dot" aria-hidden="true"><span><small>p.</small>${r.p0}</span></span><span class="livre${LIVRES[r.bi].titre.split(" ").some(w=>w.length>8)?" long":""}">${esc(LIVRES[r.bi].titre)}</span></div><div>${st.t?`<b>${esc(r.nom)}</b>`:`<button class="nom"${ouvre} aria-expanded="${o}"><b>${esc(r.nom)}</b>${svg(o?"M6 14.500l6-6 6 6":"M6 9.500l6 6 6-6")}</button>`}<p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:""}</p><div class="marques">${marques(r.id)}</div><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div>${o?fiche(r):""}</li>`};
 const phrase=()=>!lien?"Ta corbeille, tes étiquettes et tes notes sont enregistrées sur cet appareil seulement.":etat==="ok"?ancien?"Le script de ton Google Sheet date un peu : seule la corbeille y est complète. Recolle le nouveau script depuis les étapes de réglage.":"Ta corbeille, tes étiquettes et tes notes sont enregistrées dans ton Google Sheet.":etat==="code"?"Ton Google Sheet refuse le code de cet appareil. Ouvre à nouveau le lien de l’onglet « Connexion ».":etat==="panne"?"Ton Google Sheet ne répond pas. L’appli continue de marcher et enverra tes changements dès que possible.":"Connexion à ton Google Sheet en cours…";
 const notes=()=>{
  $("bn").textContent="Ces recettes n’apparaissent plus dans tes recherches. "+phrase();
