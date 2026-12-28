@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Mes livres de cuisine</title>
-<meta name="claude:search" content="Moteur de recherche de recettes dans des livres de cuisine papier. On cherche par mot-clé, ingrédient, saison ou livre, et chaque résultat donne le nom de la recette, le livre et la page. Grandes formes colorées superposées et pois multicolores numérotés. Index de recettes, cookbook index, recipe finder.">
+<meta name="claude:search" content="Moteur de recherche de recettes dans des livres de cuisine papier. On cherche par mot-clé, ingrédient, saison ou livre, et chaque résultat donne le nom de la recette, le livre et la page. On peut écarter une recette dans une corbeille et la restaurer. Grandes formes colorées superposées et pois multicolores numérotés. Index de recettes, cookbook index, recipe finder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#d8342b">
 <meta name="apple-mobile-web-app-title" content="Mes recettes"><meta name="application-name" content="Mes recettes">
@@ -57,6 +57,13 @@ li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
 .meta{color:var(--soft);font-size:15px;margin:3px 0 4px}
 .tags{display:flex;flex-wrap:wrap;column-gap:14px}
 .tags button{border:0;background:none;padding:0;min-height:32px;font-size:15px;text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:4px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.act{flex:none;border:0;background:none;color:var(--soft);min-width:44px;height:44px;margin:-10px -10px -10px 0;padding:0 10px;display:grid;place-items:center;border-radius:22px}
+.act:hover{color:var(--ink);background:var(--line)}
+.act svg{width:21px;display:block}
+.act.res{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#toast{position:fixed;z-index:9;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;padding:6px 10px 6px 20px;border-radius:28px;background:#2b1420;color:#fff;box-shadow:0 6px 24px #0006}
+#toast button{border:0;background:none;color:#f9b15f;font-weight:600;height:44px;padding:0 12px;flex:none}
 .empty{padding:36px 0;font-size:18px;max-width:50ch}
 #more{margin:26px 0 0}
 footer{margin-top:56px;background:#e23b2e;color:#fff;padding-block:26px}
@@ -84,11 +91,13 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <fieldset id="bf" hidden><legend>Livre</legend><div class="row" id="books"></div></fieldset>
 <details id="det"><summary>Tous les ingrédients</summary><div class="row" id="ings"></div></details>
 <div class="row" id="sel"></div>
-<div class="head"><h2 id="n" aria-live="polite"></h2><button class="link" id="reset" hidden>Tout effacer</button></div>
+<div class="head"><h2 id="n" aria-live="polite"></h2><button class="link" id="reset" hidden>Tout effacer</button><button class="link" id="bin" hidden></button></div>
+<p class="note" id="bn" hidden>Ces recettes n’apparaissent plus dans tes recherches. La corbeille est enregistrée sur cet appareil seulement.</p>
 <p class="note" id="sn" hidden>Les saisons sont estimées d’après les ingrédients : les livres ne les indiquent pas.</p>
 <p class="note" id="inc" hidden></p>
 <div id="out"></div><button class="chip" id="more" hidden>Afficher la suite</button>
 </main>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Annuler</button></div>
 <footer><div class="in"><p>Les recettes viennent de l’index de chaque livre, qui ne cite que les ingrédients principaux. Les saisons sont une estimation.</p></div></footer>
 <script>
 {
@@ -369,23 +378,35 @@ const R=LIVRES.flatMap((b,bi)=>b.recettes.trim().split("\n").map(l=>{
  const [p,nom,ing,s,plus,ty]=l.split("|"),p0=parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
  const extra=I.includes("Crevettes")?" gambas":"";
  return {p,p0,nom,I,s,plus,cat,bi,tags:I.map(x=>words(x).join(" ")),w:new Set(words([nom,ing,plus,TYPES[cat],b.titre,b.auteur].join(" ")+extra))}}));
-const all=new Set(R.flatMap(r=>[...r.w])),cnt={};
-R.forEach(r=>r.I.forEach(i=>cnt[i]=(cnt[i]||0)+1));
-const ings=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,"fr"));
-let st={q:"",s:"",b:-1,i:[],n:60};
+/* Identifiant stable d'une recette : livre + première page (+ nom si la page est déjà prise).
+   La corbeille en dépend : ne change ni le titre d'un livre, ni l'ordre de deux recettes d'une même page. */
+const seen=new Set();
+R.forEach(r=>{const k=LIVRES[r.bi].titre+"|"+r.p0;r.id=seen.has(k)?k+"|"+words(r.nom).join(" "):k;seen.add(r.id)});
+const KEY="mes-recettes.corbeille";
+let bin=new Set(),stored=true;
+const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(a))bin=new Set(a)}catch{stored=false}};
+const move=(ids,del)=>{if(stored)load();ids.forEach(i=>del?bin.add(i):bin.delete(i));try{localStorage.setItem(KEY,JSON.stringify([...bin]));if(del)navigator.storage?.persist?.().catch(()=>{})}catch{stored=false}};
+load();
+let st={q:"",s:"",b:-1,i:[],n:60,t:false};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
-const card=r=>`<li style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur}"><div class="past"><span class="dot" aria-hidden="true">${r.p0}</span><span class="livre">${esc(LIVRES[r.bi].titre)}</span></div><div><b>${esc(r.nom)}</b><p class="meta">p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</p><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div></li>`;
+const card=r=>`<li style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur}"><div class="past"><span class="dot" aria-hidden="true">${r.p0}</span><span class="livre">${esc(LIVRES[r.bi].titre)}</span></div><div><b>${esc(r.nom)}</b><p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:`<button class="act" data-del="${esc(r.id)}" aria-label="Mettre à la corbeille : ${esc(r.nom)}" title="Mettre à la corbeille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`}</p><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div></li>`;
 function draw(){
  const q=words(st.q),qs=q.join(" ");
- let L=R.filter(r=>(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i))
+ const P=R.filter(r=>bin.has(r.id)===st.t),nb=R.filter(r=>bin.has(r.id)).length;
+ const all=new Set(P.flatMap(r=>[...r.w])),cnt={};
+ P.forEach(r=>r.I.forEach(i=>cnt[i]=(cnt[i]||0)+1));
+ const ings=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,"fr"));
+ let L=P.filter(r=>(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i))
   &&q.every(t=>all.has(t)?r.w.has(t):[...r.w].some(w=>w.startsWith(t))));
  const rank=r=>(st.s&&!r.s?10:0)+(qs&&!r.tags.some(t=>t===qs)?1:0);
  L.sort((a,b)=>rank(a)-rank(b)||a.bi-b.bi||a.p0-b.p0);
  const V=L.slice(0,st.n),ul=a=>a.length?`<ul>${a.map(card).join("")}</ul>`:"";
  const A=V.filter(r=>r.s),B=V.filter(r=>!r.s);
- $("out").innerHTML=!L.length?`<p class="empty">Aucune recette ne correspond. Essaie un seul ingrédient, ou enlève un filtre.</p>`
+ $("out").innerHTML=!L.length?st.t&&!nb?`<p class="empty">La corbeille est vide.</p>`:`<p class="empty">Aucune recette ne correspond. Essaie un seul ingrédient, ou enlève un filtre.</p>`
   :st.s?(A.length?`<h3>De saison</h3>`+ul(A):"")+(B.length?`<h3>Bonnes toute l’année</h3>`+ul(B):""):ul(V);
- $("n").textContent=L.length+(L.length>1?" recettes":" recette");
+ $("n").textContent=(st.t?"Corbeille : ":"")+L.length+(L.length>1?" recettes":" recette");
+ $("bin").hidden=!st.t&&!nb;$("bin").textContent=st.t?"Retour aux recettes":`Corbeille (${nb})`;$("bn").hidden=!st.t;
+ $("sum").textContent=`${R.length-nb} recettes dans ${LIVRES.length} livres`;
  const M=[...new Set(L.map(r=>r.bi))].map(i=>LIVRES[i].incomplet).filter(Boolean);$("inc").hidden=!M.length;$("inc").textContent=M.join(" ");
  $("more").hidden=L.length<=st.n;$("clr").hidden=!st.q;$("sn").hidden=!st.s;
  $("reset").hidden=!(st.q||st.s||st.b>=0||st.i.length);
@@ -396,7 +417,16 @@ function draw(){
  $("ings").innerHTML=ings.map(i=>chip("i",i,st.i.includes(i),`${esc(i)} <small>${cnt[i]}</small>`)).join("");$("ings").scrollTop=y;
  $("sel").innerHTML=st.i.map(i=>`<button class="chip" data-k="i" data-v="${esc(i)}" aria-pressed="true" aria-label="Retirer ${esc(i)}">${esc(i)} <span aria-hidden="true">×</span></button>`).join("");
 }
+let timer,last;
+const toast=(msg,id)=>{last=id;$("tt").textContent=msg;$("undo").hidden=!id;$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,8000)};
 document.addEventListener("click",e=>{
+ const a=e.target.closest("[data-del],[data-res]");
+ if(a){
+  const del="del" in a.dataset,id=a.dataset.del||a.dataset.res,at=[...document.querySelectorAll(".act")].indexOf(a);
+  move([id],del);draw();
+  const f=document.querySelectorAll(".act");(f[Math.min(at,f.length-1)]||$("bin")).focus({preventScroll:true});
+  del?toast(stored?"Recette mise à la corbeille":"Recette masquée, mais ce navigateur ne peut pas l’enregistrer",id):toast("Recette restaurée");
+  return}
  const b=e.target.closest("[data-k]");if(!b)return;
  const k=b.dataset.k,v=b.dataset.v,box=b.parentElement.id,inCard=b.closest("li");
  if(k==="i")st.i=st.i.includes(v)?st.i.filter(x=>x!==v):[...st.i,v];
@@ -408,9 +438,11 @@ document.addEventListener("click",e=>{
 $("q").addEventListener("input",e=>{st.q=e.target.value;st.n=60;draw()});
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
 $("clr").addEventListener("click",()=>{st.q=$("q").value="";draw();$("q").focus()});
-$("reset").addEventListener("click",()=>{st={q:"",s:"",b:-1,i:[],n:60};$("q").value="";draw()});
+$("reset").addEventListener("click",()=>{st={q:"",s:"",b:-1,i:[],n:60,t:st.t};$("q").value="";draw()});
+$("undo").addEventListener("click",()=>{move([last],false);$("toast").hidden=true;draw()});
+$("bin").addEventListener("click",()=>{st={q:"",s:"",b:-1,i:[],n:60,t:!st.t};$("q").value="";$("toast").hidden=true;draw();$("n").scrollIntoView({block:"center"})});
+addEventListener("storage",e=>{if(e.key===KEY||e.key===null){bin=new Set();load();draw()}});
 $("more").addEventListener("click",()=>{st.n+=60;draw()});
-$("sum").textContent=`${R.length} recettes dans ${LIVRES.length} livres`;
 const start=d=>{if(d&&d.st){st={...st,...d.st};$("q").value=st.q}draw()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st}));
 hot?.ready?hot.ready(start):start(hot?.data);
