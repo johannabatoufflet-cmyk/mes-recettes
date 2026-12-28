@@ -52,6 +52,7 @@ details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
 h2{font-size:28px;font-weight:800;margin:0;line-height:1.1}
 .link{border:0;background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0}
 .note{color:var(--soft);margin:0;font-size:15px;max-width:68ch}
+#choix{margin:22px 0 40px}#choix .tags{display:none}#choix li:has(.det) .tags{display:flex}
 h3{font-size:20px;font-weight:600;margin:30px 0 4px}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));column-gap:44px}
 li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1.5px solid var(--line);align-items:start}
@@ -128,6 +129,7 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <details id="det"><summary>Tous les ingrédients</summary><div class="row" id="ings"></div></details>
 </div>
 <div class="row" id="sel"></div>
+<section id="choix" aria-labelledby="ct" hidden><h2 id="ct"></h2><p class="note">Quoi manger ? Une nouvelle sélection chaque jour, avec des recettes qui ont l’air simples.</p><div id="dix"></div></section>
 <div class="head"><h2 id="n" aria-live="polite"></h2><button class="link" id="reset" hidden>Tout effacer</button><button class="link" id="bin" hidden>Retour aux recettes</button></div>
 <p class="note" id="aide" role="status" hidden></p><button class="chip fort" id="ailleurs" hidden></button>
 <p class="note" id="bn" hidden>Ces recettes n’apparaissent plus dans tes recherches. La corbeille est enregistrée sur cet appareil seulement.</p>
@@ -1319,6 +1321,34 @@ const savePend=()=>ecrire(ATT,pend.size?Object.fromEntries(pend):null);
 const AZ=new Intl.Collator("fr",{numeric:true}),debut=r=>r.nom.replace(/^[^\p{L}\d]+/u,"");
 [...R].sort((a,b)=>AZ.compare(debut(a),debut(b))||a.bi-b.bi||a.p0-b.p0).forEach((r,i)=>r.az=i);
 const byId=new Map(R.map(r=>[r.id,r]));
+/* Recettes jugées faciles (peu d'ingrédients, préparation courte), choisies à la main d'après l'index : livre -> premières pages ; vidéos -> code.
+   Seules celles qui ont une saison servent. Elles alimentent la sélection de l'accueil. */
+const FACILES={
+ Simple:"6 9 10 14 26 30 31 33 37 38 40 47 52 53 54 56 64 66 68 70 75 80 82 87 92 94 98 100 101 106 107 111 112 113 116 122 125 131 145 147 157 164 166 184 187 193 194 197 205 219 220 231 244 248 250 272 276 278 285",
+ Comfort:"25 26 53 55 101 102 110 115 116 136 140 148 153 157 164 169 181 184 188 196 201 202 205 273 280 282 289 296",
+ Shelf:"67 75 76 81 84 86 91 95 96 131 182 188",
+ Flavour:"37 82 102 110 113 151 164 171 183 186 192 202 204 205 234 257 258 263 267",
+ Jerusalem:"26 30 36 38 42 44 46 50 56 62 66 68 84 88 110 129 132 134 142 178 180 188 196 206 266 268 294",
+ "Simple Too":"16 17 24 42 46 51 56 58 59 63 72 77 78 84 88 90 112 116 126 129 130 141 156 157 160 162 165 182 183 189 194 196 199 202 208 218 222 230 233 236 246 253 263 266 270 276",
+ "Plenty More":"14 16 28 30 32 35 40 80 82 88 99 102 108 120 122 128 132 133 150 170 174 178 182 213 276 302 306 308 312 314 316",
+ "Vidéo":"DgNf9iEttx- DV3GRTAN3Az"};
+const faciles=Object.entries(FACILES).flatMap(([k,v])=>v.split(" ").map(p=>byId.get(k+"|"+p))).filter(Boolean);
+/* un repas varié : 2 plats avec viande ou poisson, 3 plats végétariens, 1 soupe, 3 petites assiettes, 1 dessert */
+const plat=(r,viande)=>r.cats.includes("P")&&!r.cats.includes("S")&&/[MF]/.test(r.cats)===viande,
+ AVEC=r=>plat(r,true),SANS=r=>plat(r,false),SOUPE=r=>r.cats.includes("S"),PETITE=r=>/[EURL]/.test(r.cats)&&!/[PSD]/.test(r.cats),DESSERT=r=>r.cats.includes("D"),
+ PLACES=[AVEC,SANS,SANS,SOUPE,PETITE,AVEC,PETITE,SANS,PETITE,DESSERT];
+const jour=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const melange=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619);return(h^h>>>15)>>>0};
+/* la même sélection toute la journée, une autre le lendemain ; sans la corbeille ; au plus 3 par livre, jamais deux fois le même ingrédient principal */
+const selection=()=>{
+ const s=saison(),j=jour(),pris=[],pool=faciles.filter(r=>r.s.includes(s)).sort((a,b)=>melange(a.id+s)-melange(b.id+s));
+ const va=(r,strict)=>!pris.includes(r)&&(!strict||pris.filter(x=>x&&x.bi===r.bi).length<3&&!pris.some(x=>x&&x.I[0]===r.I[0]));
+ const chercher=(ok,n,garde)=>{const P=pool.filter(ok),d=P.length?(j*PLACES.filter(p=>p===ok).length+PLACES.slice(0,n).filter(p=>p===ok).length)%P.length:0,Q=[...P.slice(d),...P.slice(0,d)];
+  return Q.find(r=>garde(r)&&va(r,true))||Q.find(r=>garde(r)&&va(r,false))};
+ PLACES.forEach((ok,n)=>pris.push(chercher(ok,n,()=>true)));
+ /* une recette écartée est remplacée sans toucher aux autres */
+ PLACES.forEach((ok,n)=>{if(pris[n]&&bin.has(pris[n].id))pris[n]=chercher(ok,n,r=>!bin.has(r.id))});
+ return pris.filter(Boolean)};
 /* change une ligne d'une liste ici, et la met en attente d'envoi si un Google Sheet est relié */
 const mettre=(l,id,on,txt="")=>{
  if(l==="corbeille")on?bin.add(id):bin.delete(id);else on?D[l].set(id,txt):D[l].delete(id);
@@ -1382,7 +1412,7 @@ const puce=(k,v,on,h,c="")=>`<button class="chip ${c}" data-f="${k}" data-v="${e
 const fiche=r=>{const e=deRecette(r.id);
  return `<div class="det">${r.cats?`<p class="cats">${[...r.cats].map(c=>CATS[c][0]).join(" · ")}</p>`:""}${r.url?`<a class="chip fort voir" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${svg("M7 4.500v15l12-7.500z","plein")}Voir la vidéo sur ${reseau(r.url)}</a>`:""}<div class="duo">${puce("favoris","",D.favoris.has(r.id),svg(COEUR)+"Favori")}${puce("faites","",D.faites.has(r.id),svg(FAIT)+"Déjà faite")}</div><div class="dsais" role="group" aria-label="Saisons de cette recette">${Object.keys(S).map(k=>puce("saisons",k,r.s.includes(k),S[k])).join("")}${puce("saisons","",!r.s,ANNEE)}</div><div class="row">${etiquettes().map(z=>puce("etiquettes",z,e.includes(z),esc(z))).join("")}${st.c?`<form id="fe"><input id="ne" maxlength="24" aria-label="Nom de la nouvelle étiquette" placeholder="Nom de l’étiquette" autocomplete="off" enterkeyhint="done"><button class="chip fort">Créer</button></form>`:`<button class="chip nouv" data-f="creer" data-v="">+ ${etiquettes().length?"Nouvelle":"Nouvelle étiquette"}</button>`}</div><textarea id="no" aria-label="Petite note" placeholder="Une petite note…" maxlength="480" rows="2">${esc(D.notes.get(r.id)||"")}</textarea><button class="link act" data-del="${esc(r.id)}">${svg(POUB)}Mettre à la corbeille</button></div>`};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
-const card=r=>{const o=!st.t&&st.o===r.id,ouvre=st.t?"":` data-o="${esc(r.id)}"`;
+const card=(r,z)=>{z=z===true;const o=!st.t&&st.o===r.id&&!!st.z===z,ouvre=st.t?"":` data-o="${esc(r.id)}"`;
  return `<li data-id="${esc(r.id)}" style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur};--t:${LIVRES[r.bi].texte||"#fff"}${LIVRES[r.bi].texte?";--r:#ffd21f":""}"><div class="past"${ouvre}>${r.url?couvVideo(LIVRES[r.bi],r.url):couv(LIVRES[r.bi],r.p0)}<span class="livre${LIVRES[r.bi].titre.length>8?" long":""}"${petit(LIVRES[r.bi])}>${esc(LIVRES[r.bi].titre)}</span></div><div>${st.t?`<b>${esc(r.nom)}</b>`:`<button class="nom"${ouvre} aria-expanded="${o}"><b>${esc(r.nom)}</b>${svg(o?"M6 14.500l6-6 6 6":"M6 9.500l6 6 6-6")}</button>`}<p class="meta"><span>${r.url?`Vidéo ${reseau(r.url)}`:`p. ${esc(r.p)}`} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:""}</p>${r.desc?`<p class="desc">${esc(r.desc)}</p>`:""}<div class="marques">${marques(r.id)}</div><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div>${o?fiche(r):""}</li>`};
 const phrase=()=>!lien?"Ta corbeille, tes étiquettes et tes notes sont enregistrées sur cet appareil seulement.":etat==="ok"?ancien?"Le script de ton Google Sheet date un peu : seule la corbeille y est complète. Recolle le nouveau script depuis les étapes de réglage.":"Ta corbeille, tes étiquettes et tes notes sont enregistrées dans ton Google Sheet.":etat==="code"?"Ton Google Sheet refuse le code de cet appareil. Ouvre à nouveau le lien de l’onglet « Connexion ».":etat==="panne"?"Ton Google Sheet ne répond pas. L’appli continue de marcher et enverra tes changements dès que possible.":"Connexion à ton Google Sheet en cours…";
 const notes=()=>{
@@ -1432,6 +1462,11 @@ function draw(){
  const corr=T.filter(t=>t.corrige).map(t=>`« ${t.mots.join(" » ou « ")} »`).join(", ");
  L.sort((a,b)=>(proches?nbMots(b)-nbMots(a):0)||groupe(a)-groupe(b)||a.az-b.az);
  const V=L.slice(0,st.n),ul=a=>a.length?`<ul>${a.map(card).join("")}</ul>`:"";
+ /* accueil, sans recherche ni filtre : dix idées avant la liste */
+ const accueil=!(st.t||words(st.q).length||st.g.length||st.m.length||st.s||st.b>=0||st.i.length||st.e),C=accueil?selection():[];
+ if(st.z&&!C.some(r=>r.id===st.o))st.z=false;
+ $("choix").hidden=!C.length;$("dix").innerHTML=C.length?`<ul>${C.map(r=>card(r,true)).join("")}</ul>`:"";
+ $("ct").textContent=`${C.length} idées ${{P:"de printemps",E:"d’été",A:"d’automne",H:"d’hiver"}[saison()]}`;
  $("out").innerHTML=!L.length?st.t&&!nb?`<p class="empty">La corbeille est vide.</p>`:`<p class="empty">Aucune recette ne correspond. Essaie un autre mot, ou enlève un filtre.</p>`
   :proches?ul(V):[`De saison : ${S[ref].toLowerCase()}`,"Bonnes toute l’année","Plutôt pour une autre saison"].map((h,g)=>{const x=V.filter(r=>groupe(r)===g);return x.length?`<h3>${h}</h3>`+ul(x):""}).join("");
  /* rien ici à cause d'un filtre, alors qu'il y a des recettes ailleurs : on le dit */
@@ -1466,7 +1501,7 @@ function draw(){
 let pile=[],fond=history.state?.etape||0,recule=false;
 history.scrollRestoration="manual";
 const suivre=y=>{
- const k=[st.t&&"t",st.s&&"s"+st.s,st.b>=0&&"b"+st.b,st.e&&"e"+st.e,...st.g.map(x=>"g"+x),...st.i.map(x=>"i"+x),...st.m.map(x=>"m"+x),st.q&&"q",document.querySelector("#out .det")&&"o"+st.o,pan&&"p"].filter(Boolean);
+ const k=[st.t&&"t",st.s&&"s"+st.s,st.b>=0&&"b"+st.b,st.e&&"e"+st.e,...st.g.map(x=>"g"+x),...st.i.map(x=>"i"+x),...st.m.map(x=>"m"+x),st.q&&"q",document.querySelector("main .det")&&"o"+st.o,pan&&"p"].filter(Boolean);
  pile=pile.filter(x=>k.includes(x.k));
  k.forEach(x=>{if(!pile.some(z=>z.k===x))pile.push({k:x,y})});
  /* les filtres dépliés se referment toujours en premier */
@@ -1478,7 +1513,7 @@ const caler=()=>{
  if(fond>pile.length){recule=true;history.go(pile.length-fond)}};
 const defaire=({k,y})=>{
  const v=k.slice(1);
- if(k[0]==="o"){document.querySelector("#out .nom[aria-expanded=true]").click();return}
+ if(k[0]==="o"){document.querySelector("main .nom[aria-expanded=true]").click();return}
  if(k[0]==="p"){pan=false;draw();return}
  if(k[0]==="t")st=neuf();
  else if(k[0]==="q")st.q=$("q").value="";
@@ -1498,18 +1533,18 @@ const toast=(msg,id)=>{last=id;$("tt").textContent=msg;$("undo").hidden=!id;$("t
 document.addEventListener("click",e=>{
  const a=e.target.closest("[data-del],[data-res]");
  if(a){
-  const del="del" in a.dataset,id=a.dataset.del||a.dataset.res,at=[...document.querySelectorAll("#out li")].indexOf(a.closest("li"));
+  const del="del" in a.dataset,id=a.dataset.del||a.dataset.res,at=[...document.querySelectorAll("main li")].indexOf(a.closest("li"));
   move([id],del);st.o="";st.c=false;draw();
   const f=document.querySelectorAll(del?".nom":".act");(f[Math.min(at,f.length-1)]||$(st.t?"bin":"reg")).focus({preventScroll:true});
   del?toast(stored?"Recette mise à la corbeille":"Recette masquée, mais ce navigateur ne peut pas l’enregistrer",id):toast("Recette restaurée");
   return}
  const o=e.target.closest("[data-o]");
  if(o){
-  let id=o.dataset.o;const tous=()=>[...document.querySelectorAll("#out li")],li=()=>tous().find(x=>x.dataset.id===id),ferme=st.o===id,change=st.f!==null&&st.f!==byId.get(st.o)?.s;
+  let id=o.dataset.o;const dans=x=>!!x.closest("#choix"),z=dans(o),tous=()=>[...document.querySelectorAll(z?"#dix li":"#out li")],li=()=>tous().find(x=>x.dataset.id===id),ferme=st.o===id&&!!st.z===z,change=st.f!==null&&st.f!==byId.get(st.o)?.s;
   /* sa saison a changé : en se refermant, elle rejoint son nouveau groupe et c'est sa voisine qui reste en place */
   if(ferme&&change){const l=tous(),n=l.indexOf(li()),v=l[n+1]||l[n-1];if(v)id=v.dataset.id}
   const y=li().getBoundingClientRect().top;
-  st.o=ferme?"":id;st.f=null;st.c=false;draw();
+  st.o=ferme?"":id;st.z=!ferme&&z;st.f=null;st.c=false;draw();
   const x=li();if(!x)return;
   /* la recette touchée reste sous le doigt, même si une autre fiche se referme au-dessus */
   scrollBy({top:x.getBoundingClientRect().top-y,behavior:"instant"});x.querySelector(".nom").focus({preventScroll:true});
@@ -1571,7 +1606,8 @@ $("bin").addEventListener("click",()=>corbeille(false));
 $("corb").addEventListener("click",()=>{$("dlg").close();corbeille(true)});
 addEventListener("storage",e=>{if(e.key===null||[KEY,FICHES,LIEN,ATT].includes(e.key)){lien=lire(LIEN);pend=lirePend();bin=new Set();D=vide();load();draw()}});
 addEventListener("online",()=>sync());
-document.addEventListener("visibilitychange",()=>{if(document.hidden?pend.size:pend.size||Date.now()-vu>30000)sync()});
+let vuLe=jour();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&vuLe!==jour()){vuLe=jour();draw()}if(document.hidden?pend.size:pend.size||Date.now()-vu>30000)sync()});
 /* Réglages */
 let invite=null;
 const installee=()=>matchMedia("(display-mode: standalone)").matches;
