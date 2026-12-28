@@ -130,7 +130,7 @@ function preparerConnexion_(adresse, nouveau) {
   f.getRange(&quot;A1:A5&quot;).setNumberFormat(&quot;@&quot;).setWrap(true).setValues([
     [&quot;Sur chaque téléphone, touche ce lien une seule fois :&quot;],
     [url ? APPLI + &quot;#relier=&quot; + code + &quot;.&quot; + url : &quot;(ouvre d’abord l’adresse du script)&quot;],
-    [&quot;Ce lien donne accès à ta corbeille : ne l’envoie à personne et ne partage pas ce Google Sheet.&quot;],
+    [&quot;Ce lien donne accès à ta corbeille, tes étiquettes et tes notes : ne l’envoie à personne et ne partage pas ce Google Sheet.&quot;],
     [&quot;Code seul, si l’appli le demande :&quot;],
     [code]
   ]);
@@ -152,7 +152,7 @@ function changerLeCode() {
 <li><h2>Donne l’autorisation</h2><p>Clique sur <b>Autoriser l’accès</b> et choisis ton compte. Google prévient qu’il n’a pas validé cette application. C’est normal, puisque c’est ton propre script. Clique sur <b>Paramètres avancés</b>, puis sur <b>Accéder à…</b>, et autorise.</p>
 <p class="n">Le script demande l’accès à ce Sheet seulement. Si Google parle de tous tes fichiers ou de tes mails, arrête-toi et écris-moi.</p></li>
 <li><h2>Ouvre l’adresse affichée</h2><p>Google affiche une adresse qui finit par <b>/exec</b>. Clique dessus : tu dois lire « C’est prêt ! ».</p></li>
-<li><h2>Prends ton téléphone</h2><p>Ouvre le Sheet, va dans l’onglet <b>Connexion</b> et touche le lien. L’appli s’ouvre et indique que ta corbeille est dans ton Google Sheet.</p></li>
+<li><h2>Prends ton téléphone</h2><p>Ouvre le Sheet, va dans l’onglet <b>Connexion</b> et touche le lien. L’appli s’ouvre et indique que ta corbeille, tes étiquettes et tes notes sont dans ton Google Sheet.</p></li>
 <li><h2>Installe l’appli</h2><p>Toujours sur le téléphone, dans le menu du navigateur, choisis <b>Ajouter à l’écran d’accueil</b> ou <b>Installer l’application</b>. Ouvre-la ensuite depuis son icône : il n’y a plus de barre en haut.</p></li>
 </ol><p style="margin-top:28px">Sur un nouveau téléphone, il suffira de refaire les étapes 6 et 7.</p></main>
 <script>

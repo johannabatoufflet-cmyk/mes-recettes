@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1217);--ink:light-dark(#2b1420,#fbeee6);--soft:light-dark(#6d5560,#cdb4bd);--line:light-dark(#eadfe2,#40303a);--field:light-dark(#fff,#2c1d25);--on:light-dark(#2b1420,#fbeee6);--onink:light-dark(#fff,#2b1420)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1217);--ink:light-dark(#2b1420,#fbeee6);--soft:light-dark(#6d5560,#cdb4bd);--line:light-dark(#eadfe2,#40303a);--field:light-dark(#fff,#2c1d25);--tint:light-dark(#fbeef0,#33212a);--on:light-dark(#2b1420,#fbeee6);--onink:light-dark(#fff,#2b1420)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -71,13 +71,28 @@ dialog h3{margin:24px 0 6px}dialog h2+h3{margin-top:18px}
 dialog p{margin:0 0 12px}
 dialog textarea{display:block;width:100%;height:84px;margin:6px 0 12px;padding:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--field);color:inherit;font:inherit;resize:vertical}
 .chip.fort{background:var(--on);border-color:var(--on);color:var(--onink)}
+.nom{display:flex;gap:8px;align-items:start;justify-content:space-between;width:100%;min-height:32px;padding:0;border:0;background:none;text-align:start}
+.nom svg{width:22px;flex:none;color:var(--soft)}
+.past[data-o]{cursor:pointer}
+.chip svg{width:19px;flex:none}
+.mk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:0 0 4px}
+.mk svg{width:17px;display:block}.et{background:var(--tint);border-radius:7px;padding:2px 9px;font-weight:500}
+.fav{color:light-dark(#d32b45,#ff7d8d)}.plein{fill:currentColor}
+.fait{display:flex;align-items:center;gap:4px;font-weight:600;color:light-dark(#2c6b2a,#a6d56b)}
+.pn{margin:0 0 4px;font-size:15px;font-style:italic;color:var(--soft);overflow-wrap:anywhere;white-space:pre-line}
+.det{grid-column:1/-1;background:var(--tint);border-radius:22px;padding:14px;display:grid;gap:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo .chip{justify-content:center;padding:0 6px}
+.nouv{border-style:dashed;border-color:var(--soft)}
+#fe{display:flex;gap:8px;width:100%}#fe input{flex:1;height:46px;padding:0 16px;border:1.5px solid var(--soft);border-radius:23px;background:var(--field)}
+.det textarea{display:block;width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--field);color:inherit;font:inherit;resize:vertical}
+.det .act{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;justify-self:center;font-size:15px;color:var(--soft);text-decoration:underline}
 #toast{position:fixed;z-index:9;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;padding:6px 10px 6px 20px;border-radius:28px;background:#2b1420;color:#fff;box-shadow:0 6px 24px #0006}
 #toast button{border:0;background:none;color:#f9b15f;font-weight:600;height:44px;padding:0 12px;flex:none}
 .empty{padding:36px 0;font-size:18px;max-width:50ch}
 #more{margin:26px 0 0}
 footer{margin-top:56px;background:#e23b2e;color:#fff;padding-block:26px}
 footer p{margin:0;max-width:68ch;font-weight:500}
-@media(max-width:700px){#sais,#books{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip{flex:none;padding-inline:14px}#sais small{display:none}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:15px}header .in{padding-block:18px 48px}}
+@media(max-width:700px){#sais,#books,#etqs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip,#etqs .chip{flex:none;padding-inline:14px}#sais small{display:none}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:15px}header .in{padding-block:18px 48px}}
 </style></head><body>
 <header>
 <svg viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -98,6 +113,7 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <main class="in">
 <fieldset><legend>Saison</legend><div class="row" id="sais"></div></fieldset>
 <fieldset id="bf" hidden><legend>Livre</legend><div class="row" id="books"></div></fieldset>
+<fieldset id="ef" hidden><legend>Mes étiquettes</legend><div class="row" id="etqs"></div></fieldset>
 <details id="det"><summary>Tous les ingrédients</summary><div class="row" id="ings"></div></details>
 <div class="row" id="sel"></div>
 <div class="head"><h2 id="n" aria-live="polite"></h2><button class="link" id="reset" hidden>Tout effacer</button><button class="link" id="bin" hidden></button></div>
@@ -596,14 +612,15 @@ const ecart=(a,b)=>{
   for(let j=1;j<=b.length;j++){n[j]=Math.min(v[j]+1,n[j-1]+1,v[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])n[j]=Math.min(n[j],u[j-2]+1)}
   u=v;v=n}
  return v[b.length]};
-/* Prépare un mot cherché : m(recette) vaut 0 (absent), 1 (le mot même), 2 (équivalent ou saison) ou 3 (bonne toute l'année) */
-const terme=(t,voc)=>{
+/* Prépare un mot cherché : m(recette) vaut 0 (absent), 1 (le mot même), 2 (équivalent, étiquette ou saison) ou 3 (bonne toute l'année) */
+const terme=(t,voc,mes)=>{
  const s=Object.keys(S).find(k=>words(S[k])[0]===t),autres=AUSSI[t]||[];
  let vus=voc.has(t)?[t]:[...voc].filter(w=>w.startsWith(t)),corrige=false;
- if(!vus.length&&!s&&!autres.length&&t.length>3&&!/\d/.test(t)){
+ const mien=r=>(mes.get(r.id)||[]).some(w=>w.startsWith(t));
+ if(!vus.length&&!s&&!autres.length&&![...mes.values()].flat().some(w=>w.startsWith(t))&&t.length>3&&!/\d/.test(t)){
   const max=t.length>7?2:1,d=[...voc].filter(w=>w.length>3).map(w=>[w,ecart(t,w)]).filter(x=>x[1]<=max),mieux=Math.min(...d.map(x=>x[1]));
   vus=d.filter(x=>x[1]===mieux).map(x=>x[0]);corrige=vus.length>0}
- return{s,corrige,mots:vus,m:r=>vus.some(w=>r.w.has(w))?1:autres.some(w=>r.w.has(w))?2:s?r.s.includes(s)?2:r.s?0:3:0}};
+ return{s,corrige,mots:vus,m:r=>vus.some(w=>r.w.has(w))?1:autres.some(w=>r.w.has(w))||mien(r)?2:s?r.s.includes(s)?2:r.s?0:3:0}};
 const R=LIVRES.flatMap((b,bi)=>b.recettes.trim().split("\n").map(l=>{
  const [p,nom,ing,s,plus,ty]=l.split("|"),p0=parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
  const W=new Set(words([nom,ing,plus,TYPES[cat],b.titre,b.auteur].join(" ")));
@@ -615,8 +632,16 @@ const seen=new Set();
 R.forEach(r=>{const k=(LIVRES[r.bi].cle||LIVRES[r.bi].titre)+"|"+r.p0;r.id=seen.has(k)?k+"|"+words(r.nom).join(" "):k;seen.add(r.id)});
 const KEY="mes-recettes.corbeille";
 let bin=new Set(),stored=true;
-const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(a))bin=new Set(a)}catch{stored=false}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...bin]))}catch{stored=false}};
+/* Le rangement des recettes, à part de la corbeille : par liste, identifiant -> texte.
+   favoris et faites n'ont pas de texte ; notes : le texte ; etiquettes : identifiant#étiquette -> étiquette. */
+const FICHES=KEY.replace("corbeille","fiches"),LISTES=["favoris","faites","notes","etiquettes"],vide=()=>Object.fromEntries(LISTES.map(l=>[l,new Map()]));
+let D=vide();
+const load=()=>{try{
+ const a=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(a))bin=new Set(a);
+ const f=JSON.parse(localStorage.getItem(FICHES)||"{}")||{};LISTES.forEach(l=>D[l]=new Map(Object.entries(f[l]||{})))}catch{stored=false}};
+const save=()=>{try{
+ localStorage.setItem(KEY,JSON.stringify([...bin]));
+ localStorage.setItem(FICHES,JSON.stringify(Object.fromEntries(LISTES.map(l=>[l,Object.fromEntries(D[l])]))))}catch{stored=false}};
 /* Synchronisation facultative avec un Google Sheet, par le script apps-script.gs.
    L'adresse du script et le code ne sont jamais dans cette page : ils arrivent par le lien de connexion
    et restent dans ce navigateur. ATT garde les changements que le Sheet n'a pas encore confirmés,
@@ -624,27 +649,38 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...bin]))}catch{sto
 const LIEN=KEY.replace("corbeille","lien"),ATT=KEY.replace("corbeille","attente");
 const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const ecrire=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{stored=false}};
-let lien=lire(LIEN),pend=new Map(Object.entries(lire(ATT)||{})),etat="attente",busy=false,vu=0,plus;
+/* une attente = "liste\nidentifiant" -> [ajouter, texte] ; les anciennes, sans liste, concernent la corbeille */
+const lirePend=()=>new Map(Object.entries(lire(ATT)||{}).map(([k,v])=>Array.isArray(v)?[k,v]:["corbeille\n"+k,[v,""]]));
+let lien=lire(LIEN),pend=lirePend(),ancien=false,tard,etat="attente",busy=false,vu=0,plus;
 const savePend=()=>ecrire(ATT,pend.size?Object.fromEntries(pend):null);
 const byId=new Map(R.map(r=>[r.id,r]));
-const move=(ids,del)=>{
- if(stored)load();
- ids.forEach(i=>{del?bin.add(i):bin.delete(i);if(lien)pend.set(i,del)});save();
- if(lien){savePend();sync()}else if(del)navigator.storage?.persist?.().catch(()=>{})};
+/* change une ligne d'une liste ici, et la met en attente d'envoi si un Google Sheet est relié */
+const mettre=(l,id,on,txt="")=>{
+ if(l==="corbeille")on?bin.add(id):bin.delete(id);else on?D[l].set(id,txt):D[l].delete(id);
+ if(lien)pend.set(l+"\n"+id,[on,txt])};
+const garder=attendre=>{
+ save();if(!lien){navigator.storage?.persist?.().catch(()=>{});return}
+ savePend();clearTimeout(tard);attendre?tard=setTimeout(sync,1500):sync()};
+const move=(ids,del)=>{if(stored)load();ids.forEach(i=>mettre("corbeille",i,del));garder()};
 const sync=async()=>{
  if(!lien||busy)return;
  busy=true;clearTimeout(plus);const L=lien,envoi=[...pend].slice(0,300);let suite=false;
  try{
   /* text/plain : évite la requête préalable, que Google Apps Script ne sait pas traiter */
   const rep=await fetch(L.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(25000),
-   body:JSON.stringify({code:L.code,changements:envoi.map(([id,del])=>{const r=byId.get(id);return{liste:"corbeille",id,ajouter:del,recette:r?.nom||"",livre:r?LIVRES[r.bi].titre:"",page:r?.p||""}})})});
+   body:JSON.stringify({code:L.code,lire:["corbeille",...LISTES],changements:envoi.map(([k,[ajouter,valeur]])=>{const n=k.indexOf("\n"),id=k.slice(n+1),r=byId.get(id.split("#")[0]);return{liste:k.slice(0,n),id,ajouter,valeur,recette:r?.nom||"",livre:r?LIVRES[r.bi].titre:"",page:r?.p||""}})})});
   const d=await rep.json();
   if(L!==lien)suite=true;
   else if(d.ok&&Array.isArray(d.listes?.corbeille)){
-   envoi.forEach(([id,del])=>{if(pend.get(id)===del)pend.delete(id)});savePend();
-   const n=new Set(d.listes.corbeille.filter(x=>typeof x==="string"));pend.forEach((del,i)=>del?n.add(i):n.delete(i));
-   const same=n.size===bin.size&&[...n].every(i=>bin.has(i));bin=n;save();
-   etat="ok";vu=Date.now();suite=pend.size>0;if(!same)draw()}
+   envoi.forEach(([k,v])=>{if(pend.get(k)===v)pend.delete(k)});savePend();
+   const avant=JSON.stringify([[...bin].sort(),LISTES.map(l=>[...D[l]].sort())]);
+   bin=new Set(d.listes.corbeille.filter(x=>typeof x==="string"));
+   /* valeurs manque si le script du Sheet date d'avant les étiquettes : on garde alors ce qui est ici */
+   ancien=!d.valeurs;
+   if(!ancien)LISTES.forEach(l=>D[l]=new Map((d.listes[l]||[]).map((x,i)=>[String(x),String(d.valeurs[l]?.[i]??"")])));
+   pend.forEach(([on,txt],k)=>{const n=k.indexOf("\n"),l=k.slice(0,n),id=k.slice(n+1);if(l==="corbeille")on?bin.add(id):bin.delete(id);else if(D[l])on?D[l].set(id,txt):D[l].delete(id)});
+   save();etat="ok";vu=Date.now();suite=pend.size>0;
+   if(avant!==JSON.stringify([[...bin].sort(),LISTES.map(l=>[...D[l]].sort())]))draw()}
   else etat=d.erreur==="code"?"code":"panne";
  }catch{etat="panne"}
  busy=false;notes();
@@ -654,24 +690,44 @@ const relier=txt=>{
  const url=txt.match(/https:\/\/script\.google\.com\/(?:a\/)?macros\/[\w.\/-]+\/exec/)?.[0],code=txt.match(/(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/)?.[0];
  if(!url||!code)return url?"Il manque le code. Il est dans l’onglet « Connexion » de ton Google Sheet.":code?"Il manque l’adresse du script, qui finit par /exec.":"Ce n’est pas le bon lien. Copie celui de l’onglet « Connexion » de ton Google Sheet.";
  if(lien&&lien.url!==url)return "Cet appareil est déjà relié à un autre Google Sheet. Déconnecte-le d’abord dans les réglages.";
- if(!lien)bin.forEach(i=>pend.set(i,true));
+ if(!lien){bin.forEach(i=>pend.set("corbeille\n"+i,[true,""]));LISTES.forEach(l=>D[l].forEach((txt,i)=>pend.set(l+"\n"+i,[true,txt])))}
  lien={url,code};ecrire(LIEN,lien);savePend();etat="attente";notes();sync();return ""};
 load();
-load();
-let st={q:"",s:"",b:-1,i:[],n:60,t:false};
+/* e : étiquette affichée ("*favoris", "*faites" ou "#nom") ; o : recette ouverte ; c : création d'une étiquette en cours */
+const neuf=()=>({q:"",s:"",b:-1,i:[],e:"",o:"",c:false,n:60,t:false});
+let st=neuf();
+/* étiquettes connues : celles des recettes, plus celles vues depuis l'ouverture, pour qu'un décochage ne les fasse pas disparaître sous le doigt */
+const connues=new Set();
+const etiquettes=()=>{D.etiquettes.forEach(e=>connues.add(e));return[...connues].sort((a,b)=>a.localeCompare(b,"fr"))};
+const deRecette=id=>[...D.etiquettes].filter(([k])=>k.startsWith(id+"#")).map(x=>x[1]).sort((a,b)=>a.localeCompare(b,"fr"));
+const rangee=(r,e)=>!e||(e[0]==="*"?D[e.slice(1)].has(r.id):D.etiquettes.has(r.id+e));
+/* ni espace, ni signe que Google Sheets prendrait pour une formule au début */
+const propre=s=>s.replace(/^[\s=+']+/,"").replace(/\s+$/,"").slice(0,480);
+const svg=(d,c="")=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const COEUR="M12 20.500C5 15.500 3 12 3 8.700A4.700 4.700 0 0 1 12 6.800 4.700 4.700 0 0 1 21 8.700C21 12 19 15.500 12 20.500z",FAIT="M4.500 12.500l5 5L19.500 7",POUB="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5";
+const marques=id=>{const f=D.favoris.has(id),x=D.faites.has(id),e=deRecette(id),n=D.notes.get(id);
+ return(f||x||e.length?`<div class="mk">${f?`<span class="fav" role="img" aria-label="Favori">${svg(COEUR,"plein")}</span>`:""}${x?`<span class="fait">${svg(FAIT)}Déjà faite</span>`:""}${e.map(z=>`<span class="et">${esc(z)}</span>`).join("")}</div>`:"")+(n?`<p class="pn">${esc(n)}</p>`:"")};
+const puce=(k,v,on,h,c="")=>`<button class="chip ${c}" data-f="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
+const fiche=r=>{const e=deRecette(r.id);
+ return `<div class="det"><div class="duo">${puce("favoris","",D.favoris.has(r.id),svg(COEUR)+"Favori")}${puce("faites","",D.faites.has(r.id),svg(FAIT)+"Déjà faite")}</div><div class="row">${etiquettes().map(z=>puce("etiquettes",z,e.includes(z),esc(z))).join("")}${st.c?`<form id="fe"><input id="ne" maxlength="24" aria-label="Nom de la nouvelle étiquette" placeholder="Nom de l’étiquette" autocomplete="off" enterkeyhint="done"><button class="chip fort">Créer</button></form>`:`<button class="chip nouv" data-f="creer" data-v="">+ ${etiquettes().length?"Nouvelle":"Nouvelle étiquette"}</button>`}</div><textarea id="no" aria-label="Petite note" placeholder="Une petite note…" maxlength="480" rows="2">${esc(D.notes.get(r.id)||"")}</textarea><button class="link act" data-del="${esc(r.id)}">${svg(POUB)}Mettre à la corbeille</button></div>`};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
-const card=r=>`<li style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur}"><div class="past"><span class="dot" aria-hidden="true"><span><small>p.</small>${r.p0}</span></span><span class="livre">${esc(LIVRES[r.bi].titre)}</span></div><div><b>${esc(r.nom)}</b><p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:`<button class="act" data-del="${esc(r.id)}" aria-label="Mettre à la corbeille : ${esc(r.nom)}" title="Mettre à la corbeille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`}</p><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div></li>`;
-const phrase=()=>!lien?"Ta corbeille est enregistrée sur cet appareil seulement.":etat==="ok"?"Ta corbeille est enregistrée dans ton Google Sheet.":etat==="code"?"Ton Google Sheet refuse le code de cet appareil. Ouvre à nouveau le lien de l’onglet « Connexion ».":etat==="panne"?"Ton Google Sheet ne répond pas. L’appli continue de marcher et enverra tes changements dès que possible.":"Connexion à ton Google Sheet en cours…";
+const card=r=>{const o=!st.t&&st.o===r.id,ouvre=st.t?"":` data-o="${esc(r.id)}"`;
+ return `<li data-id="${esc(r.id)}" style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur}"><div class="past"${ouvre}><span class="dot" aria-hidden="true"><span><small>p.</small>${r.p0}</span></span><span class="livre">${esc(LIVRES[r.bi].titre)}</span></div><div>${st.t?`<b>${esc(r.nom)}</b>`:`<button class="nom"${ouvre} aria-expanded="${o}"><b>${esc(r.nom)}</b>${svg(o?"M6 14.500l6-6 6 6":"M6 9.500l6 6 6-6")}</button>`}<p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:""}</p><div class="marques">${marques(r.id)}</div><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div>${o?fiche(r):""}</li>`};
+const phrase=()=>!lien?"Ta corbeille, tes étiquettes et tes notes sont enregistrées sur cet appareil seulement.":etat==="ok"?ancien?"Le script de ton Google Sheet date un peu : seule la corbeille y est complète. Recolle le nouveau script depuis les étapes de réglage.":"Ta corbeille, tes étiquettes et tes notes sont enregistrées dans ton Google Sheet.":etat==="code"?"Ton Google Sheet refuse le code de cet appareil. Ouvre à nouveau le lien de l’onglet « Connexion ».":etat==="panne"?"Ton Google Sheet ne répond pas. L’appli continue de marcher et enverra tes changements dès que possible.":"Connexion à ton Google Sheet en cours…";
 const notes=()=>{
  $("bn").textContent="Ces recettes n’apparaissent plus dans tes recherches. "+phrase();
  $("etat").textContent=phrase();$("lier").hidden=!!lien&&etat!=="code";$("relie").hidden=!lien};
 function draw(){
+ /* garde le champ en cours de frappe si l'affichage change pendant ce temps */
+ const act=document.activeElement,champ=act&&["no","ne"].includes(act.id)?{id:act.id,de:act.closest("li")?.dataset.id,v:act.value,a:act.selectionStart,b:act.selectionEnd}:null;
  const q=words(st.q);
  const P=R.filter(r=>bin.has(r.id)===st.t),nb=R.filter(r=>bin.has(r.id)).length;
- const all=new Set(P.flatMap(r=>[...r.w])),T=q.map(t=>terme(t,all)),qs=T.map((t,i)=>t.corrige?t.mots[0]:q[i]).join(" "),cnt={};
+ const all=new Set(P.flatMap(r=>[...r.w])),mesMots=new Map();
+ D.etiquettes.forEach((e,k)=>{const i=k.split("#")[0];mesMots.set(i,[...(mesMots.get(i)||[]),...words(e)])});
+ const T=q.map(t=>terme(t,all,mesMots)),qs=T.map((t,i)=>t.corrige?t.mots[0]:q[i]).join(" "),cnt={};
  P.forEach(r=>r.I.forEach(i=>cnt[i]=(cnt[i]||0)+1));
  const ings=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,"fr"));
- const F=P.filter(r=>(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i)));
+ const F=P.filter(r=>(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i))&&(rangee(r,st.e)||r.id===st.o));
  let L=F.filter(r=>T.every(t=>t.m(r)));
  /* aucun résultat avec tous les mots : on montre ceux qui en contiennent le plus */
  const nbMots=r=>T.filter(t=>t.m(r)).length,proches=!L.length&&T.length>1;
@@ -690,41 +746,74 @@ function draw(){
  $("sum").textContent=`${R.length-nb} recettes dans ${LIVRES.length} livres`;
  const M=[...new Set(L.map(r=>r.bi))].map(i=>LIVRES[i].incomplet).filter(Boolean);$("inc").hidden=!M.length;$("inc").textContent=M.join(" ");
  $("more").hidden=L.length<=st.n;$("clr").hidden=!st.q;$("sn").hidden=!st.s;
- $("reset").hidden=!(st.q||st.s||st.b>=0||st.i.length);
- const X=["sais","books"].map(i=>[i,$(i).scrollLeft]);
+ $("reset").hidden=!(st.q||st.s||st.b>=0||st.i.length||st.e);
+ const E=[["*favoris",svg(COEUR)+"Favoris"],...etiquettes().map(e=>["#"+e,esc(e)]),["*faites",svg(FAIT)+"Déjà faites"]].map(([v,h])=>[v,h,P.filter(r=>rangee(r,v)).length]).filter(x=>x[2]||x[0]===st.e);
+ const X=["sais","books","etqs"].map(i=>[i,$(i).scrollLeft]);
  $("sais").innerHTML=Object.keys(S).map(k=>chip("s",k,st.s===k,S[k]+(k===now?" <small>en ce moment</small>":""))).join("");
- $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,`<i style="--c:${b.couleur}"></i>${esc(b.titre)}`)).join("");$("bf").hidden=LIVRES.length<2;X.forEach(([i,x])=>$(i).scrollLeft=x);
+ $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,`<i style="--c:${b.couleur}"></i>${esc(b.titre)}`)).join("");$("bf").hidden=LIVRES.length<2;
+ $("etqs").innerHTML=E.map(([v,h,n])=>chip("e",v,st.e===v,`${h} <small>${n}</small>`)).join("");$("ef").hidden=!E.length||st.t;X.forEach(([i,x])=>$(i).scrollLeft=x);
  const y=$("ings").scrollTop;
  $("ings").innerHTML=ings.map(i=>chip("i",i,st.i.includes(i),`${esc(i)} <small>${cnt[i]}</small>`)).join("");$("ings").scrollTop=y;
  $("sel").innerHTML=st.i.map(i=>`<button class="chip" data-k="i" data-v="${esc(i)}" aria-pressed="true" aria-label="Retirer ${esc(i)}">${esc(i)} <span aria-hidden="true">×</span></button>`).join("");
+ const c=champ&&$(champ.id);
+ if(c&&c.closest("li").dataset.id===champ.de){c.value=champ.v;c.focus({preventScroll:true});c.setSelectionRange(champ.a,champ.b)}
 }
 let timer,last;
 const toast=(msg,id)=>{last=id;$("tt").textContent=msg;$("undo").hidden=!id;$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,8000)};
 document.addEventListener("click",e=>{
  const a=e.target.closest("[data-del],[data-res]");
  if(a){
-  const del="del" in a.dataset,id=a.dataset.del||a.dataset.res,at=[...document.querySelectorAll(".act")].indexOf(a);
-  move([id],del);draw();
-  const f=document.querySelectorAll(".act");(f[Math.min(at,f.length-1)]||$("bin")).focus({preventScroll:true});
+  const del="del" in a.dataset,id=a.dataset.del||a.dataset.res,at=[...document.querySelectorAll("#out li")].indexOf(a.closest("li"));
+  move([id],del);st.o="";st.c=false;draw();
+  const f=document.querySelectorAll(del?".nom":".act");(f[Math.min(at,f.length-1)]||$("bin")).focus({preventScroll:true});
   del?toast(stored?"Recette mise à la corbeille":"Recette masquée, mais ce navigateur ne peut pas l’enregistrer",id):toast("Recette restaurée");
+  return}
+ const o=e.target.closest("[data-o]");
+ if(o){
+  const id=o.dataset.o,li=()=>[...document.querySelectorAll("#out li")].find(x=>x.dataset.id===id),y=li().getBoundingClientRect().top;
+  st.o=st.o===id?"":id;st.c=false;draw();
+  const x=li();if(!x)return;
+  /* la recette touchée reste sous le doigt, même si une autre fiche se referme au-dessus */
+  scrollBy({top:x.getBoundingClientRect().top-y,behavior:"instant"});x.querySelector(".nom").focus({preventScroll:true});
+  return}
+ const p=e.target.closest("[data-f]");
+ if(p){
+  const l=p.dataset.f,v=p.dataset.v,id=st.o;
+  if(l==="creer"){st.c=true;draw();$("ne").focus({preventScroll:true});return}
+  if(stored)load();
+  const k=l==="etiquettes"?id+"#"+v:id;mettre(l,k,!D[l].has(k),v);garder();draw();
+  if(!stored)toast("Ce navigateur ne peut pas enregistrer tes rangements");
+  [...document.querySelectorAll("[data-f]")].find(x=>x.dataset.f===l&&x.dataset.v===v)?.focus({preventScroll:true});
   return}
  const b=e.target.closest("[data-k]");if(!b)return;
  const k=b.dataset.k,v=b.dataset.v,box=b.parentElement.id,inCard=b.closest("li");
  if(k==="i")st.i=st.i.includes(v)?st.i.filter(x=>x!==v):[...st.i,v];
- else if(k==="s")st.s=st.s===v?"":v;else st.b=st.b===+v?-1:+v;
+ else if(k==="s")st.s=st.s===v?"":v;else if(k==="e"){st.e=st.e===v?"":v;st.o="";st.c=false}else st.b=st.b===+v?-1:+v;
  st.n=60;draw();
  if(inCard)$("sel").scrollIntoView({block:"center"});
  else if(box)[...$(box).children].find(x=>x.dataset.v===v)?.focus({preventScroll:true});
 });
+document.addEventListener("submit",e=>{
+ if(e.target.id!=="fe")return;
+ e.preventDefault();const n=propre($("ne").value.replace(/#/g,"")),e0=etiquettes().find(x=>words(x).join(" ")===words(n).join(" ")&&x.toLowerCase()===n.toLowerCase())||n;
+ st.c=false;
+ if(n){if(stored)load();mettre("etiquettes",st.o+"#"+e0,true,e0);garder()}
+ $("ne").blur();draw();document.querySelector('[data-f="creer"]')?.focus({preventScroll:true})});
+/* la note s'enregistre pendant la frappe ; on ne redessine que ses marques, pour ne gêner ni le clavier ni le toucher suivant */
+document.addEventListener("input",e=>{
+ if(e.target.id!=="no")return;
+ const v=propre(e.target.value),id=e.target.closest("li").dataset.id;
+ if(stored)load();mettre("notes",id,!!v,v);garder(true);
+ e.target.closest("li").querySelector(".marques").innerHTML=marques(id)});
 $("q").addEventListener("input",e=>{st.q=e.target.value;st.n=60;draw()});
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
 $("clr").addEventListener("click",()=>{st.q=$("q").value="";draw();$("q").focus()});
-$("reset").addEventListener("click",()=>{st={q:"",s:"",b:-1,i:[],n:60,t:st.t};$("q").value="";draw()});
+$("reset").addEventListener("click",()=>{st={...neuf(),t:st.t};$("q").value="";draw()});
 $("undo").addEventListener("click",()=>{move([last],false);$("toast").hidden=true;draw()});
-$("bin").addEventListener("click",()=>{st={q:"",s:"",b:-1,i:[],n:60,t:!st.t};$("q").value="";$("toast").hidden=true;draw();$("n").scrollIntoView({block:"center"})});
-addEventListener("storage",e=>{if(e.key===null||[KEY,LIEN,ATT].includes(e.key)){lien=lire(LIEN);pend=new Map(Object.entries(lire(ATT)||{}));bin=new Set();load();draw()}});
+$("bin").addEventListener("click",()=>{st={...neuf(),t:!st.t};$("q").value="";$("toast").hidden=true;draw();$("n").scrollIntoView({block:"center"})});
+addEventListener("storage",e=>{if(e.key===null||[KEY,FICHES,LIEN,ATT].includes(e.key)){lien=lire(LIEN);pend=lirePend();bin=new Set();D=vide();load();draw()}});
 addEventListener("online",()=>sync());
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(pend.size||Date.now()-vu>30000))sync()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden?pend.size:pend.size||Date.now()-vu>30000)sync()});
 /* Réglages */
 let invite=null;
 const installee=()=>matchMedia("(display-mode: standalone)").matches;
