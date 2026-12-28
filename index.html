@@ -100,6 +100,7 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <details id="det"><summary>Tous les ingrédients</summary><div class="row" id="ings"></div></details>
 <div class="row" id="sel"></div>
 <div class="head"><h2 id="n" aria-live="polite"></h2><button class="link" id="reset" hidden>Tout effacer</button><button class="link" id="bin" hidden></button></div>
+<p class="note" id="aide" role="status" hidden></p>
 <p class="note" id="bn" hidden>Ces recettes n’apparaissent plus dans tes recherches. La corbeille est enregistrée sur cet appareil seulement.</p>
 <p class="note" id="sn" hidden>Les saisons sont estimées d’après les ingrédients : les livres ne les indiquent pas.</p>
 <p class="note" id="inc" hidden></p>
@@ -585,6 +586,23 @@ const STOP=new Set("a au aux de des du d l la le les et en un une avec sur".spli
 const words=s=>s.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w)).map(w=>w.length>3?w.replace(/[sx]$/,""):w);
 /* mots équivalents pour la recherche, écrits sans accent ni pluriel */
 const SYN=[["bette","blette"],["boulgour","boulghour"],["tahin","tahini"],["crevette","gamba"]];
+/* mots cherchés -> autres mots à trouver aussi (écrits sans accent ni pluriel) ; ils s'ajoutent toujours, sans rien retirer */
+const COURGES=["courge","butternut","citrouille"],AUSSI={courge:COURGES,citrouille:COURGES,potiron:COURGES,potimarron:COURGES};
+/* nombre de fautes entre deux mots (lettre en trop, manquante, changée ou inversée) */
+const ecart=(a,b)=>{
+ let u=[],v=[...Array(b.length+1).keys()];
+ for(let i=1;i<=a.length;i++){const n=[i];
+  for(let j=1;j<=b.length;j++){n[j]=Math.min(v[j]+1,n[j-1]+1,v[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])n[j]=Math.min(n[j],u[j-2]+1)}
+  u=v;v=n}
+ return v[b.length]};
+/* Prépare un mot cherché : m(recette) vaut 0 (absent), 1 (le mot même), 2 (équivalent ou saison) ou 3 (bonne toute l'année) */
+const terme=(t,voc)=>{
+ const s=Object.keys(S).find(k=>words(S[k])[0]===t),autres=AUSSI[t]||[];
+ let vus=voc.has(t)?[t]:[...voc].filter(w=>w.startsWith(t)),corrige=false;
+ if(!vus.length&&!s&&!autres.length&&t.length>3&&!/\d/.test(t)){
+  const max=t.length>7?2:1,d=[...voc].filter(w=>w.length>3).map(w=>[w,ecart(t,w)]).filter(x=>x[1]<=max),mieux=Math.min(...d.map(x=>x[1]));
+  vus=d.filter(x=>x[1]===mieux).map(x=>x[0]);corrige=vus.length>0}
+ return{s,corrige,mots:vus,m:r=>vus.some(w=>r.w.has(w))?1:autres.some(w=>r.w.has(w))?2:s?r.s.includes(s)?2:r.s?0:3:0}};
 const R=LIVRES.flatMap((b,bi)=>b.recettes.trim().split("\n").map(l=>{
  const [p,nom,ing,s,plus,ty]=l.split("|"),p0=parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
  const W=new Set(words([nom,ing,plus,TYPES[cat],b.titre,b.auteur].join(" ")));
@@ -647,20 +665,26 @@ const notes=()=>{
  $("bn").textContent="Ces recettes n’apparaissent plus dans tes recherches. "+phrase();
  $("etat").textContent=phrase();$("lier").hidden=!!lien&&etat!=="code";$("relie").hidden=!lien};
 function draw(){
- const q=words(st.q),qs=q.join(" ");
+ const q=words(st.q);
  const P=R.filter(r=>bin.has(r.id)===st.t),nb=R.filter(r=>bin.has(r.id)).length;
- const all=new Set(P.flatMap(r=>[...r.w])),cnt={};
+ const all=new Set(P.flatMap(r=>[...r.w])),T=q.map(t=>terme(t,all)),qs=T.map((t,i)=>t.corrige?t.mots[0]:q[i]).join(" "),cnt={};
  P.forEach(r=>r.I.forEach(i=>cnt[i]=(cnt[i]||0)+1));
  const ings=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,"fr"));
- let L=P.filter(r=>(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i))
-  &&q.every(t=>all.has(t)?r.w.has(t):[...r.w].some(w=>w.startsWith(t))));
- const rank=r=>(st.s&&!r.s?10:0)+(qs&&!r.tags.some(t=>t===qs)?1:0);
+ const F=P.filter(r=>(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i)));
+ let L=F.filter(r=>T.every(t=>t.m(r)));
+ /* aucun résultat avec tous les mots : on montre ceux qui en contiennent le plus */
+ const nbMots=r=>T.filter(t=>t.m(r)).length,proches=!L.length&&T.length>1;
+ if(proches)L=F.filter(r=>T.some(t=>!t.s&&t.m(r)));
+ const rank=r=>(proches?-100*nbMots(r):0)+(st.s&&!r.s?10:0)+T.reduce((n,t)=>n+2*Math.max(0,t.m(r)-1),0)+(qs&&!r.tags.some(t=>t===qs)?1:0);
+ const corr=T.filter(t=>t.corrige).map(t=>`« ${t.mots.join(" » ou « ")} »`).join(", ");
  L.sort((a,b)=>rank(a)-rank(b)||a.bi-b.bi||a.p0-b.p0);
  const V=L.slice(0,st.n),ul=a=>a.length?`<ul>${a.map(card).join("")}</ul>`:"";
  const A=V.filter(r=>r.s),B=V.filter(r=>!r.s);
- $("out").innerHTML=!L.length?st.t&&!nb?`<p class="empty">La corbeille est vide.</p>`:`<p class="empty">Aucune recette ne correspond. Essaie un seul ingrédient, ou enlève un filtre.</p>`
+ $("out").innerHTML=!L.length?st.t&&!nb?`<p class="empty">La corbeille est vide.</p>`:`<p class="empty">Aucune recette ne correspond. Essaie un autre mot, ou enlève un filtre.</p>`
   :st.s?(A.length?`<h3>De saison</h3>`+ul(A):"")+(B.length?`<h3>Bonnes toute l’année</h3>`+ul(B):""):ul(V);
- $("n").textContent=(st.t?"Corbeille : ":"")+L.length+(L.length>1?" recettes":" recette");
+ $("n").textContent=(st.t?"Corbeille : ":"")+L.length+(L.length>1?" recettes":" recette")+(proches&&L.length?L.length>1?" proches":" proche":"");
+ const aide=!L.length?"":(corr?`Recherche corrigée : ${corr}. `:"")+(proches?"Aucune recette ne contient tous ces mots. Celles qui s’en approchent le plus sont en premier.":"");
+ $("aide").textContent=aide;$("aide").hidden=!aide;
  $("bin").hidden=!st.t&&!nb;$("bin").textContent=st.t?"Retour aux recettes":`Corbeille (${nb})`;$("bn").hidden=!st.t;notes();
  $("sum").textContent=`${R.length-nb} recettes dans ${LIVRES.length} livres`;
  const M=[...new Set(L.map(r=>r.bi))].map(i=>LIVRES[i].incomplet).filter(Boolean);$("inc").hidden=!M.length;$("inc").textContent=M.join(" ");
