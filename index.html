@@ -46,7 +46,7 @@ summary::after{content:"";width:9px;height:9px;border:solid;border-width:0 2.5px
 details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
 #ings{max-height:300px;overflow:auto;padding:4px}
 #sel:not(:empty){margin-top:14px}
-#plats{margin-top:18px}.cats{margin:0;font-size:15px;color:var(--soft)}
+.cats{margin:0;font-size:15px;color:var(--soft)}
 .rap{display:flex;gap:8px;margin-top:18px}#filt{flex:none}#filt svg{width:18px;margin-right:-4px}#filt[aria-expanded=true] svg{transform:rotate(180deg)}#etqs{flex:1}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:30px 0 6px}
 h2{font-size:28px;font-weight:800;margin:0;line-height:1.1}
@@ -100,7 +100,7 @@ dialog textarea{display:block;width:100%;height:84px;margin:6px 0 12px;padding:1
 #more{margin:26px 0 0}
 footer{margin-top:56px;background:#e23b2e;color:#fff;padding-block:26px}
 footer p{margin:0;max-width:68ch;font-weight:500}
-@media(max-width:700px){#sais,#books,#etqs,#plats{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip,#etqs .chip,#plats .chip{flex:none;padding-inline:14px}#sais small{display:none}.rap{margin-top:12px;align-items:center}#etqs{margin-left:0;padding-left:4px}#out h3:first-child{margin-top:12px}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:15px}header .in{padding-block:18px 48px}}
+@media(max-width:700px){#sais,#books,#etqs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip,#etqs .chip{flex:none;padding-inline:14px}#sais small{display:none}.rap{margin-top:12px;align-items:center}#etqs{margin-left:0;padding-left:4px}#out h3:first-child{margin-top:12px}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:15px}header .in{padding-block:18px 48px}}
 </style></head><body>
 <header>
 <svg viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -119,9 +119,9 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <div class="bar"><div class="in"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21"/></svg>
 <input id="q" type="search" placeholder="Courgette, feta, soupe…" aria-label="Chercher une recette" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="Effacer la recherche" hidden>×</button></div><div id="sug" role="group" aria-label="Ingrédients à ajouter" hidden></div></div></div>
 <main class="in">
-<div class="row" id="plats" role="group" aria-label="Catégories"></div>
 <div class="rap"><button class="chip fort" id="filt" aria-expanded="false" aria-controls="pan">Filtres<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button><div class="row" id="etqs" role="group" aria-label="Mes étiquettes"></div></div>
 <div id="pan" hidden>
+<fieldset><legend>Type de plat</legend><div class="row" id="plats"></div></fieldset>
 <fieldset><legend>Végétarien, viande ou poisson</legend><div class="row" id="reg3"></div></fieldset>
 <fieldset><legend>Saison</legend><div class="row" id="sais"></div></fieldset>
 <fieldset id="bf" hidden><legend>Livre ou créateur</legend><div class="row" id="books"></div></fieldset>
@@ -156,7 +156,7 @@ footer p{margin:0;max-width:68ch;font-weight:500}
    chapitres : [première page, numéro du type dans TYPES] */
 const TYPES=["Brunch", "Légumes crus", "Légumes cuits", "Riz, céréales, légumes secs", "Pâtes et nouilles", "Viandes", "Poissons", "Desserts", "Soupes", "Pains, tartes et tourtes"];
 /* Catégories choisies par Johanna : lettre -> [nom, mots à trouver aussi dans la recherche].
-   PLATS = la bande sous la recherche, REGIMES = dans « Filtres » ; une recette peut en avoir plusieurs. */
+   PLATS et REGIMES = deux groupes de boutons dans « Filtres » ; une recette peut en avoir plusieurs. */
 const CATS={B:["Petit déjeuner et brunch","brunch"],A:["Apéro et dips","apéro apéritif"],E:["Entrée","entrée"],U:["Crudités","crudités"],S:["Soupe","soupe"],R:["Salade repas","salade repas"],P:["Plat principal","principal"],L:["Accompagnement légumes","accompagnement"],C:["Accompagnement céréales","accompagnement"],T:["Pains et tartes salées",""],D:["Dessert et goûter","dessert goûter"],K:["Sauces et condiments","condiment"],V:["Végétarien","végétarien"],M:["Viande","viande"],F:["Poisson et fruits de mer","poisson"]},PLATS="BAEUSRPLCTDK",REGIMES="VMF";
 const LIVRES=[
 {titre:"Simple",auteur:"Ottolenghi",couleur:"#ffd21f",texte:"#2b1420",pastille:"#ffd21f",chapitres:[[1,0],[25,1],[49,2],[154,3],[176,4],[200,5],[241,6],[266,7]],recettes:`
@@ -1444,8 +1444,8 @@ function draw(){
  $("more").hidden=L.length<=st.n;$("clr").hidden=!st.q;$("sn").hidden=!st.s;
  $("reset").hidden=!(st.q||st.g.length||st.m.length||st.s||st.b>=0||st.i.length||st.e);
  const E=[["*favoris",svg(COEUR)+"Favoris"],...etiquettes().map(e=>["#"+e,esc(e)]),["*faites",svg(FAIT)+"Déjà faites"]].map(([v,h])=>[v,h,P.filter(r=>rangee(r,v)).length]).filter(x=>x[2]||x[0]===st.e);
- const X=["plats","sais","books","etqs"].map(i=>[i,$(i).scrollLeft]);
- [["plats",PLATS],["reg3",REGIMES]].forEach(([i,G])=>$(i).innerHTML=[...G].map(c=>chip("g",c,st.g.includes(c),`${CATS[c][0]} <small>${P.filter(r=>r.cats.includes(c)).length}</small>`)).join(""));$("plats").hidden=st.t;
+ const X=["sais","books","etqs"].map(i=>[i,$(i).scrollLeft]);
+ [["plats",PLATS],["reg3",REGIMES]].forEach(([i,G])=>$(i).innerHTML=[...G].map(c=>chip("g",c,st.g.includes(c),`${CATS[c][0]} <small>${P.filter(r=>r.cats.includes(c)).length}</small>`)).join(""));
  $("sais").innerHTML=Object.keys(S).map(k=>chip("s",k,st.s===k,S[k]+(k===saison()?" <small>en ce moment</small>":""))).join("");
  $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,`<i style="--c:${b.couleur}${b.texte?`;--r:#ffd21f`:""}"></i>${esc(b.titre)}`)).join("");$("bf").hidden=LIVRES.length<2;
  $("etqs").innerHTML=E.map(([v,h,n])=>chip("e",v,st.e===v,`${h} <small>${n}</small>`)).join("");$("etqs").hidden=!E.length||st.t;X.forEach(([i,x])=>$(i).scrollLeft=x);
