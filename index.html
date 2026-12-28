@@ -27,7 +27,7 @@ header p{margin:14px 0 0;font-size:18px;font-weight:600}
 .box input{flex:1;border:0;background:none;outline:0;font-size:19px;height:100%;padding:0 12px}
 .box:focus-within{outline:3px solid #2f5fb3;outline-offset:2px}
 .box input::placeholder{color:var(--soft);opacity:1}
-.box button{border:0;background:none;width:44px;height:44px;font-size:26px;line-height:1;border-radius:50%}
+.box button{flex:none;border:0;background:none;width:44px;padding:0;height:44px;font-size:26px;line-height:1;border-radius:50%}
 input::-webkit-search-cancel-button{display:none}
 fieldset{border:0;margin:22px 0 0;padding:0}
 legend,summary{font-weight:600;padding:0;margin-bottom:8px}
@@ -62,6 +62,8 @@ li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
 .act:hover{color:var(--ink);background:var(--line)}
 .act svg{width:21px;display:block}
 .act.res{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#fs{display:grid;place-items:center;color:var(--soft)}#fs svg{width:22px}
+:root:fullscreen{background:var(--bg);overflow-y:auto}
 #toast{position:fixed;z-index:9;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;padding:6px 10px 6px 20px;border-radius:28px;background:#2b1420;color:#fff;box-shadow:0 6px 24px #0006}
 #toast button{border:0;background:none;color:#f9b15f;font-weight:600;height:44px;padding:0 12px;flex:none}
 .empty{padding:36px 0;font-size:18px;max-width:50ch}
@@ -85,7 +87,7 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 </svg>
 <div class="in"><h1>Mes livres de cuisine</h1><p id="sum"></p></div></header>
 <div class="bar"><div class="in"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21"/></svg>
-<input id="q" type="search" placeholder="Courgette, feta, soupe…" aria-label="Chercher une recette" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="Effacer la recherche" hidden>×</button></div></div></div>
+<input id="q" type="search" placeholder="Courgette, feta, soupe…" aria-label="Chercher une recette" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="Effacer la recherche" hidden>×</button><button id="fs" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div></div>
 <main class="in">
 <fieldset><legend>Saison</legend><div class="row" id="sais"></div></fieldset>
 <fieldset id="bf" hidden><legend>Livre</legend><div class="row" id="books"></div></fieldset>
@@ -565,6 +567,10 @@ $("reset").addEventListener("click",()=>{st={q:"",s:"",b:-1,i:[],n:60,t:st.t};$(
 $("undo").addEventListener("click",()=>{move([last],false);$("toast").hidden=true;draw()});
 $("bin").addEventListener("click",()=>{st={q:"",s:"",b:-1,i:[],n:60,t:!st.t};$("q").value="";$("toast").hidden=true;draw();$("n").scrollIntoView({block:"center"})});
 addEventListener("storage",e=>{if(!dist&&(e.key===KEY||e.key===null)){bin=new Set();load();draw()}});
+/* Plein écran : bouton visible seulement si le navigateur le permet */
+$("fs").hidden=!document.fullscreenEnabled;
+$("fs").addEventListener("click",async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen({navigationUI:"hide"})}catch{$("fs").hidden=true;toast("Ce navigateur n’autorise pas le plein écran ici.")}});
+document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement,l=on?"Quitter le plein écran":"Plein écran";$("fs").title=l;$("fs").setAttribute("aria-label",l);$("fs").querySelector("path").setAttribute("d",on?"M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5":"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5")});
 $("more").addEventListener("click",()=>{st.n+=60;draw()});
 const start=d=>{if(d&&d.st){st={...st,...d.st};$("q").value=st.q}draw()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st}));
