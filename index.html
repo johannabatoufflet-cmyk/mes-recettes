@@ -35,7 +35,7 @@ legend,summary{font-weight:600;padding:0;margin-bottom:8px}
 .chip{border:1.5px solid var(--line);background:var(--bg);border-radius:22px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
-.chip i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 3px var(--r,transparent)}
 .chip small{font-size:13px;opacity:.75}
 summary{cursor:pointer;margin:22px 0 0;min-height:44px;display:flex;align-items:center;gap:10px}
 summary::-webkit-details-marker{display:none}
@@ -51,10 +51,9 @@ h3{font-size:20px;font-weight:600;margin:30px 0 4px}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));column-gap:44px}
 li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1.5px solid var(--line);align-items:start}
 .past{text-align:center}
-.dot{width:74px;height:74px;margin:auto;padding-bottom:12px;border-radius:50%;background:var(--c);color:#2b1420;display:grid;place-items:center;font-weight:800;font-size:25px;letter-spacing:-.02em}
-.dot small{font-size:15px;font-weight:600;letter-spacing:0;margin-right:2px}
-.livre{display:inline-block;max-width:100%;position:relative;margin-top:-17px;padding:6px 10px 7px;border:2.5px solid var(--bg);border-radius:14px;background:var(--b);color:#fff;font-weight:800;font-size:16px;line-height:1;transform:rotate(-4deg);overflow-wrap:break-word}
-.livre.long{font-size:14px;padding-inline:4px}
+.couv{display:block;width:67px;height:86px;margin:auto;border-radius:5px;font-weight:800;letter-spacing:-.6px;text-anchor:middle}
+.livre{display:inline-block;white-space:nowrap;position:relative;margin:-9px -6px 0;padding:5px 9px 6px;border:2.5px solid var(--bg);border-radius:14px;background:var(--b);color:var(--t);box-shadow:inset 0 0 0 1.5px var(--r,transparent);font-weight:800;font-size:15px;line-height:1;transform:rotate(-4deg)}
+.livre.long{font-size:14px;padding-inline:6px}
 li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
 .meta{color:var(--soft);font-size:15px;margin:3px 0 4px}
 .tags{display:flex;flex-wrap:wrap;column-gap:14px}
@@ -138,13 +137,14 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 {
 /* Pour ajouter un livre : un objet de plus dans LIVRES.
    Une ligne = pages|recette|ingrédients|saisons (P, E, A, H ; vide = toute l'année)|autres mots-clés|numéro du type (facultatif, sert à la recherche : « dessert », « soupe »)
-   pastille : fond clair du numéro de page (texte foncé)
-   couleur : fond de l'étiquette du livre (assez foncé pour un texte blanc)
+   couleur : fond de l'étiquette du livre et tranche du petit livre
+   texte : couleur du nom sur l'étiquette (blanc si absent)
+   pastille : couleur des soulignés, et fond du petit livre s'il n'a pas de dessin dans COUV
    incomplet : texte affiché tant qu'il manque des pages de l'index
    chapitres : [première page, numéro du type dans TYPES] */
 const TYPES=["Brunch", "Légumes crus", "Légumes cuits", "Riz, céréales, légumes secs", "Pâtes et nouilles", "Viandes", "Poissons", "Desserts", "Soupes", "Pains, tartes et tourtes"];
 const LIVRES=[
-{titre:"Simple",auteur:"Ottolenghi",couleur:"#2450a0",pastille:"#86bdf2",chapitres:[[1,0],[25,1],[49,2],[154,3],[176,4],[200,5],[241,6],[266,7]],recettes:`
+{titre:"Simple",auteur:"Ottolenghi",couleur:"#ffd21f",texte:"#2b1420",pastille:"#ffd21f",chapitres:[[1,0],[25,1],[49,2],[154,3],[176,4],[200,5],[241,6],[266,7]],recettes:`
 6|Œufs braisés aux poireaux et au zaatar|Œufs, Poireaux, Zaatar|AH||
 7|Omelettes à la harissa et au manchego|Œufs, Harissa, Fromage, Manchego|||
 9|Frittata moelleuse aux courgettes|Œufs, Courgettes|E||
@@ -285,7 +285,7 @@ const LIVRES=[
 290-291|Bruns de Bâle|Chocolat|||
 292-293|Semifreddo à la framboise|Framboises|E||
 `},
-{titre:"Comfort",auteur:"Ottolenghi",couleur:"#c23a1c",pastille:"#f89a4e",recettes:`
+{titre:"Comfort",auteur:"Ottolenghi",couleur:"#b3266f",pastille:"#f58a3c",recettes:`
 22|Dutch baby aux tomates rôties|Œufs, Tomates, Fromage|E|Crêpe|0
 25|Œufs et cresson au pesto|Œufs, Cresson, Pistaches|P|Pesto|0
 26|Sambal aux œufs façon chakchouka|Œufs, Tomates, Ail|E||0
@@ -403,7 +403,7 @@ const LIVRES=[
 302|Cookies au chocolat façon brownies, fourrés d’une crème au tahin et halva|Chocolat, Tahin, Halva, Mascarpone||Biscuits|7
 305|Pudding malté aux figues|Figues, Chocolat, Malt|||7
 `},
-{titre:"Shelf Love",cle:"Shelf",auteur:"Ottolenghi Test Kitchen",couleur:"#a81f5c",pastille:"#f7a8c4",recettes:`
+{titre:"Shelf Love",cle:"Shelf",auteur:"Ottolenghi Test Kitchen",couleur:"#c9200f",pastille:"#f9b9c8",recettes:`
 15|Haricots blancs (en bocal) et huile au citron confit, au piment et aux herbes|Haricots blancs, Citron confit, Piments, Herbes, Tomates||Huile parfumée|3
 16-17|Soupe à l’oignon et pois chiches aux épices hawaij et toasts au fromage|Oignons, Pois chiches, Fromage, Hawaij, Pain, Beurre, Bouillon de volaille|AH||8
 20|Houmous crémeux à souhait|Pois chiches, Tahin||Dip|3
@@ -492,7 +492,7 @@ const LIVRES=[
 236-239|Biscuit aux amandes, baies d’épine-vinette, orange et piment d’Alep|Amandes, Épine-vinette, Orange, Piments, Chocolat, Beurre, Crème, Graines de courge, Noix, Noix de pécan, Sésame|||7
 240|Bananes collantes au miso, citron vert et riz grillé|Banane, Miso, Citron vert, Riz, Anis étoilé, Beurre, Crème, Sésame|||7
 `},
-{titre:"Flavour",auteur:"Ottolenghi",couleur:"#2f6b2c",pastille:"#a6d56b",recettes:`
+{titre:"Flavour",auteur:"Ottolenghi",couleur:"#1f6b4c",pastille:"#8fbe3f",recettes:`
 37|Pêches et haricots d’Espagne grillés, par Calvin|Pêches, Haricots d’Espagne, Haricots verts, Fromage, Chèvre|E|Haricots plats|2
 38|Quartiers de laitue iceberg à la crème d’aubergine fumée|Laitue, Aubergines, Avocat, Radis, Yaourt|E|Salade|1
 41|Haricots de Lima à l’huile de cascabel fumée|Haricots de Lima, Haricots secs, Ail, Piments||Haricots blancs|3
@@ -596,7 +596,7 @@ const LIVRES=[
 291|Entremets café-pandanus|Café, Pandanus, Noix de macadamia, Œufs, Crème||Sirop de café|7
 295|Assiette de fruits rouges au labneh de brebis et huile d’orange|Fraises, Framboises, Mûres, Myrtilles, Cerises, Fruits rouges, Yaourt, Orange|E|Labneh, Yaourt de brebis|7
 `},
-{titre:"Jerusalem",auteur:"Ottolenghi et Sami Tamimi",couleur:"#7a5200",pastille:"#f5cd55",recettes:`
+{titre:"Jerusalem",auteur:"Ottolenghi et Sami Tamimi",couleur:"#1f62ad",pastille:"#e2b34a",recettes:`
 26-27|Patates douces rôties et figues fraîches|Patates douces, Figues, Fromage, Chèvre|EA||2
 28-29|Fattouch de Na’ama|Concombre, Tomates, Radis, Pain, Yaourt|E|Salade fattoush mini-concombres|1
 30-31|Salade de jeunes épinards aux dattes et aux amandes|Épinards, Dattes, Amandes, Pain|PA|Pita|1
@@ -729,7 +729,7 @@ const LIVRES=[
 307|Pickles de légumes au curry|Chou, Chou-fleur, Carottes, Céleri, Concombre, Curry||Condiment mini-concombres|2
 307|Pickles de navet et de betterave|Navets, Betteraves|AH|Condiment|2
 `},
-{titre:"Simple Too",auteur:"Ottolenghi",couleur:"#6a3aa0",pastille:"#cfb3f5",recettes:`
+{titre:"Simple Too",auteur:"Ottolenghi",couleur:"#1b1b1b",texte:"#ffd21f",pastille:"#ffc400",recettes:`
 16|Menemen|Œufs, Tomates|E|Œufs brouillés|0
 17|Jeunes épinards au lait de coco, piment et œufs|Épinards, Lait de coco, Piments, Œufs|PA||0
 18|Haricots blancs et beurre au piment d’Urfa|Haricots blancs, Haricots secs, Beurre, Piments|||0
@@ -865,7 +865,7 @@ const LIVRES=[
 292|Bkeila|Épinards, Herbes||Condiment|2
 293|Condiment croustillant du Moyen-Orient au piment|Piments|||2
 `},
-{titre:"Plenty More",auteur:"Ottolenghi",couleur:"#00696b",pastille:"#74d6cf",recettes:`
+{titre:"Plenty More",auteur:"Ottolenghi",couleur:"#c2182f",pastille:"#6fa8dc",recettes:`
 14-15|Salade de tomates et grenade|Tomates, Grenade|E||1
 16-17|Variation sur la salade Waldorf|Chou, Pomme|AH|Mayonnaise|1
 20|Coleslaw fantaisiste|Chou, Carottes, Fenouil, Poivrons, Radicchio, Noix de cajou|AH|Salade|1
@@ -1051,6 +1051,25 @@ const terme=(t,voc,mes)=>{
   const max=t.length>7?2:1,d=[...voc].filter(w=>w.length>3).map(w=>[w,ecart(t,w)]).filter(x=>x[1]<=max),mieux=Math.min(...d.map(x=>x[1]));
   vus=d.filter(x=>x[1]===mieux).map(x=>x[0]);corrige=vus.length>0}
  return{s,corrige,mots:vus,m:r=>vus.some(w=>r.w.has(w))?1:autres.some(w=>r.w.has(w))||mien(r)?2:s?r.s.includes(s)?2:r.s?0:3:0}};
+/* Petits livres : un dessin original par titre, inspiré de la couverture. Repère : x de 11 à 89, y de 0 à 100. */
+const COUV=(()=>{
+ const N="#2b1420",LEMON="M0-50C5-50 6-46 11-43C30-37 41-19 41 1C41 22 28 38 12 43C7 45 6 50 0 50C-6 50-7 45-12 43C-28 38-41 22-41 1C-41-19-30-37-11-43C-6-46-5-50 0-50Z",ONION="M0-50C5-36 42-26 42 7C42 32 20 44 0 46C-20 44-42 32-42 7C-42-26-5-36 0-50Z";
+ const at=(x,y,s,a,d)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${d}</g>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,r=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,fond=f=>r(0,0,100,100,f);
+ /* [dessin, y du numéro, couleur, taille, contour, x] */
+ const couches=[["#1f6b4c",1,1],["#fff",.92,.94],["#c2324f",.89,.92],["#8fbe3f",.79,.85],["#ffd92e",.7,.78],["#1f7fd0",.62,.72],["#f0803c",.55,.67],["#fff6df",.47,.61]].map(([f,x,y])=>`<path d="${ONION}" fill="${f}" transform="translate(0 ${((1-y)*18).toFixed(1)}) scale(${x} ${y})"/>`).join("");
+ const bulles=[[12,14,25,"#ee4a5a"],[52,2,24,"#f27a9a"],[92,18,24,"#e05aa8"],[4,58,22,"#8cc75a"],[98,60,24,"#f2606a"],[18,94,26,"#e85a9c"],[60,102,26,"#f6b03c"],[96,96,20,"#8cc75a"],[34,30,20,"#f9a04a"],[78,42,20,"#f4774a"]].map(b=>c(...b)).join("");
+ let traits="";for(const[a,b,n]of[[34,38,40],[41,47,40],[50,57,44],[60,68,48]])for(let i=0;i<n;i++){const t=i/n*Math.PI*2,u=t+.09,k=(o,v,f)=>(o+v*f).toFixed(1);traits+=`M${k(50,a,Math.cos(t))} ${k(48,a,Math.sin(t))}L${k(50,b,Math.cos(u))} ${k(48,b,Math.sin(u))}`}
+ const anneau=(R,w)=>`<circle cx="50" cy="48" r="${R}" fill="none" stroke="#b98a2e" stroke-width="${w}"/>`;
+ return{
+  "Simple":[fond("#fff")+at(50,44,.84,0,p(LEMON,"#ffd21f")),53,N,26],
+  "Simple Too":[fond("#fff")+at(28,78,.66,-12,p(LEMON,"#ffc400"))+at(77,72,.74,16,p(LEMON,"#ffc400")),33,"#1b1b1b",27],
+  "Flavour":[fond("#fff")+at(52,36,.62,38,p("M-5-45L-9-60L9-60L5-45Z","#1f6b4c")+p("M-8 43L-10 53L10 53L8 43Z","#1f6b4c")+couches),86,"#b02a48",27,"#fff"],
+  "Comfort":[fond("#f58a3c")+`<g opacity=".88">${bulles}</g>`+at(56,32,1,14,p("M-25 0A25 25 0 0 1 25 0Z","#fff"))+at(50,30,1,40,p("M-2 0H2L4 29Q0 35-4 29Z","#fff"))+r(17,61,71,28,"#fff",14),84,N,26,"",52],
+  "Shelf Love":[fond("#f9b9c8")+r(0,0,100,30,"#e62e17")+r(0,86,100,14,"#e62e17")+r(21,8,40,5,"#fff",1)+r(21,17,26,5,"#fff",1),66,"#a5140a",27],
+  "Jerusalem":[fond("#fffaf0")+`<path d="${traits}" stroke="#b98a2e" stroke-width="2" stroke-linecap="round" fill="none"/>`+anneau(39.5,1.3)+anneau(48.5,1.3)+anneau(58.5,1.3)+c(50,48,32,"#fff")+anneau(32,2),57,"#1f62ad",26,"#fff"],
+  "Plenty More":[fond("#fff")+at(9,7,.82,0,p("M38 0H62C62 12 57 18 50 18C43 18 38 12 38 0Z","#d3203a")+p("M22 17H70L92 8Q96 8 94 12L73 24Q70 30 64 30H30Q24 28 22 17Z","#f0a020")+p("M9 29H91Q91 60 66 66H34Q9 60 9 29Z","#1f6fbd")+r(20,63,60,7,"#3da455",2)+p("M17 69H83V90Q83 97 76 97H24Q17 97 17 90Z","#d3203a")+r(6,73,14,6,"#d3203a",3)+r(80,73,14,6,"#d3203a",3)),51,"#fff",23]}})();
+const couv=(b,n)=>{const[d,y,f,t,h,x=50]=COUV[b.titre]||[`<rect width="100" height="100" fill="${b.pastille}"/>`,58,"#2b1420",27];
+ return`<svg class="couv" viewBox="11 0 78 100" aria-hidden="true">${d}<rect x="11" width="5" height="100" fill="${b.couleur}"/><rect x="11.7" y=".7" width="76.6" height="98.6" rx="5" fill="none" stroke="#2b142040" stroke-width="1.4"/><text x="${x}" y="${y}" font-size="${t}" fill="${f}"${h?` stroke="${h}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`:""}><tspan font-size="${t*.56}" font-weight="600">p.</tspan>${n}</text></svg>`};
 const R=LIVRES.flatMap((b,bi)=>b.recettes.trim().split("\n").map(l=>{
  const [p,nom,ing,s,plus,ty]=l.split("|"),p0=parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
  const W=new Set(words([nom,ing,plus,TYPES[cat],b.titre,b.auteur].join(" ")));
@@ -1142,7 +1161,7 @@ const fiche=r=>{const e=deRecette(r.id);
  return `<div class="det"><div class="duo">${puce("favoris","",D.favoris.has(r.id),svg(COEUR)+"Favori")}${puce("faites","",D.faites.has(r.id),svg(FAIT)+"Déjà faite")}</div><div class="row">${etiquettes().map(z=>puce("etiquettes",z,e.includes(z),esc(z))).join("")}${st.c?`<form id="fe"><input id="ne" maxlength="24" aria-label="Nom de la nouvelle étiquette" placeholder="Nom de l’étiquette" autocomplete="off" enterkeyhint="done"><button class="chip fort">Créer</button></form>`:`<button class="chip nouv" data-f="creer" data-v="">+ ${etiquettes().length?"Nouvelle":"Nouvelle étiquette"}</button>`}</div><textarea id="no" aria-label="Petite note" placeholder="Une petite note…" maxlength="480" rows="2">${esc(D.notes.get(r.id)||"")}</textarea><button class="link act" data-del="${esc(r.id)}">${svg(POUB)}Mettre à la corbeille</button></div>`};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
 const card=r=>{const o=!st.t&&st.o===r.id,ouvre=st.t?"":` data-o="${esc(r.id)}"`;
- return `<li data-id="${esc(r.id)}" style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur}"><div class="past"${ouvre}><span class="dot" aria-hidden="true"><span><small>p.</small>${r.p0}</span></span><span class="livre${LIVRES[r.bi].titre.split(" ").some(w=>w.length>8)?" long":""}">${esc(LIVRES[r.bi].titre)}</span></div><div>${st.t?`<b>${esc(r.nom)}</b>`:`<button class="nom"${ouvre} aria-expanded="${o}"><b>${esc(r.nom)}</b>${svg(o?"M6 14.500l6-6 6 6":"M6 9.500l6 6 6-6")}</button>`}<p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:""}</p><div class="marques">${marques(r.id)}</div><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div>${o?fiche(r):""}</li>`};
+ return `<li data-id="${esc(r.id)}" style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur};--t:${LIVRES[r.bi].texte||"#fff"}${LIVRES[r.bi].texte?";--r:#ffd21f":""}"><div class="past"${ouvre}>${couv(LIVRES[r.bi],r.p0)}<span class="livre${LIVRES[r.bi].titre.length>8?" long":""}">${esc(LIVRES[r.bi].titre)}</span></div><div>${st.t?`<b>${esc(r.nom)}</b>`:`<button class="nom"${ouvre} aria-expanded="${o}"><b>${esc(r.nom)}</b>${svg(o?"M6 14.500l6-6 6 6":"M6 9.500l6 6 6-6")}</button>`}<p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:""}</p><div class="marques">${marques(r.id)}</div><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div>${o?fiche(r):""}</li>`};
 const phrase=()=>!lien?"Ta corbeille, tes étiquettes et tes notes sont enregistrées sur cet appareil seulement.":etat==="ok"?ancien?"Le script de ton Google Sheet date un peu : seule la corbeille y est complète. Recolle le nouveau script depuis les étapes de réglage.":"Ta corbeille, tes étiquettes et tes notes sont enregistrées dans ton Google Sheet.":etat==="code"?"Ton Google Sheet refuse le code de cet appareil. Ouvre à nouveau le lien de l’onglet « Connexion ».":etat==="panne"?"Ton Google Sheet ne répond pas. L’appli continue de marcher et enverra tes changements dès que possible.":"Connexion à ton Google Sheet en cours…";
 const notes=()=>{
  $("bn").textContent="Ces recettes n’apparaissent plus dans tes recherches. "+phrase();
@@ -1180,7 +1199,7 @@ function draw(){
  const E=[["*favoris",svg(COEUR)+"Favoris"],...etiquettes().map(e=>["#"+e,esc(e)]),["*faites",svg(FAIT)+"Déjà faites"]].map(([v,h])=>[v,h,P.filter(r=>rangee(r,v)).length]).filter(x=>x[2]||x[0]===st.e);
  const X=["sais","books","etqs"].map(i=>[i,$(i).scrollLeft]);
  $("sais").innerHTML=Object.keys(S).map(k=>chip("s",k,st.s===k,S[k]+(k===now?" <small>en ce moment</small>":""))).join("");
- $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,`<i style="--c:${b.couleur}"></i>${esc(b.titre)}`)).join("");$("bf").hidden=LIVRES.length<2;
+ $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,`<i style="--c:${b.couleur}${b.texte?`;--r:#ffd21f`:""}"></i>${esc(b.titre)}`)).join("");$("bf").hidden=LIVRES.length<2;
  $("etqs").innerHTML=E.map(([v,h,n])=>chip("e",v,st.e===v,`${h} <small>${n}</small>`)).join("");$("ef").hidden=!E.length||st.t;X.forEach(([i,x])=>$(i).scrollLeft=x);
  const y=$("ings").scrollTop;
  $("ings").innerHTML=ings.map(i=>chip("i",i,st.i.includes(i),`${esc(i)} <small>${cnt[i]}</small>`)).join("");$("ings").scrollTop=y;
