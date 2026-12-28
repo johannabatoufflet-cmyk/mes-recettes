@@ -1300,8 +1300,8 @@ document.addEventListener("input",e=>{
  const v=propre(e.target.value),id=e.target.closest("li").dataset.id;
  if(stored)load();mettre("notes",id,!!v,v);garder(true);
  e.target.closest("li").querySelector(".marques").innerHTML=marques(id)});
-/* le champ se vide et garde le clavier, prêt pour l'ingrédient suivant ; la liste remonte juste sous la recherche */
-const valider=(...s)=>{s.forEach(ajouter);st.q=$("q").value="";draw();$("q").focus({preventScroll:true});$("sel").scrollIntoView({block:"start"})};
+/* le champ se vide et le clavier se masque (il revient dès qu'on touche le champ) ; la liste remonte juste sous la recherche */
+const valider=(...s)=>{s.forEach(ajouter);st.q=$("q").value="";$("q").blur();draw();$("sel").scrollIntoView({block:"start"})};
 $("q").addEventListener("input",e=>{
  const v=e.target.value,n=v.lastIndexOf(",");
  if(n>=0){ajouter(v.slice(0,n));e.target.value=v.slice(n+1).trimStart()}
