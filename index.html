@@ -62,7 +62,8 @@ li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
 .act:hover{color:var(--ink);background:var(--line)}
 .act svg{width:21px;display:block}
 .act.res{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
-header .link{color:#fff;font-weight:600;margin-left:14px}
+#reg{position:absolute;top:env(safe-area-inset-top,0px);right:0;width:44px;height:44px;padding:0;border:0;background:none;color:#2b1420;border-radius:50%;display:grid;place-items:center}
+#reg svg{position:static;width:18px;height:18px}
 dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:28px;padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 12px 48px #0008}
 dialog::backdrop{background:#2b1420a8}
 dialog h3{margin:24px 0 6px}dialog h2+h3{margin-top:18px}
@@ -88,9 +89,9 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <circle cx="900" cy="190" r="150" fill="#f28a3a"/><circle cx="1000" cy="330" r="110" fill="#e4559a"/>
 <rect x="640" y="150" width="210" height="330" rx="100" fill="#ee6a4a"/><circle cx="1130" cy="190" r="86" fill="#f2703d"/>
 <circle cx="130" cy="420" r="190" fill="#e0607a"/><circle cx="430" cy="-30" r="170" fill="#ef7a50"/></g>
-<g transform="translate(1108 150) rotate(28)"><path d="M-26-62C-34-10-74 24-74 78a74 74 0 0 0 148 0C74 24 34-10 26-62z" fill="#fff"/><path d="M50 60c6 34-8 58-34 68" fill="none" stroke="#e9c9d6" stroke-width="9" stroke-linecap="round"/><path d="M-40-50c2-26 18-38 40-38s38 12 40 38L22-62 10-34 0-56-12-32-22-60z" fill="#2f7d2c"/><path d="M0-82c-2-18 4-30 16-38" fill="none" stroke="#2f7d2c" stroke-width="14" stroke-linecap="round"/></g>
+<g transform="translate(1104 176) rotate(28)"><path d="M-26-62C-34-10-74 24-74 78a74 74 0 0 0 148 0C74 24 34-10 26-62z" fill="#fff"/><path d="M50 60c6 34-8 58-34 68" fill="none" stroke="#e9c9d6" stroke-width="9" stroke-linecap="round"/><path d="M-40-50c2-26 18-38 40-38s38 12 40 38L22-62 10-34 0-56-12-32-22-60z" fill="#2f7d2c"/><path d="M0-82c-2-18 4-30 16-38" fill="none" stroke="#2f7d2c" stroke-width="14" stroke-linecap="round"/></g>
 </svg>
-<div class="in"><h1>Mes livres de cuisine</h1><p><span id="sum"></span> <button class="link" id="reg">Réglages</button></p></div></header>
+<div class="in"><h1>Mes livres de cuisine</h1><p id="sum"></p></div><button id="reg" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.09 14H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.18-2.8l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
 <div class="bar"><div class="in"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21"/></svg>
 <input id="q" type="search" placeholder="Courgette, feta, soupe…" aria-label="Chercher une recette" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="Effacer la recherche" hidden>×</button></div></div></div>
 <main class="in">
