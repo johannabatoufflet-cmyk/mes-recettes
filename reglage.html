@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Relier l’appli à un Google Sheet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#d8342b">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1217);--ink:light-dark(#2b1420,#fbeee6);--soft:light-dark(#6d5560,#cdb4bd);--line:light-dark(#eadfe2,#40303a);--onink:light-dark(#fff,#2b1420)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 Outfit,"Avenir Next",sans-serif}
+header{background:#d8342b;color:#fff;padding:44px 0 36px}
+.in{max-width:720px;margin:auto;padding-inline:20px}
+h1{margin:0;font-weight:800;font-size:clamp(34px,7vw,52px);line-height:1;text-wrap:balance}
+header p{margin:14px 0 0}
+ol{margin:0;padding-left:1.5em}ol>li{padding:22px 0 22px 8px;border-bottom:1.5px solid var(--line)}
+ol>li::marker{font-weight:800}
+h2{margin:0 0 6px;font-size:22px;font-weight:600;line-height:1.25}
+p{margin:0 0 10px}ul{margin:0 0 10px;padding-left:1.2em}
+.b{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--ink);color:var(--onink);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+:focus-visible{outline:3px solid #2f5fb3;outline-offset:2px}
+.n{color:var(--soft);font-size:16px}
+pre{max-height:220px;overflow:auto;padding:14px;border:1.5px solid var(--line);border-radius:16px;font-size:13px;line-height:1.4}
+main{padding-bottom:60px}
+</style></head><body>
+<header><div class="in"><h1>Relier l’appli à ton Google Sheet</h1><p>À faire une seule fois, sur un ordinateur, en une dizaine de minutes.</p></div></header>
+<main class="in"><ol>
+<li><h2>Crée un Google Sheet</h2><p>Ouvre <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> et donne-lui un nom, par exemple « Mes recettes ». Ne le partage avec personne.</p></li>
+<li><h2>Colle le script</h2><p>Dans le Sheet, ouvre le menu <b>Extensions</b>, puis <b>Apps Script</b>. Efface ce qui est écrit, colle le script et enregistre avec Ctrl + S (Cmd + S sur Mac).</p>
+<p><button class="b" id="c">Copier le script</button></p><details><summary>Voir le script</summary><pre id="s" tabindex="0">/**
+ * Relie l&#x27;appli « Mes livres de cuisine » à ce Google Sheet.
+ * Ce script n&#x27;a accès qu&#x27;à ce Sheet, pas au reste de ton Google Drive.
+ * @OnlyCurrentDoc
+ */
+const APPLI = &quot;https://johannabatoufflet-cmyk.github.io/mes-recettes/&quot;;
+const COLONNES = [&quot;Identifiant&quot;, &quot;Recette&quot;, &quot;Livre&quot;, &quot;Page&quot;, &quot;Date&quot;, &quot;Valeur&quot;];
+
+/** Page affichée quand tu ouvres l&#x27;adresse du script. Elle prépare l&#x27;onglet « Connexion » et ne montre jamais le code. */
+function doGet() {
+  let texte;
+  try {
+    const adresse = String(ScriptApp.getService().getUrl() || &quot;&quot;);
+    const complet = /\/exec$/.test(adresse);
+    preparerConnexion_(complet ? adresse : &quot;&quot;, false);
+    texte = complet
+      ? &quot;&lt;h1&gt;C’est prêt !&lt;/h1&gt;&lt;p&gt;Ouvre ton Google Sheet sur ton téléphone, va dans l’onglet « Connexion » et touche le lien.&lt;/p&gt;&quot;
+      : &quot;&lt;h1&gt;Presque prêt&lt;/h1&gt;&lt;p&gt;Dans les réglages de l’appli, colle l’adresse de cette page, puis le code écrit dans l’onglet « Connexion » de ton Google Sheet.&lt;/p&gt;&quot;;
+  } catch (e) {
+    texte = &quot;&lt;h1&gt;Ça n’a pas marché&lt;/h1&gt;&lt;p&gt;Envoie une capture de cette page à Claude.&lt;/p&gt;&lt;p&gt;&quot; + String(e).replace(/[&lt;&amp;]/g, &quot; &quot;) + &quot;&lt;/p&gt;&quot;;
+  }
+  return HtmlService.createHtmlOutput(&#x27;&lt;div style=&quot;font:18px/1.5 sans-serif;max-width:34em;margin:2em auto;padding:0 1em&quot;&gt;&#x27; + texte + &quot;&lt;/div&gt;&quot;)
+    .setTitle(&quot;Mes livres de cuisine&quot;).addMetaTag(&quot;viewport&quot;, &quot;width=device-width, initial-scale=1&quot;);
+}
+
+/** Reçoit les changements de l&#x27;appli et renvoie les listes à jour. Sans le bon code, rien n&#x27;est lu ni écrit. */
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (x) { return repondre_({ ok: false, erreur: &quot;format&quot; }); }
+  const code = PropertiesService.getScriptProperties().getProperty(&quot;code&quot;);
+  if (!code || !d || d.code !== code) return repondre_({ ok: false, erreur: &quot;code&quot; });
+  const verrou = LockService.getScriptLock();
+  if (!verrou.tryLock(15000)) return repondre_({ ok: false, erreur: &quot;occupe&quot; });
+  try {
+    const parListe = { corbeille: [] };
+    (Array.isArray(d.changements) ? d.changements : []).slice(0, 500).forEach(c =&gt; {
+      if (!c || !/^[a-z]{1,20}$/.test(c.liste) || c.liste === &quot;connexion&quot; || typeof c.id !== &quot;string&quot; || !c.id) return;
+      (parListe[c.liste] = parListe[c.liste] || []).push(c);
+    });
+    Object.keys(parListe).forEach(l =&gt; appliquer_(l, parListe[l]));
+    SpreadsheetApp.flush();
+    const listes = {};
+    Object.keys(parListe).forEach(l =&gt; { listes[l] = lignes_(onglet_(l)).map(r =&gt; r[0]); });
+    return repondre_({ ok: true, listes: listes });
+  } catch (x) {
+    return repondre_({ ok: false, erreur: &quot;sheet&quot; });
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
+function repondre_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Un onglet par liste (« Corbeille »), créé au besoin. Tout est en texte, pour que « 12-13 » ne devienne pas une date. */
+function onglet_(liste) {
+  const nom = liste.charAt(0).toUpperCase() + liste.slice(1), classeur = SpreadsheetApp.getActiveSpreadsheet();
+  let f = classeur.getSheetByName(nom);
+  if (!f) {
+    f = classeur.insertSheet(nom);
+    f.getRange(1, 1, f.getMaxRows(), COLONNES.length).setNumberFormat(&quot;@&quot;);
+    f.getRange(1, 1, 1, COLONNES.length).setValues([COLONNES]).setFontWeight(&quot;bold&quot;);
+    f.setFrozenRows(1);
+  }
+  return f;
+}
+
+function lignes_(f) {
+  const n = f.getLastRow() - 1;
+  return n &lt; 1 ? [] : f.getRange(2, 1, n, COLONNES.length).getValues().map(r =&gt; r.map(String)).filter(r =&gt; r[0]);
+}
+
+function appliquer_(liste, changements) {
+  if (!changements.length) return;
+  const f = onglet_(liste), avant = f.getLastRow() - 1, m = new Map(lignes_(f).map(r =&gt; [r[0], r]));
+  const texte = v =&gt; String(v == null ? &quot;&quot; : v).slice(0, 500);
+  const jour = Utilities.formatDate(new Date(), &quot;Europe/Paris&quot;, &quot;dd/MM/yyyy&quot;);
+  changements.forEach(c =&gt; {
+    const id = texte(c.id);
+    if (c.ajouter) m.set(id, [id, texte(c.recette), texte(c.livre), texte(c.page), m.has(id) ? m.get(id)[4] : jour, texte(c.valeur)]);
+    else m.delete(id);
+  });
+  const lignes = Array.from(m.values());
+  if (lignes.length) f.getRange(2, 1, lignes.length, COLONNES.length).setNumberFormat(&quot;@&quot;).setValues(lignes);
+  if (avant &gt; lignes.length) f.getRange(2 + lignes.length, 1, avant - lignes.length, COLONNES.length).clearContent();
+}
+
+/** Écrit le lien de connexion dans l&#x27;onglet « Connexion ». */
+function preparerConnexion_(adresse, nouveau) {
+  const p = PropertiesService.getScriptProperties();
+  if (nouveau || !p.getProperty(&quot;code&quot;)) p.setProperty(&quot;code&quot;, (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, &quot;&quot;));
+  if (adresse) p.setProperty(&quot;adresse&quot;, adresse);
+  const code = p.getProperty(&quot;code&quot;), url = p.getProperty(&quot;adresse&quot;), classeur = SpreadsheetApp.getActiveSpreadsheet();
+  const f = classeur.getSheetByName(&quot;Connexion&quot;) || classeur.insertSheet(&quot;Connexion&quot;, 0);
+  f.getRange(&quot;A1:A5&quot;).setNumberFormat(&quot;@&quot;).setWrap(true).setValues([
+    [&quot;Sur chaque téléphone, touche ce lien une seule fois :&quot;],
+    [url ? APPLI + &quot;#relier=&quot; + code + &quot;.&quot; + url : &quot;(ouvre d’abord l’adresse du script)&quot;],
+    [&quot;Ce lien donne accès à ta corbeille : ne l’envoie à personne et ne partage pas ce Google Sheet.&quot;],
+    [&quot;Code seul, si l’appli le demande :&quot;],
+    [code]
+  ]);
+  f.setColumnWidth(1, 520);
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu(&quot;Mes recettes&quot;).addItem(&quot;Changer le code (téléphone perdu)&quot;, &quot;changerLeCode&quot;).addToUi();
+}
+
+/** Déconnecte tous les appareils : il faudra toucher le nouveau lien sur chacun. */
+function changerLeCode() {
+  preparerConnexion_(&quot;&quot;, true);
+}
+</pre></details></li>
+<li><h2>Mets-le en service</h2><p>En haut à droite, clique sur <b>Déployer</b>, puis <b>Nouveau déploiement</b>. Clique sur la roue dentée et choisis <b>Application Web</b>. Ensuite :</p>
+<ul><li>« Exécuter en tant que » : <b>Moi</b></li><li>« Qui a accès » : <b>Tout le monde</b></li></ul><p>Clique sur <b>Déployer</b>.</p>
+<p class="n">« Tout le monde » permet à ton téléphone de joindre le script. Sans ton code secret, le script ne montre et ne modifie rien.</p></li>
+<li><h2>Donne l’autorisation</h2><p>Clique sur <b>Autoriser l’accès</b> et choisis ton compte. Google prévient qu’il n’a pas validé cette application. C’est normal, puisque c’est ton propre script. Clique sur <b>Paramètres avancés</b>, puis sur <b>Accéder à…</b>, et autorise.</p>
+<p class="n">Le script demande l’accès à ce Sheet seulement. Si Google parle de tous tes fichiers ou de tes mails, arrête-toi et écris-moi.</p></li>
+<li><h2>Ouvre l’adresse affichée</h2><p>Google affiche une adresse qui finit par <b>/exec</b>. Clique dessus : tu dois lire « C’est prêt ! ».</p></li>
+<li><h2>Prends ton téléphone</h2><p>Ouvre le Sheet, va dans l’onglet <b>Connexion</b> et touche le lien. L’appli s’ouvre et indique que ta corbeille est dans ton Google Sheet.</p></li>
+<li><h2>Installe l’appli</h2><p>Toujours sur le téléphone, dans le menu du navigateur, choisis <b>Ajouter à l’écran d’accueil</b> ou <b>Installer l’application</b>. Ouvre-la ensuite depuis son icône : il n’y a plus de barre en haut.</p></li>
+</ol><p style="margin-top:28px">Sur un nouveau téléphone, il suffira de refaire les étapes 6 et 7.</p></main>
+<script>
+const b=document.getElementById("c"),s=document.getElementById("s");
+b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(s.textContent);b.textContent="Script copié";setTimeout(()=>b.textContent="Copier le script",4000)}
+catch{s.closest("details").open=true;getSelection().selectAllChildren(s);b.textContent="Fais Ctrl + C pour copier"}});
+</script></body></html>
