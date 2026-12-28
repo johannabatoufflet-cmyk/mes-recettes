@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Mes livres de cuisine</title>
+<meta name="claude:search" content="Moteur de recherche de recettes dans des livres de cuisine papier. On cherche par mot-clé, ingrédient, saison ou type de plat, et chaque résultat donne le nom de la recette, le livre et la page. Grandes formes colorées superposées et pois multicolores numérotés. Index de recettes, cookbook index, recipe finder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#d8342b">
+<meta name="apple-mobile-web-app-title" content="Mes recettes"><meta name="application-name" content="Mes recettes">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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"><link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1217);--ink:light-dark(#2b1420,#fbeee6);--soft:light-dark(#6d5560,#cdb4bd);--line:light-dark(#eadfe2,#40303a);--field:light-dark(#fff,#2c1d25);--on:light-dark(#2b1420,#fbeee6);--onink:light-dark(#fff,#2b1420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Outfit,"Avenir Next",Futura,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2f5fb3;outline-offset:2px}
+.in{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+header{position:relative;background:#e23b2e;overflow:hidden;color:#fff}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header .in{position:relative;padding-block:clamp(44px,8vw,92px) clamp(72px,9vw,108px)}
+h1{margin:0;font-weight:800;font-size:clamp(44px,9vw,84px);line-height:.95;letter-spacing:-.02em;max-width:8.5em}
+header p{margin:14px 0 0;font-size:18px;font-weight:600}
+.bar{position:sticky;top:0;z-index:3;margin-top:-34px;pointer-events:none}
+.box{pointer-events:auto;display:flex;align-items:center;background:var(--field);border-radius:34px;height:64px;padding:0 10px 0 22px;box-shadow:0 6px 24px #2b142038;margin-block:4px}
+.box svg{width:24px;flex:none}
+.box input{flex:1;border:0;background:none;outline:0;font-size:19px;height:100%;padding:0 12px}
+.box:focus-within{outline:3px solid #2f5fb3;outline-offset:2px}
+.box input::placeholder{color:var(--soft);opacity:1}
+.box button{border:0;background:none;width:44px;height:44px;font-size:26px;line-height:1;border-radius:50%}
+input::-webkit-search-cancel-button{display:none}
+fieldset{border:0;margin:22px 0 0;padding:0}
+legend,summary{font-weight:600;padding:0;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:22px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.chip small{font-size:13px;opacity:.75}
+summary{cursor:pointer;margin:22px 0 0;min-height:44px;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
+details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+#ings{max-height:300px;overflow:auto;padding:4px}
+#sel{margin-top:14px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:30px 0 6px}
+h2{font-size:28px;font-weight:800;margin:0;line-height:1.1}
+.link{border:0;background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0}
+.note{color:var(--soft);margin:0;font-size:15px;max-width:68ch}
+h3{font-size:20px;font-weight:600;margin:30px 0 4px}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));column-gap:44px}
+li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1.5px solid var(--line);align-items:start}
+.dot{width:64px;height:64px;border-radius:50%;background:var(--c);color:var(--t);display:grid;place-items:center;font-weight:800;font-size:23px}
+li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
+.meta{color:var(--soft);font-size:15px;margin:3px 0 4px}
+.tags{display:flex;flex-wrap:wrap;column-gap:14px}
+.tags button{border:0;background:none;padding:0;min-height:32px;font-size:15px;text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:4px}
+.empty{padding:36px 0;font-size:18px;max-width:50ch}
+#more{margin:26px 0 0}
+footer{margin-top:56px;background:#e23b2e;color:#fff;padding-block:26px}
+footer p{margin:0;max-width:68ch;font-weight:500}
+@media(max-width:700px){#sais,#cats,#books{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#cats .chip,#books .chip{flex:none;padding-inline:14px}#sais small{display:none}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:16px}header .in{padding-block:38px 62px}}
+</style></head><body>
+<header>
+<svg viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<rect width="1200" height="420" fill="#d8342b"/>
+<g style="mix-blend-mode:normal">
+<circle cx="1140" cy="90" r="190" fill="#f6a93b"/><circle cx="800" cy="350" r="170" fill="#c42a58"/>
+<rect x="1040" y="190" width="330" height="300" rx="110" fill="#4c9f38"/>
+<circle cx="1190" cy="350" r="110" fill="#f3c63f"/><circle cx="690" cy="60" r="130" fill="#d63a86"/></g>
+<g style="mix-blend-mode:multiply">
+<circle cx="900" cy="190" r="150" fill="#f28a3a"/><circle cx="1000" cy="330" r="110" fill="#e4559a"/>
+<rect x="640" y="150" width="210" height="330" rx="100" fill="#ee6a4a"/><circle cx="1130" cy="190" r="86" fill="#f2703d"/>
+<circle cx="130" cy="420" r="190" fill="#e0607a"/><circle cx="430" cy="-30" r="170" fill="#ef7a50"/></g>
+<g transform="translate(1108 150) rotate(28)"><path d="M-26-62C-34-10-74 24-74 78a74 74 0 0 0 148 0C74 24 34-10 26-62z" fill="#fff"/><path d="M50 60c6 34-8 58-34 68" fill="none" stroke="#e9c9d6" stroke-width="9" stroke-linecap="round"/><path d="M-40-50c2-26 18-38 40-38s38 12 40 38L22-62 10-34 0-56-12-32-22-60z" fill="#2f7d2c"/><path d="M0-82c-2-18 4-30 16-38" fill="none" stroke="#2f7d2c" stroke-width="14" stroke-linecap="round"/></g>
+</svg>
+<div class="in"><h1>Mes livres de cuisine</h1><p id="sum"></p></div></header>
+<div class="bar"><div class="in"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21"/></svg>
+<input id="q" type="search" placeholder="Courgette, feta, soupe…" aria-label="Chercher une recette" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="Effacer la recherche" hidden>×</button></div></div></div>
+<main class="in">
+<fieldset><legend>Saison</legend><div class="row" id="sais"></div></fieldset>
+<fieldset><legend>Type de plat</legend><div class="row" id="cats"></div></fieldset>
+<fieldset id="bf" hidden><legend>Livre</legend><div class="row" id="books"></div></fieldset>
+<details id="det"><summary>Tous les ingrédients</summary><div class="row" id="ings"></div></details>
+<div class="row" id="sel"></div>
+<div class="head"><h2 id="n" aria-live="polite"></h2><button class="link" id="reset" hidden>Tout effacer</button></div>
+<p class="note" id="sn" hidden>Les saisons sont estimées d’après les ingrédients : les livres ne les indiquent pas.</p>
+<p class="note" id="inc" hidden></p>
+<div id="out"></div><button class="chip" id="more" hidden>Afficher la suite</button>
+</main>
+<footer><div class="in"><p>Les recettes viennent de l’index de chaque livre, qui ne cite que les ingrédients principaux. Les saisons sont une estimation.</p></div></footer>
+<script>
+{
+/* Pour ajouter un livre : un objet de plus dans LIVRES.
+   Une ligne = pages|recette|ingrédients|saisons (P, E, A, H ; vide = toute l'année)|autres mots-clés|numéro du type (facultatif)
+   incomplet : texte affiché tant qu'il manque des pages de l'index
+   chapitres : [première page, numéro du type dans TYPES] */
+const TYPES=[["Brunch","#f3c63f","#2b1420"],["Légumes crus","#a5cf4c","#2b1420"],["Légumes cuits","#3b8a34","#fff"],["Riz, céréales, légumes secs","#f08a35","#2b1420"],["Pâtes et nouilles","#2aa6a4","#2b1420"],["Viandes","#cf2c30","#fff"],["Poissons","#2f5fb3","#fff"],["Desserts","#cf3a86","#fff"],["Soupes","#7a4a9e","#fff"],["Pains, tartes et tourtes","#8c4a2f","#fff"]];
+const LIVRES=[
+{titre:"Simple",auteur:"Ottolenghi",chapitres:[[1,0],[25,1],[49,2],[154,3],[176,4],[200,5],[241,6],[266,7]],recettes:`
+6|Œufs braisés aux poireaux et au zaatar|Œufs, Poireaux, Zaatar|AH||
+7|Omelettes à la harissa et au manchego|Œufs, Harissa, Fromage, Manchego|||
+9|Frittata moelleuse aux courgettes|Œufs, Courgettes|E||
+10-11|Toasts briochés, champignons et œufs pochés|Champignons, Œufs|A||
+13|Brouillade de tofu à la harissa|Tofu, Harissa|||
+14|Tartines au beurre d’avocat et tomates en sauce vierge|Avocat, Tomates|E|Sauce vierge à la tomate|
+16|Pain de betterave au chèvre et aux graines|Betteraves, Fromage, Chèvre, Graines|AH||9
+19|Pain de maïs au fromage et au piment|Maïs, Fromage, Piments|||9
+20|Croquettes aux petits pois, à la feta et au zaatar|Petits pois, Fromage, Feta, Zaatar|PE||
+22|Galettes iraniennes aux herbes|Herbes, Épine-vinette|||
+26|Soupe froide de concombre, chou-fleur et gingembre|Concombre, Chou-fleur, Gingembre|E||8
+29|Carpaccio de tomates cœurs de bœuf au gingembre|Tomates, Cébettes (oignons verts), Gingembre|E|Sauce aux cébettes et au gingembre|
+30-31|Raïta de tomates et de concombres|Tomates, Concombre, Yaourt, Citron confit, Piments|E|Caviar de piments|
+31|Tagliatelles de courgettes au thym et aux noix|Courgettes, Thym, Noix|E|Salade|
+33|Salade de tomates aux anchois et aux câpres|Tomates, Anchois, Câpres|E||
+34|Méli-mélo de tomates, échalion au sumac et pignons|Tomates, Échalion, Sumac, Pignons|E|Salade|
+36|Salade fraîcheur au tahin et au zaatar|Tahin, Zaatar|||
+37|Salade verte, sauce fourre-tout|Laitue|PE||
+38|Salade de mâche et de concombre|Mâche, Concombre|PE||
+40|Salade de pastèque, granny smith et citron vert|Pastèque, Pomme, Citron vert|E||
+41|Cresson et radicchio aux pêches, framboises et cinq épices|Cresson, Radicchio, Pêches, Framboises, Cinq épices|E|Salade|
+43|Burrata au basilic, brochettes de raisin grillé|Fromage, Burrata, Basilic, Raisin|EA||
+46|Taboulé de chou-fleur|Chou-fleur|AH||
+47|Salade toute verte aux cébettes et aux herbes|Cébettes (oignons verts), Herbes|PE|Vinaigrette|
+52|Soupe de lentilles corail au curry, tomates et lait de coco|Lentilles, Curry, Tomates, Noix de coco|AH||8
+53|Velouté de courgettes, petits pois et basilic|Courgettes, Petits pois, Basilic|E|Soupe|8
+54-55|Soupe de citrouille au safran et à l’orange|Citrouille, Safran, Orange|AH||8
+56|Courgettes à l’étuvée, ail et origan|Courgettes, Ail, Origan|E||
+57|Écrasé de courgettes à l’ail et aux herbes|Courgettes, Ail, Herbes|E||
+60-61|Courgettes farcies, sauce vierge aux pignons|Courgettes, Pignons|E||
+63|Courgettes et petits pois aux herbes, semoule au lait|Courgettes, Petits pois, Herbes, Semoule|E||
+64|Aubergines rôties aux anchois et à l’origan|Aubergines, Anchois, Origan|E||
+66-67|Aubergines rôties, sauce yaourt et curry|Aubergines, Yaourt, Curry|E||
+68|Tomates cœurs de bœuf grillées, piment, ail et gingembre|Tomates, Piments, Ail, Gingembre|E||
+70|Chaud-froid de tomates cerise au yaourt citronné|Tomates, Yaourt, Citron|E||
+72-73|Tomates, bettes et épinards aux amandes|Tomates, Bettes, Épinards, Amandes|EA||
+75|Poêlée de brocoli et kale à l’ail, cumin et citron vert|Brocolis, Kale, Chou, Ail, Cumin, Citron vert|AH||
+76|Rapini à la sauce soja, ail et cacahuètes|Brocolis, Sauce soja, Ail, Cacahuètes|AH||
+80|Chou rôti à l’estragon et au pecorino|Chou, Estragon, Fromage, Pecorino|AH||
+81|Kale mariné à la moutarde, asperges et fèves|Kale, Chou, Moutarde, Asperges, Fèves|P||
+82-83|Asperges rôties aux amandes, aux câpres et à l’aneth|Asperges, Amandes, Câpres, Aneth|P||
+85|Chou palmier au chorizo et au citron confit|Chou, Chorizo, Citron confit|AH||
+86|Gombos express, sauce aigre-douce|Gombos|E||
+87|Wok de Garry : chou sauté à l’ail et au piment|Chou, Ail, Piments|AH||
+91|Cru-cuit de chou-fleur, grenade et pistaches|Chou-fleur, Grenade, Pistaches|AH|Salade|
+92|Gratin de chou-fleur à la moutarde|Chou-fleur, Moutarde, Fromage|AH||
+94-95|Chou-fleur rôti entier, sauce verte au sésame|Chou-fleur, Sésame|AH||
+98-99|Salade de chou-fleur et d’œufs à la reine|Chou-fleur, Œufs, Curry|AH||
+100|Pois chiches et feuilles de bette au yaourt|Pois chiches, Bettes, Yaourt|EA||
+101|Mijoté de haricots plats à la tomate|Haricots plats, Tomates|E||
+104|Haricots verts et tofu en sauce rouge|Haricots verts, Tofu, Tomates|E||
+106|Guacamole revisité aux saveurs printanières|Avocat, Fèves|P||
+107|Purée de haricots blancs au muhammara|Haricots blancs, Poivrons|E||
+111|Salade de haricots verts aux deux citrons|Haricots verts, Citron|E||
+112|Châtaignes et champignons au zaatar|Châtaignes, Champignons, Zaatar|AH||
+113|Choux de Bruxelles au beurre noisette et à l’ail noir|Choux de Bruxelles, Ail noir|AH||
+116|Carottes nouvelles rôties, harissa et grenade|Carottes, Harissa, Grenade|PA||
+118|Salade de carottes à la cannelle, sauce au yaourt et aux herbes|Carottes, Cannelle, Yaourt, Herbes|||
+119|Butternut rôtie aux lentilles et au gorgonzola|Butternut, Lentilles, Fromage, Gorgonzola|AH|Courge|
+122|Butternut rôtie avec maïs, feta et graines de courge|Butternut, Maïs, Fromage, Feta, Graines|AH|Courge|
+125|Salade de betteraves rôties au yaourt et au citron confit|Betteraves, Yaourt, Citron confit|AH||
+128|Céleri-rave rôti entier|Céleri-rave|AH||
+130|Purée de pommes de terre à l’huile d’olive|Pommes de terre, Huile d’olive|||
+131|Purée de patates douces, sauce aux herbes et au citron vert|Patates douces, Herbes, Citron vert|AH||
+134-135|Pommes de terre en robe des champs, gorgonzola et épinards|Pommes de terre, Épinards, Fromage, Gorgonzola|PA||
+136|Pommes de terre en robe des champs, œufs et sauce au thon|Pommes de terre, Œufs, Thon|||
+138|Frites au four à la feta et à l’origan|Pommes de terre, Fromage, Feta, Origan|||
+139|Pommes de terre sautées au romarin et au sumac|Pommes de terre, Romarin, Sumac|||
+142|Pommes de terre à la harissa et à l’ail confit au four|Pommes de terre, Harissa, Ail|||
+145|Frites de patate douce épicées|Patates douces, Piments|AH||
+146|Salade croquante, laitue et robes des champs|Laitue, Pommes de terre, Harissa, Citron confit|PE|Sauce au citron|
+147|Pommes de terre nouvelles et petits pois à la coriandre|Pommes de terre, Petits pois, Coriandre|PE||
+150-151|Pizza blanche aux pommes de terre, anchois et sauge|Pommes de terre, Anchois, Sauge|||9
+157|Salade de haricots verts au sarrasin|Haricots verts, Sarrasin|E||
+158|Taboulé à ma façon|Semoule, Tomates|E||
+159|Ragoût de lentilles aux aubergines|Lentilles, Aubergines|E||
+162|Boulgour à la tomate, aux aubergines et au yaourt citronné|Boulgour, Tomates, Aubergines, Yaourt, Citron|E||
+164-165|Boulgour aux champignons et à la feta|Boulgour, Champignons, Fromage, Feta|A||
+166-167|Lentilles du Puy au caviar d’aubergine, tomates et yaourt|Lentilles, Aubergines, Tomates, Yaourt|E||
+168|Riz pilaf aux oignons et à l’ail noir|Riz, Oignons, Ail noir|||
+171|Riz à la menthe, à la grenade et aux olives vertes|Riz, Menthe, Grenade, Olives|A|Garniture grenade et olives vertes|
+173|Riz gluant et julienne croustillante|Riz|||
+174|Riz au four aux tomates confites et à l’ail|Riz, Tomates, Ail|E||
+178|Nouilles de riz froides au concombre et au pavot|Nouilles, Concombre, Pavot|E|Salade|
+181|Sobas froides au citron vert, à la cardamome et à l’avocat|Nouilles, Citron vert, Cardamome, Avocat|||
+183|Salade de spaghettis de mer au sésame|Spaghettis de mer, Sésame, Tahin||Vinaigrette au tahin|
+184-185|Pâtes à la sicilienne|Pâtes, Aubergines, Tomates|E||
+187|Tagliatelles piquantes aux tomates cerise|Pâtes, Tomates, Piments|E||
+188|Pappardelle aux olives noires, câpres et harissa à la rose|Pâtes, Olives, Câpres, Harissa|||
+191|Gigli aux pois chiches et au zaatar|Pâtes, Pois chiches, Zaatar|||
+193|Risoni aux crevettes, tomates et feta marinée|Pâtes, Crevettes, Tomates, Fromage, Feta|E||
+194|Trofie au basilic et aux pistaches|Pâtes, Basilic, Pistaches, Fromage|E||
+197|Spaghettis à la salicorne et aux anchois|Pâtes, Salicorne, Anchois|E||
+198|Gnocchis à la romaine|Semoule, Fromage|||
+204|Boulettes d’agneau à la feta|Agneau, Fromage, Feta|||
+205|Salade au bœuf et au basilic|Bœuf, Basilic|E||
+206-207|Parmentier d’agneau au sésame|Agneau, Sésame||Sauce sésame|
+208-209|Noisettes d’agneau aux amandes et à la fleur d’oranger|Agneau, Amandes, Fleur d’oranger|||
+212-213|Pain de viande, agneau, tahin et tomates|Agneau, Tahin, Tomates|E||
+214|Arayes d’agneau au tahin et au sumac|Agneau, Tahin, Sumac, Fromage|||
+215|Épaule d’agneau confite|Agneau|||
+217|Bouchées d’agneau à la pistache, sauce au yaourt et au sumac|Agneau, Pistaches, Yaourt, Sumac||Boulettes|
+218|Parmentier d’agneau épicé aux haricots blancs|Agneau, Haricots blancs|AH||
+219|Poulet rôti d’Arnold|Poulet, Châtaignes|AH||
+220|Boulettes de bœuf au citron et au céleri|Bœuf, Citron, Céleri-rave|AH||
+221|Boulettes de bœuf à la ricotta et à l’origan|Bœuf, Fromage, Ricotta, Origan|||
+224-225|Faux-filet épicé, sauce poivron-citron|Bœuf, Poivrons, Citron, Harissa|E||
+227|Poulet rôti au citron|Poulet, Citron|||
+229|Cuisses de poulet Marbella|Poulet|||
+230|Poulet au miso, gingembre et citron vert|Poulet, Miso, Gingembre, Citron vert|||
+231|Porc sauté au gingembre, cébettes et aubergines|Porc, Gingembre, Cébettes (oignons verts), Aubergines|E||
+235|Aiguillettes de poulet panées aux graines|Poulet, Graines|||
+236-237|Mijoté de poulet au chocolat et croustillant de maïs|Poulet, Chocolat, Maïs|AH||
+243|Tartare de truite au beurre noisette et aux pistaches|Truite, Poisson, Pistaches|||
+244-245|Filet de maquereau, sauce vierge pistache et cardamome|Maquereau, Poisson, Pistaches, Cardamome, Tomates|E||
+246|Saumon grillé, sauce aux pignons|Saumon, Poisson, Pignons|||
+248-249|Truite rôtie, sauce vierge tomates, orange et épine-vinette|Truite, Poisson, Tomates, Orange, Épine-vinette|E||
+250|Flétan à la tomate et au piment, sauce sésame|Flétan, Poisson, Tomates, Piments, Sésame|E||
+252|Bâtonnets de poisson à la noix de coco|Poisson, Noix de coco|||
+254|Tacos aux croquettes de poisson et à la mangue|Poisson, Mangue|||
+257|Croquettes de poisson fumé au panais|Poisson, Panais|AH||
+258|Salade de légumes et de gambas grillés|Crevettes, Maïs, Tomates|E|Vinaigrette|
+259|Ragoût d’encornets au poivron rouge|Encornets, Poivrons|E||
+260-261|Bar rôti au soja et au gingembre|Bar, Poisson, Sauce soja, Gingembre|||
+262|Pétales de cabillaud, pois chiches et harissa|Cabillaud, Poisson, Pois chiches, Harissa|||
+263|Croquettes de crevettes au maïs|Crevettes, Maïs|E||
+268-269|Cheesecake sucré-salé à la cerise|Cerises|E||
+271|Crème aux œufs fraise-rhubarbe|Œufs, Fraises, Rhubarbe|P||
+272|Verrines de fraises rôties au sumac et yaourt égoutté|Fraises, Sumac, Yaourt|PE||
+274|Financier mûre-prune au laurier|Mûres, Prunes, Laurier, Amandes|EA|Gâteau|
+276|Cake aux myrtilles, citron et amandes|Myrtilles, Citron, Amandes|E|Gâteau|
+278|Clafoutis aux figues et au thym|Figues, Thym|EA||
+280-281|Cheesecake sans cuisson au miel et au yaourt|Miel, Yaourt|||
+283|Gâteau pêche-framboise aux noisettes|Pêches, Framboises, Noisettes|E||
+285|Gâteau aux pommes et aux épices|Pomme, Épices|AH||
+286-287|Roulés noisette, sésame et Nutella|Noisettes, Sésame, Chocolat|||
+288|Barres chocolatées à la menthe et à la pistache|Chocolat, Menthe, Pistaches|||
+290-291|Bruns de Bâle|Chocolat|||
+292-293|Semifreddo à la framboise|Framboises|E||
+`},
+{titre:"Comfort",auteur:"Ottolenghi",incomplet:"« Comfort » est incomplet : seule la fin de son index (de M à Z) est ajoutée. Il manque des recettes et des ingrédients.",recettes:`
+22|Dutch baby aux tomates rôties|Œufs, Tomates|E|Crêpe|0
+25|Œufs et cresson au pesto|Œufs, Cresson, Pistaches|P|Pesto|0
+26|Sambal aux œufs façon chakchouka|Œufs, Tomates|E||0
+29|Frittata de poireaux, tomates et curcuma|Œufs, Poireaux, Tomates, Curcuma, Piments||Zhoug|0
+30-31|Tortang talong (omelette à l’aubergine)|Œufs, Aubergines, Tomates, Tahin, Yaourt|E|Sauce au tahin|0
+34|Œufs vapeur aux crevettes et à la ciboulette|Œufs, Crevettes, Ciboulette|||0
+40|Crêpes et pâte à tartiner sésame-noisettes|Noisettes, Sésame, Praliné, Œufs|||0
+42|Crêpes au curry et fromage|Poulet, Curry, Fromage, Œufs|||0
+44|Crêpes au citron, mascarpone et thym|Citron, Mascarpone, Thym, Œufs|||0
+46|Pancakes de polenta et salade de maïs aux épices|Polenta, Maïs|E||0
+49|Pancakes pleins de trous|Semoule, Noix de pécan|||0
+53|Soupe d’aubergines, tomates et poivrons rôtis|Aubergines, Tomates, Poivrons|E||8
+54|Mulligatawny|Poulet, Poivrons, Riz, Tomates||Soupe tadka|8
+55|Soupe de pois cassés et jambon|Pois cassés, Jambon, Porc, Petits pois, Menthe, Tomates|AH|Salsa aux petits pois et menthe|8
+58|Soupe aux boulettes de matzo|Œufs, Poulet|AH|Bouillon de volaille|8
+61|Soupe au pain, fromage et chou vert|Pain, Fromage, Chou, Poisson|AH||8
+62|Houmous|Pois chiches, Tahin, Piments|||3
+63|Houmous de pois chiches et fenouil|Pois chiches, Fenouil, Tomates, Olives, Poivrons|E|Garniture tomates, olives et poivron|3
+68|Beignets de riz au fromage|Riz, Fromage, Petits pois, Piments, Miel||Dip piment-miel|3
+72|Pakoras de chou-fleur et butternut|Chou-fleur, Butternut, Tamarin|AH|Courge, sauce au tamarin|2
+76|Dip au piment et gingembre (accompagnement)|Piments, Gingembre||Sauce|2
+78|Sando au poulet et mayonnaise à la harissa|Poulet, Pain, Harissa, Yaourt||Sandwich, yaourt aux épices|5
+80|Galettes de saumon et sauce rémoulade façon chermoula|Saumon, Poisson, Patates douces, Pommes de terre|||6
+83|Boulettes de viande au nuoc cham, concombre et menthe|Porc, Riz, Concombre, Menthe, Piments|E||5
+86|Caponata au céleri et à la burrata|Céleri, Burrata, Fromage, Olives, Tomates|E||2
+87|Crème d’aubergine fumée façon salade César|Aubergines, Radis, Poivrons, Yaourt, Poisson, Moutarde, Sirop d’érable|E|Croûtons à la moutarde et au sirop d’érable, pain|2
+91|Salade de courgettes confites et saumon|Courgettes, Saumon, Poisson, Roquette, Pignons, Échalotes|E|Pickles d’échalotes marinées|6
+92|Vermicelles de riz et poisson au curcuma, aneth et oignons verts|Nouilles, Poisson, Curcuma, Aneth, Cébettes (oignons verts), Piments||Nuoc cham|4
+93|Aubergines à la vapeur|Aubergines, Tahin|E||2
+97|Épinards et artichauts « à la crème »|Épinards, Artichauts, Tofu, Piments|P|Végan|2
+98|Ragù de champignons|Champignons|A||2
+101|Haricots blancs aux tomates cerises rôties|Haricots blancs, Tomates, Yaourt|E||3
+102|Toasts aux haricots verts braisés|Haricots verts, Tomates, Pain|E||2
+105|Céleri-rave rôti et crème au gorgonzola|Céleri-rave, Fromage, Gorgonzola, Poivrons|AH||2
+106|Carottes rôties et dukkah aux feuilles de curry|Carottes, Noix de cajou, Feuilles de curry, Yaourt|||2
+109|Chimichurri aux olives (accompagnement)|Olives||Sauce|2
+115|Tarator aux noix et vinaigrette à l’estragon (accompagnement)|Noix, Estragon||Sauce|2
+116|Panais rôtis au parmesan et au poivre|Panais, Fromage, Parmesan|AH||2
+121|Poulet rôti avec la marinade de tante Pauline|Poulet|||5
+122|Poulet aux épices de Steph|Poulet, Piments|||5
+124-125|Riz au lait de coco, sauce aux cacahuètes et relish au concombre|Riz, Noix de coco, Cacahuètes, Concombre|E||3
+125|Poulet mariné aux épices|Poulet|||5
+128|Poulet rôti et dukkah aux feuilles de curry|Poulet, Noix de cajou, Feuilles de curry|||5
+132|Poulet chasseur en version été, salsa aux herbes|Poulet, Tomates, Olives, Herbes, Pain|E||5
+133|Riz au citron et boulettes de fromage, beurre au piment|Riz, Citron, Fromage, Ricotta, Olives, Piments|||3
+136|Blancs de poulet pochés à l’asiatique, chou chinois et cacahuètes au rayu|Poulet, Chou chinois, Cacahuètes, Piments|AH||5
+139|Pain de viande shawarma aux oignons caramélisés|Oignons, Yaourt, Grenade||Yaourt à la grenade|5
+144|Sauce gribiche (accompagnement)|Œufs|||2
+146|Riz au fromage, gombos et tomates|Riz, Fromage, Gombos, Tomates|E||3
+148|Fenouil et cabillaud braisés aux haricots et beurre ’nduja|Cabillaud, Poisson, Fenouil, Haricots, ’Nduja|A||6
+153|Saumon rôti alla puttanesca|Saumon, Poisson, Tomates, Olives|E|Salsa, huile parfumée|6
+157|Dahl de lentilles corail, pommes de terre et fenouil|Lentilles, Pommes de terre, Fenouil, Tomates|AH||3
+158|Oyakodon|Poulet, Œufs, Riz|||5
+162|Poitrine de porc braisée à la sauce soja, œufs et tofu|Porc, Œufs, Tofu, Sauce soja|||5
+164|Ragoût de butternut au tamarin et lait de coco|Butternut, Tamarin, Noix de coco|AH|Courge|2
+165|Pains plats au cumin et à la coriandre|Pain, Cumin, Coriandre|||9
+169|Curry de crevettes et asperges au curcuma frais et au poivre|Crevettes, Asperges, Curcuma, Concombre, Piments|P|Relish au concombre|6
+170|Curry de thon à la citronnelle et au galanga|Thon, Poisson, Citronnelle, Galanga, Pak choï|||6
+174|Curry de poulet et feuilles de combava aux nouilles|Poulet, Nouilles, Combava|||5
+176|Boulettes de poulet, pommes de terre et citron|Poulet, Pommes de terre, Citron, Yaourt||Sauce au yaourt|5
+179|Agneau braisé aux haricots blancs et au yaourt|Agneau, Haricots blancs, Tomates, Yaourt|AH||5
+181|Saucisses aux lentilles et crème à la moutarde|Saucisses, Lentilles, Moutarde, Poivrons|AH||5
+184|Nouilles au thé vert, avocat et radis|Nouilles, Thé vert, Avocat, Radis, Citron, Sauce soja|P|Radis marinés au saké, sauce citron-soja|4
+187|Nasi goreng aux crevettes et haricots verts|Riz, Crevettes, Haricots verts, Œufs, Piments|E||3
+188|Ramen express aux champignons|Nouilles, Champignons, Cébettes (oignons verts)|A|Sauce aux oignons verts|4
+191|Poisson et riz au gingembre|Poisson, Riz, Gingembre, Cébettes (oignons verts), Piments||Dip au piment et gingembre|6
+192|Tofu froid et vinaigrette épicée au sésame|Tofu, Sésame||Sauce|3
+194|Congee au poulet|Poulet, Riz, Oignons|||3
+196|Mapo tofu aux champignons et kimchi|Tofu, Champignons, Kimchi, Cébettes (oignons verts)|A||2
+201|Pâtes au pesto, haricots grillés et pommes de terre|Pâtes, Haricots, Pommes de terre, Pignons|E||4
+202|Orecchiette aux oignons caramélisés, noisettes grillées et feuilles de sauge frites|Pâtes, Oignons, Noisettes, Sauge|AH||4
+205|Linguine au beurre miso, shiitake et épinards|Pâtes, Champignons, Shiitake, Épinards, Miso|PA||4
+206|Rigatoni al ragù bianco|Pâtes, Porc, Pommes de terre, Poisson|||4
+207|Pâtes à la bolognaise d’Helen|Pâtes, Porc||Pappardelle|4
+210-211|Boulettes de viande Stroganoff|Porc, Pâtes||Pappardelle|5
+213|Poulet en cocotte à l’orzo et aux cèpes|Poulet, Pâtes, Champignons, Cèpes, Piments|A||5
+214|Lasagnes aux courgettes et fenouil|Pâtes, Courgettes, Fenouil, Fromage, Ricotta, Cébettes (oignons verts)|E||4
+215|Lasagnes au ragù de saucisse pour un repas solo|Pâtes, Saucisses, Tomates|||4
+218|Pâtes au four aux tomates et aubergines|Pâtes, Tomates, Aubergines|E||4
+220|Sauté de dinde « rags-to-riches » et polenta|Dinde, Polenta|||5
+223|Polenta gratinée aux courgettes et harissa verte|Polenta, Courgettes, Harissa, Poivrons|E||3
+224|Salade de pommes de terre de Verena|Pommes de terre, Pancetta|||2
+227|Frites maison à l’indonésienne|Pommes de terre, Piments|||2
+228|Pommes de terre croustillantes au romarin et au zaatar|Pommes de terre, Romarin, Zaatar|||2
+231|Aligot à l’ail et poireaux rôtis au thym|Pommes de terre, Poireaux, Fromage, Ail, Thym, Cébettes (oignons verts)|AH||2
+232|Gratin de pommes de terre, fenouil et saumon fumé|Pommes de terre, Fenouil, Saumon, Poisson|AH||2
+234|Pommes de terre et aubergines rôties, sauce verte au tahin|Pommes de terre, Aubergines, Tahin, Chou rouge|E|Pickles express de chou rouge|2
+238-239|Börek aux épinards|Épinards, Fromage, Ricotta, Pignons, Tahin, Tomates, Harissa|PA|Sauce tomate à la harissa, sauce au tahin|9
+242-243|Butteries au fromage et oignons verts|Fromage, Cébettes (oignons verts)||Petits pains|9
+246|Roulés à la saucisse et sauce moutarde au miel|Saucisses, Moutarde, Miel, Pâte feuilletée|||9
+249|Demi-lunes aux pommes de terre, fromage et chermoula|Pommes de terre, Fromage, Olives, Pâte feuilletée|||9
+252-253|Tourte au bœuf, ail noir et baharat|Bœuf, Ail noir, Navets, Pommes de terre, Tomates, Olives, Pâte feuilletée|AH||9
+254|Rugelachs aux poireaux, fromage et zaatar|Poireaux, Fromage, Zaatar|AH||9
+256-257|Tarte aux tomates rôties, fromage et pâte Marmite|Tomates, Fromage|E||9
+260|Fish pie « bohème »|Poisson, Tomates, Céleri, Haricots blancs||Purée de céleri et haricots blancs, tourte|6
+263|Pain aux épinards et asperges|Pain, Épinards, Asperges|P||9
+264|Pain express aux carottes et vadouvan|Pain, Carottes, Vadouvan, Yaourt|||9
+266-267|Bread rolls|Pain||Petits pains|9
+273|Pudding de flocons d’avoine à la cannelle, banane et fraises|Flocons d’avoine, Cannelle, Banane, Fraises|PE||7
+274|Biscuits sans gluten au chocolat blanc caramélisé et noix de macadamia|Chocolat, Noix de macadamia|||7
+277|Baked custard servie en affogato|Œufs, Noix de coco||Crème|7
+280|Mess au citron, myrtilles, pâte à kataifi et meringue|Citron, Myrtilles, Yaourt|E|Crème au yaourt|7
+286|Mousse au chocolat et caramel à l’orange|Chocolat, Orange, Œufs|||7
+289|Gâteau aux pommes, mûres et gingembre|Pomme, Mûres, Gingembre|A||7
+290-291|Gâteau hollandais aux pommes|Pomme|AH||7
+296|Cheesecake sans pâte et compote de prunes|Prunes, Yaourt|EA||7
+298|Gâteau texan végan||||7
+300-301|Kaiserschmarrn|Prunes|EA|Pancakes|7
+302|Crème au tahin et halva (accompagnement)|Tahin, Halva|||7
+305|Pudding malté aux figues|Figues|||7
+`}
+];
+const S={P:"Printemps",E:"Été",A:"Automne",H:"Hiver"},$=i=>document.getElementById(i);
+const now="HHPPPEEEAAAH"[new Date().getMonth()];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+const STOP=new Set("a au aux de des du d l la le les et en un une avec sur".split(" "));
+const words=s=>s.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w)).map(w=>w.length>3?w.replace(/[sx]$/,""):w);
+const R=LIVRES.flatMap((b,bi)=>b.recettes.trim().split("\n").map(l=>{
+ const [p,nom,ing,s,plus,ty]=l.split("|"),p0=parseInt(p),cat=ty?+ty:b.chapitres.filter(c=>c[0]<=p0).pop()[1],I=ing.split(",").map(x=>x.trim()).filter(Boolean);
+ const extra=I.includes("Crevettes")?" gambas":"";
+ return {p,p0,nom,I,s,plus,cat,bi,tags:I.map(x=>words(x).join(" ")),w:new Set(words([nom,ing,plus,TYPES[cat][0],b.titre,b.auteur].join(" ")+extra))}}));
+const all=new Set(R.flatMap(r=>[...r.w])),cnt={};
+R.forEach(r=>r.I.forEach(i=>cnt[i]=(cnt[i]||0)+1));
+const ings=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,"fr"));
+let st={q:"",s:"",c:-1,b:-1,i:[],n:60};
+const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
+const card=r=>`<li style="--c:${TYPES[r.cat][1]};--t:${TYPES[r.cat][2]}"><span class="dot" aria-hidden="true">${r.p0}</span><div><b>${esc(r.nom)}</b><p class="meta">${esc(LIVRES[r.bi].titre)}, p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</p><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div></li>`;
+function draw(){
+ const q=words(st.q),qs=q.join(" ");
+ let L=R.filter(r=>(st.c<0||r.cat===st.c)&&(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i))
+  &&q.every(t=>all.has(t)?r.w.has(t):[...r.w].some(w=>w.startsWith(t))));
+ const rank=r=>(st.s&&!r.s?10:0)+(qs&&!r.tags.some(t=>t===qs)?1:0);
+ L.sort((a,b)=>rank(a)-rank(b)||a.bi-b.bi||a.p0-b.p0);
+ const V=L.slice(0,st.n),ul=a=>a.length?`<ul>${a.map(card).join("")}</ul>`:"";
+ const A=V.filter(r=>r.s),B=V.filter(r=>!r.s);
+ $("out").innerHTML=!L.length?`<p class="empty">Aucune recette ne correspond. Essaie un seul ingrédient, ou enlève un filtre.</p>`
+  :st.s?(A.length?`<h3>De saison</h3>`+ul(A):"")+(B.length?`<h3>Bonnes toute l’année</h3>`+ul(B):""):ul(V);
+ $("n").textContent=L.length+(L.length>1?" recettes":" recette");
+ const M=[...new Set(L.map(r=>r.bi))].map(i=>LIVRES[i].incomplet).filter(Boolean);$("inc").hidden=!M.length;$("inc").textContent=M.join(" ");
+ $("more").hidden=L.length<=st.n;$("clr").hidden=!st.q;$("sn").hidden=!st.s;
+ $("reset").hidden=!(st.q||st.s||st.c>=0||st.b>=0||st.i.length);
+ const X=["sais","cats","books"].map(i=>[i,$(i).scrollLeft]);
+ $("sais").innerHTML=Object.keys(S).map(k=>chip("s",k,st.s===k,S[k]+(k===now?" <small>en ce moment</small>":""))).join("");
+ $("cats").innerHTML=TYPES.map((t,i)=>chip("c",i,st.c===i,`<i style="--c:${t[1]}"></i>${t[0]}`)).join("");
+ $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,esc(b.titre))).join("");$("bf").hidden=LIVRES.length<2;X.forEach(([i,x])=>$(i).scrollLeft=x);
+ const y=$("ings").scrollTop;
+ $("ings").innerHTML=ings.map(i=>chip("i",i,st.i.includes(i),`${esc(i)} <small>${cnt[i]}</small>`)).join("");$("ings").scrollTop=y;
+ $("sel").innerHTML=st.i.map(i=>`<button class="chip" data-k="i" data-v="${esc(i)}" aria-pressed="true" aria-label="Retirer ${esc(i)}">${esc(i)} <span aria-hidden="true">×</span></button>`).join("");
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-k]");if(!b)return;
+ const k=b.dataset.k,v=b.dataset.v,box=b.parentElement.id,inCard=b.closest("li");
+ if(k==="i")st.i=st.i.includes(v)?st.i.filter(x=>x!==v):[...st.i,v];
+ else if(k==="s")st.s=st.s===v?"":v;else st[k]=st[k]===+v?-1:+v;
+ st.n=60;draw();
+ if(inCard)$("sel").scrollIntoView({block:"center"});
+ else if(box)[...$(box).children].find(x=>x.dataset.v===v)?.focus({preventScroll:true});
+});
+$("q").addEventListener("input",e=>{st.q=e.target.value;st.n=60;draw()});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
+$("clr").addEventListener("click",()=>{st.q=$("q").value="";draw();$("q").focus()});
+$("reset").addEventListener("click",()=>{st={q:"",s:"",c:-1,b:-1,i:[],n:60};$("q").value="";draw()});
+$("more").addEventListener("click",()=>{st.n+=60;draw()});
+$("sum").textContent=`${R.length} recettes dans ${LIVRES.length} livres`;
+const start=d=>{if(d&&d.st){st={...st,...d.st};$("q").value=st.q}draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
