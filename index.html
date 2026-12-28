@@ -85,6 +85,7 @@ dialog textarea{display:block;width:100%;height:84px;margin:6px 0 12px;padding:1
 .pn{margin:0 0 4px;font-size:15px;font-style:italic;color:var(--soft);overflow-wrap:anywhere;white-space:pre-line}
 .det{grid-column:1/-1;background:var(--tint);border-radius:22px;padding:14px;display:grid;gap:12px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo .chip{justify-content:center;padding:0 6px}
+.dsais{display:flex;flex-wrap:wrap;gap:6px}.dsais .chip{flex:1 1 auto;justify-content:center;padding:0 8px;font-size:15px;min-height:42px}
 .nouv{border-style:dashed;border-color:var(--soft)}
 #fe{display:flex;gap:8px;width:100%}#fe input{flex:1;height:46px;padding:0 16px;border:1.5px solid var(--soft);border-radius:23px;background:var(--field)}
 .det textarea{display:block;width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--field);color:inherit;font:inherit;resize:vertical}
@@ -1086,8 +1087,8 @@ R.forEach(r=>{const k=(LIVRES[r.bi].cle||LIVRES[r.bi].titre)+"|"+r.p0;r.id=seen.
 const KEY="mes-recettes.corbeille";
 let bin=new Set(),stored=true;
 /* Le rangement des recettes, à part de la corbeille : par liste, identifiant -> texte.
-   favoris et faites n'ont pas de texte ; notes : le texte ; etiquettes : identifiant#étiquette -> étiquette. */
-const FICHES=KEY.replace("corbeille","fiches"),LISTES=["favoris","faites","notes","etiquettes"],vide=()=>Object.fromEntries(LISTES.map(l=>[l,new Map()]));
+   favoris et faites n'ont pas de texte ; notes : le texte ; saisons : celles choisies à la main (« Été, Automne » ou « Toute l’année ») ; etiquettes : identifiant#étiquette -> étiquette. */
+const FICHES=KEY.replace("corbeille","fiches"),LISTES=["favoris","faites","notes","etiquettes","saisons"],vide=()=>Object.fromEntries(LISTES.map(l=>[l,new Map()]));
 let D=vide();
 const load=()=>{try{
  const a=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(a))bin=new Set(a);
@@ -1151,7 +1152,8 @@ const relier=txt=>{
 load();
 /* e : étiquette affichée ("*favoris", "*faites" ou "#nom") ; o : recette ouverte ; c : création d'une étiquette en cours */
 /* m : mots déjà validés, un par ingrédient ; ils s'ajoutent à q, le mot en cours */
-const neuf=()=>({q:"",m:[],s:"",b:-1,i:[],e:"",o:"",c:false,n:60,t:false});
+/* f : saisons de la recette ouverte avant sa correction ; elle garde sa place dans la liste jusqu'à ce qu'on referme sa fiche */
+const neuf=()=>({f:null,q:"",m:[],s:"",b:-1,i:[],e:"",o:"",c:false,n:60,t:false});
 let st=neuf();
 /* étiquettes connues : celles des recettes, plus celles vues depuis l'ouverture, pour qu'un décochage ne les fasse pas disparaître sous le doigt */
 const connues=new Set();
@@ -1164,9 +1166,13 @@ const svg=(d,c="")=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="c
 const COEUR="M12 20.500C5 15.500 3 12 3 8.700A4.700 4.700 0 0 1 12 6.800 4.700 4.700 0 0 1 21 8.700C21 12 19 15.500 12 20.500z",FAIT="M4.500 12.500l5 5L19.500 7",POUB="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5";
 const marques=id=>{const f=D.favoris.has(id),x=D.faites.has(id),e=deRecette(id),n=D.notes.get(id);
  return(f||x||e.length?`<div class="mk">${f?`<span class="fav" role="img" aria-label="Favori">${svg(COEUR,"plein")}</span>`:""}${x?`<span class="fait">${svg(FAIT)}Déjà faite</span>`:""}${e.map(z=>`<span class="et">${esc(z)}</span>`).join("")}</div>`:"")+(n?`<p class="pn">${esc(n)}</p>`:"")};
+const ANNEE="Toute l’année",nomsS=s=>s?[...s].map(k=>S[k]).join(", "):ANNEE;
+R.forEach(r=>r.s0=r.s);
+/* les saisons choisies par Johanna remplacent celles du livre */
+const saisons=()=>R.forEach(r=>{const v=D.saisons.get(r.id);r.s=v===undefined?r.s0:Object.keys(S).filter(k=>words(v).includes(cle(S[k]))).join("")});
 const puce=(k,v,on,h,c="")=>`<button class="chip ${c}" data-f="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
 const fiche=r=>{const e=deRecette(r.id);
- return `<div class="det"><div class="duo">${puce("favoris","",D.favoris.has(r.id),svg(COEUR)+"Favori")}${puce("faites","",D.faites.has(r.id),svg(FAIT)+"Déjà faite")}</div><div class="row">${etiquettes().map(z=>puce("etiquettes",z,e.includes(z),esc(z))).join("")}${st.c?`<form id="fe"><input id="ne" maxlength="24" aria-label="Nom de la nouvelle étiquette" placeholder="Nom de l’étiquette" autocomplete="off" enterkeyhint="done"><button class="chip fort">Créer</button></form>`:`<button class="chip nouv" data-f="creer" data-v="">+ ${etiquettes().length?"Nouvelle":"Nouvelle étiquette"}</button>`}</div><textarea id="no" aria-label="Petite note" placeholder="Une petite note…" maxlength="480" rows="2">${esc(D.notes.get(r.id)||"")}</textarea><button class="link act" data-del="${esc(r.id)}">${svg(POUB)}Mettre à la corbeille</button></div>`};
+ return `<div class="det"><div class="duo">${puce("favoris","",D.favoris.has(r.id),svg(COEUR)+"Favori")}${puce("faites","",D.faites.has(r.id),svg(FAIT)+"Déjà faite")}</div><div class="dsais" role="group" aria-label="Saisons de cette recette">${Object.keys(S).map(k=>puce("saisons",k,r.s.includes(k),S[k])).join("")}${puce("saisons","",!r.s,ANNEE)}</div><div class="row">${etiquettes().map(z=>puce("etiquettes",z,e.includes(z),esc(z))).join("")}${st.c?`<form id="fe"><input id="ne" maxlength="24" aria-label="Nom de la nouvelle étiquette" placeholder="Nom de l’étiquette" autocomplete="off" enterkeyhint="done"><button class="chip fort">Créer</button></form>`:`<button class="chip nouv" data-f="creer" data-v="">+ ${etiquettes().length?"Nouvelle":"Nouvelle étiquette"}</button>`}</div><textarea id="no" aria-label="Petite note" placeholder="Une petite note…" maxlength="480" rows="2">${esc(D.notes.get(r.id)||"")}</textarea><button class="link act" data-del="${esc(r.id)}">${svg(POUB)}Mettre à la corbeille</button></div>`};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
 const card=r=>{const o=!st.t&&st.o===r.id,ouvre=st.t?"":` data-o="${esc(r.id)}"`;
  return `<li data-id="${esc(r.id)}" style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur};--t:${LIVRES[r.bi].texte||"#fff"}${LIVRES[r.bi].texte?";--r:#ffd21f":""}"><div class="past"${ouvre}>${couv(LIVRES[r.bi],r.p0)}<span class="livre${LIVRES[r.bi].titre.length>8?" long":""}">${esc(LIVRES[r.bi].titre)}</span></div><div>${st.t?`<b>${esc(r.nom)}</b>`:`<button class="nom"${ouvre} aria-expanded="${o}"><b>${esc(r.nom)}</b>${svg(o?"M6 14.500l6-6 6 6":"M6 9.500l6 6 6-6")}</button>`}<p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:""}</p><div class="marques">${marques(r.id)}</div><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div>${o?fiche(r):""}</li>`};
@@ -1197,20 +1203,21 @@ const proposer=(F,all,mes)=>{
 function draw(){
  /* garde le champ en cours de frappe si l'affichage change pendant ce temps */
  const act=document.activeElement,champ=act&&["no","ne"].includes(act.id)?{id:act.id,de:act.closest("li")?.dataset.id,v:act.value,a:act.selectionStart,b:act.selectionEnd}:null;
- const q=words([...st.m,st.q].join(" "));
+ saisons();
+ const q=words([...st.m,st.q].join(" ")),sa=r=>r.id===st.o&&st.f!==null?st.f:r.s;
  const P=R.filter(r=>bin.has(r.id)===st.t),nb=R.filter(r=>bin.has(r.id)).length;
  const all=new Set(P.flatMap(r=>[...r.w])),mesMots=new Map();
  D.etiquettes.forEach((e,k)=>{const i=k.split("#")[0];mesMots.set(i,[...(mesMots.get(i)||[]),...words(e)])});
  const T=q.map(t=>terme(t,all,mesMots)),cnt={};
  P.forEach(r=>r.I.forEach(i=>cnt[i]=(cnt[i]||0)+1));
  const ings=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,"fr"));
- const F=P.filter(r=>(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i))&&(rangee(r,st.e)||r.id===st.o));
- let L=F.filter(r=>T.every(t=>t.m(r)));
+ const F=P.filter(r=>(st.b<0||r.bi===st.b)&&(!st.s||!sa(r)||sa(r).includes(st.s))&&st.i.every(i=>r.I.includes(i))&&(rangee(r,st.e)||r.id===st.o));
+ let L=F.filter(r=>T.every(t=>t.m(r)||t.s&&r.id===st.o));
  /* aucun résultat avec tous les mots : on montre ceux qui en contiennent le plus */
  const nbMots=r=>T.filter(t=>t.m(r)).length,proches=!L.length&&T.length>1;
  if(proches)L=F.filter(r=>T.some(t=>!t.s&&t.m(r)));
  /* ordre : saison choisie, écrite dans la recherche, ou sinon celle du jour ; puis toute l'année ; puis les autres ; de A à Z dans chaque groupe */
- const ref=st.s||T.find(t=>t.s)?.s||saison(),groupe=r=>!r.s?1:r.s.includes(ref)?0:2;
+ const ref=st.s||T.find(t=>t.s)?.s||saison(),groupe=r=>!sa(r)?1:sa(r).includes(ref)?0:2;
  const corr=T.filter(t=>t.corrige).map(t=>`« ${t.mots.join(" » ou « ")} »`).join(", ");
  L.sort((a,b)=>(proches?nbMots(b)-nbMots(a):0)||groupe(a)-groupe(b)||a.az-b.az);
  const V=L.slice(0,st.n),ul=a=>a.length?`<ul>${a.map(card).join("")}</ul>`:"";
@@ -1248,8 +1255,11 @@ document.addEventListener("click",e=>{
   return}
  const o=e.target.closest("[data-o]");
  if(o){
-  const id=o.dataset.o,li=()=>[...document.querySelectorAll("#out li")].find(x=>x.dataset.id===id),y=li().getBoundingClientRect().top;
-  st.o=st.o===id?"":id;st.c=false;draw();
+  let id=o.dataset.o;const tous=()=>[...document.querySelectorAll("#out li")],li=()=>tous().find(x=>x.dataset.id===id),ferme=st.o===id,change=st.f!==null&&st.f!==byId.get(st.o)?.s;
+  /* sa saison a changé : en se refermant, elle rejoint son nouveau groupe et c'est sa voisine qui reste en place */
+  if(ferme&&change){const l=tous(),n=l.indexOf(li()),v=l[n+1]||l[n-1];if(v)id=v.dataset.id}
+  const y=li().getBoundingClientRect().top;
+  st.o=ferme?"":id;st.f=null;st.c=false;draw();
   const x=li();if(!x)return;
   /* la recette touchée reste sous le doigt, même si une autre fiche se referme au-dessus */
   scrollBy({top:x.getBoundingClientRect().top-y,behavior:"instant"});x.querySelector(".nom").focus({preventScroll:true});
@@ -1259,7 +1269,12 @@ document.addEventListener("click",e=>{
   const l=p.dataset.f,v=p.dataset.v,id=st.o;
   if(l==="creer"){st.c=true;draw();$("ne").focus({preventScroll:true});return}
   if(stored)load();
-  const k=l==="etiquettes"?id+"#"+v:id;mettre(l,k,!D[l].has(k),v);garder();draw();
+  if(l==="saisons"){
+   saisons();const r=byId.get(id),s=!v?"":Object.keys(S).filter(k=>r.s.includes(k)!==(k===v)).join(""),n=s.length===4?"":s;
+   if(st.f===null)st.f=r.s;
+   mettre(l,id,n!==r.s0,n!==r.s0?nomsS(n):"");
+  }else{const k=l==="etiquettes"?id+"#"+v:id;mettre(l,k,!D[l].has(k),v)}
+  garder();draw();
   if(!stored)toast("Ce navigateur ne peut pas enregistrer tes rangements");
   [...document.querySelectorAll("[data-f]")].find(x=>x.dataset.f===l&&x.dataset.v===v)?.focus({preventScroll:true});
   return}
