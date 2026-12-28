@@ -36,7 +36,7 @@ fieldset{border:0;margin:22px 0 0;padding:0}
 legend,summary{font-weight:600;padding:0;margin-bottom:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--line);background:var(--bg);border-radius:22px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px}
-.chip:hover{border-color:var(--ink)}
+.chip:hover{border-color:var(--ink)}.chip:disabled{color:var(--soft);border-color:var(--line);cursor:default}
 .chip[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
 .chip i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 3px var(--r,transparent)}
 .chip small{font-size:13px;opacity:.75}
@@ -128,7 +128,7 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <details id="det"><summary>Tous les ingrédients</summary><div class="row" id="ings"></div></details>
 </div>
 <div class="row" id="sel"></div>
-<div class="head"><h2 id="n" aria-live="polite"></h2><button class="link" id="reset" hidden>Tout effacer</button><button class="link" id="bin" hidden></button></div>
+<div class="head"><h2 id="n" aria-live="polite"></h2><button class="link" id="reset" hidden>Tout effacer</button><button class="link" id="bin" hidden>Retour aux recettes</button></div>
 <p class="note" id="aide" role="status" hidden></p><button class="chip fort" id="ailleurs" hidden></button>
 <p class="note" id="bn" hidden>Ces recettes n’apparaissent plus dans tes recherches. La corbeille est enregistrée sur cet appareil seulement.</p>
 <p class="note" id="sn" hidden>Les saisons sont estimées d’après les ingrédients : les livres ne les indiquent pas.</p>
@@ -137,6 +137,8 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 </main>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Annuler</button></div>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Réglages</h2>
+<h3>Corbeille</h3>
+<p><button class="chip" id="corb"></button></p>
 <h3>Appli sur le téléphone</h3>
 <p id="it"></p><button class="chip fort" id="inst" hidden>Installer l’appli</button>
 <h3>Google Sheet</h3>
@@ -1438,7 +1440,7 @@ function draw(){
  $("n").textContent=(st.t?"Corbeille : ":"")+(proches&&L.length?"0 recette avec tout":L.length+(L.length>1?" recettes":" recette"));
  const aide=!L.length?"":(corr?`Recherche corrigée : ${corr}. `:"")+(proches?L.length>1?`Voici les ${L.length} recettes qui s’en approchent, les plus proches en premier.`:"Voici celle qui s’en approche le plus.":"");
  $("aide").textContent=aide;$("aide").hidden=!aide;
- $("bin").hidden=!st.t&&!nb;$("bin").textContent=st.t?"Retour aux recettes":`Corbeille (${nb})`;$("bn").hidden=!st.t;notes();
+ $("bin").hidden=!st.t;$("corb").disabled=!nb;$("corb").textContent=nb?`Voir la corbeille (${nb})`:"La corbeille est vide";$("bn").hidden=!st.t;notes();
  $("sum").textContent=`${R.length-nb} recettes : ${LIVRES.filter(b=>!b.video).length} livres et ${VIDEOS.length} vidéo${VIDEOS.length>1?"s":""}`;
  const M=[...new Set(L.map(r=>r.bi))].map(i=>LIVRES[i].incomplet).filter(Boolean);$("inc").hidden=!M.length;$("inc").textContent=M.join(" ");
  $("more").hidden=L.length<=st.n;$("clr").hidden=!st.q;$("sn").hidden=!st.s;
@@ -1498,7 +1500,7 @@ document.addEventListener("click",e=>{
  if(a){
   const del="del" in a.dataset,id=a.dataset.del||a.dataset.res,at=[...document.querySelectorAll("#out li")].indexOf(a.closest("li"));
   move([id],del);st.o="";st.c=false;draw();
-  const f=document.querySelectorAll(del?".nom":".act");(f[Math.min(at,f.length-1)]||$("bin")).focus({preventScroll:true});
+  const f=document.querySelectorAll(del?".nom":".act");(f[Math.min(at,f.length-1)]||$(st.t?"bin":"reg")).focus({preventScroll:true});
   del?toast(stored?"Recette mise à la corbeille":"Recette masquée, mais ce navigateur ne peut pas l’enregistrer",id):toast("Recette restaurée");
   return}
  const o=e.target.closest("[data-o]");
@@ -1563,7 +1565,10 @@ $("clr").addEventListener("click",()=>{st.q=$("q").value="";draw();$("q").focus(
 $("reset").addEventListener("click",()=>{st={...neuf(),t:st.t};$("q").value="";draw()});
 $("ailleurs").addEventListener("click",()=>{st.s="";st.b=-1;st.e="";st.g=[];draw();$("sel").scrollIntoView({block:"start"})});
 $("undo").addEventListener("click",()=>{move([last],false);$("toast").hidden=true;draw()});
-$("bin").addEventListener("click",()=>{st={...neuf(),t:!st.t};pan=false;$("q").value="";$("toast").hidden=true;draw();$("n").scrollIntoView({block:"center"})});
+/* la corbeille s'ouvre depuis les réglages ; « Retour aux recettes » n'apparaît que dedans */
+const corbeille=t=>{st={...neuf(),t};pan=false;$("q").value="";$("toast").hidden=true;draw();$("n").scrollIntoView({block:"center"})};
+$("bin").addEventListener("click",()=>corbeille(false));
+$("corb").addEventListener("click",()=>{$("dlg").close();corbeille(true)});
 addEventListener("storage",e=>{if(e.key===null||[KEY,FICHES,LIEN,ATT].includes(e.key)){lien=lire(LIEN);pend=lirePend();bin=new Set();D=vide();load();draw()}});
 addEventListener("online",()=>sync());
 document.addEventListener("visibilitychange",()=>{if(document.hidden?pend.size:pend.size||Date.now()-vu>30000)sync()});
