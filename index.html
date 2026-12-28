@@ -10,6 +10,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1d1217);--ink:light-dark(#2b1420,#fbeee6);--soft:light-dark(#6d5560,#cdb4bd);--line:light-dark(#eadfe2,#40303a);--field:light-dark(#fff,#2c1d25);--on:light-dark(#2b1420,#fbeee6);--onink:light-dark(#fff,#2b1420)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Outfit,"Avenir Next",Futura,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -48,8 +49,10 @@ h2{font-size:28px;font-weight:800;margin:0;line-height:1.1}
 .note{color:var(--soft);margin:0;font-size:15px;max-width:68ch}
 h3{font-size:20px;font-weight:600;margin:30px 0 4px}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));column-gap:44px}
-li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1.5px solid var(--line);align-items:start}
-.dot{width:64px;height:64px;border-radius:50%;background:var(--c);color:var(--t);display:grid;place-items:center;font-weight:800;font-size:23px}
+li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1.5px solid var(--line);align-items:start}
+.past{text-align:center}
+.dot{width:74px;height:74px;margin:auto;padding-bottom:12px;border-radius:50%;background:var(--c);color:var(--t);display:grid;place-items:center;font-weight:800;font-size:26px}
+.livre{display:inline-block;max-width:100%;position:relative;margin-top:-17px;padding:6px 10px 7px;border:2.5px solid var(--bg);border-radius:14px;background:var(--b);color:#fff;font-weight:800;font-size:16px;line-height:1;transform:rotate(-4deg);overflow-wrap:break-word}
 li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
 .meta{color:var(--soft);font-size:15px;margin:3px 0 4px}
 .tags{display:flex;flex-wrap:wrap;column-gap:14px}
@@ -92,11 +95,12 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 {
 /* Pour ajouter un livre : un objet de plus dans LIVRES.
    Une ligne = pages|recette|ingrédients|saisons (P, E, A, H ; vide = toute l'année)|autres mots-clés|numéro du type (facultatif)
+   couleur : fond de l'étiquette du livre (assez foncé pour un texte blanc)
    incomplet : texte affiché tant qu'il manque des pages de l'index
    chapitres : [première page, numéro du type dans TYPES] */
 const TYPES=[["Brunch","#f3c63f","#2b1420"],["Légumes crus","#a5cf4c","#2b1420"],["Légumes cuits","#3b8a34","#fff"],["Riz, céréales, légumes secs","#f08a35","#2b1420"],["Pâtes et nouilles","#2aa6a4","#2b1420"],["Viandes","#cf2c30","#fff"],["Poissons","#2f5fb3","#fff"],["Desserts","#cf3a86","#fff"],["Soupes","#7a4a9e","#fff"],["Pains, tartes et tourtes","#8c4a2f","#fff"]];
 const LIVRES=[
-{titre:"Simple",auteur:"Ottolenghi",chapitres:[[1,0],[25,1],[49,2],[154,3],[176,4],[200,5],[241,6],[266,7]],recettes:`
+{titre:"Simple",auteur:"Ottolenghi",couleur:"#2450a0",chapitres:[[1,0],[25,1],[49,2],[154,3],[176,4],[200,5],[241,6],[266,7]],recettes:`
 6|Œufs braisés aux poireaux et au zaatar|Œufs, Poireaux, Zaatar|AH||
 7|Omelettes à la harissa et au manchego|Œufs, Harissa, Fromage, Manchego|||
 9|Frittata moelleuse aux courgettes|Œufs, Courgettes|E||
@@ -237,7 +241,7 @@ const LIVRES=[
 290-291|Bruns de Bâle|Chocolat|||
 292-293|Semifreddo à la framboise|Framboises|E||
 `},
-{titre:"Comfort",auteur:"Ottolenghi",recettes:`
+{titre:"Comfort",auteur:"Ottolenghi",couleur:"#c23a1c",recettes:`
 22|Dutch baby aux tomates rôties|Œufs, Tomates, Fromage|E|Crêpe|0
 25|Œufs et cresson au pesto|Œufs, Cresson, Pistaches|P|Pesto|0
 26|Sambal aux œufs façon chakchouka|Œufs, Tomates, Ail|E||0
@@ -370,7 +374,7 @@ R.forEach(r=>r.I.forEach(i=>cnt[i]=(cnt[i]||0)+1));
 const ings=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,"fr"));
 let st={q:"",s:"",c:-1,b:-1,i:[],n:60};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
-const card=r=>`<li style="--c:${TYPES[r.cat][1]};--t:${TYPES[r.cat][2]}"><span class="dot" aria-hidden="true">${r.p0}</span><div><b>${esc(r.nom)}</b><p class="meta">${esc(LIVRES[r.bi].titre)}, p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</p><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div></li>`;
+const card=r=>`<li style="--c:${TYPES[r.cat][1]};--t:${TYPES[r.cat][2]};--b:${LIVRES[r.bi].couleur}"><div class="past"><span class="dot" aria-hidden="true">${r.p0}</span><span class="livre">${esc(LIVRES[r.bi].titre)}</span></div><div><b>${esc(r.nom)}</b><p class="meta">p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</p><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div></li>`;
 function draw(){
  const q=words(st.q),qs=q.join(" ");
  let L=R.filter(r=>(st.c<0||r.cat===st.c)&&(st.b<0||r.bi===st.b)&&(!st.s||!r.s||r.s.includes(st.s))&&st.i.every(i=>r.I.includes(i))
@@ -388,7 +392,7 @@ function draw(){
  const X=["sais","cats","books"].map(i=>[i,$(i).scrollLeft]);
  $("sais").innerHTML=Object.keys(S).map(k=>chip("s",k,st.s===k,S[k]+(k===now?" <small>en ce moment</small>":""))).join("");
  $("cats").innerHTML=TYPES.map((t,i)=>chip("c",i,st.c===i,`<i style="--c:${t[1]}"></i>${t[0]}`)).join("");
- $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,esc(b.titre))).join("");$("bf").hidden=LIVRES.length<2;X.forEach(([i,x])=>$(i).scrollLeft=x);
+ $("books").innerHTML=LIVRES.map((b,i)=>chip("b",i,st.b===i,`<i style="--c:${b.couleur}"></i>${esc(b.titre)}`)).join("");$("bf").hidden=LIVRES.length<2;X.forEach(([i,x])=>$(i).scrollLeft=x);
  const y=$("ings").scrollTop;
  $("ings").innerHTML=ings.map(i=>chip("i",i,st.i.includes(i),`${esc(i)} <small>${cnt[i]}</small>`)).join("");$("ings").scrollTop=y;
  $("sel").innerHTML=st.i.map(i=>`<button class="chip" data-k="i" data-v="${esc(i)}" aria-pressed="true" aria-label="Retirer ${esc(i)}">${esc(i)} <span aria-hidden="true">×</span></button>`).join("");
