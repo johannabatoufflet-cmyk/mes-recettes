@@ -60,15 +60,22 @@ function doPost(e) {
   if (!verrou.tryLock(15000)) return repondre_({ ok: false, erreur: &quot;occupe&quot; });
   try {
     const parListe = { corbeille: [] };
+    (Array.isArray(d.lire) ? d.lire : []).slice(0, 20).forEach(l =&gt; {
+      if (/^[a-z]{1,20}$/.test(l) &amp;&amp; l !== &quot;connexion&quot;) parListe[l] = parListe[l] || [];
+    });
     (Array.isArray(d.changements) ? d.changements : []).slice(0, 500).forEach(c =&gt; {
       if (!c || !/^[a-z]{1,20}$/.test(c.liste) || c.liste === &quot;connexion&quot; || typeof c.id !== &quot;string&quot; || !c.id) return;
       (parListe[c.liste] = parListe[c.liste] || []).push(c);
     });
     Object.keys(parListe).forEach(l =&gt; appliquer_(l, parListe[l]));
     SpreadsheetApp.flush();
-    const listes = {};
-    Object.keys(parListe).forEach(l =&gt; { listes[l] = lignes_(onglet_(l)).map(r =&gt; r[0]); });
-    return repondre_({ ok: true, listes: listes });
+    const listes = {}, valeurs = {};
+    Object.keys(parListe).forEach(l =&gt; {
+      const lignes = lignes_(onglet_(l));
+      listes[l] = lignes.map(r =&gt; r[0]);
+      valeurs[l] = lignes.map(r =&gt; r[5]);
+    });
+    return repondre_({ ok: true, listes: listes, valeurs: valeurs });
   } catch (x) {
     return repondre_({ ok: false, erreur: &quot;sheet&quot; });
   } finally {

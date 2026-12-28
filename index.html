@@ -18,9 +18,9 @@ button{cursor:pointer}
 .in{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
 header{position:relative;background:#e23b2e;overflow:hidden;color:#fff}
 header svg{position:absolute;inset:0;width:100%;height:100%}
-header .in{position:relative;padding-block:clamp(44px,8vw,92px) clamp(72px,9vw,108px)}
-h1{margin:0;font-weight:800;font-size:clamp(44px,9vw,84px);line-height:.95;letter-spacing:-.02em;max-width:8.5em}
-header p{margin:14px 0 0;font-size:18px;font-weight:600}
+header .in{position:relative;padding-block:clamp(20px,3vw,36px) clamp(50px,5vw,64px)}
+h1{margin:0;font-weight:800;font-size:clamp(27px,4.4vw,46px);line-height:1;letter-spacing:-.02em;padding-right:54px}
+header p{margin:6px 0 0;font-size:16px;font-weight:600}
 .bar{position:sticky;top:0;z-index:3;margin-top:-34px;pointer-events:none}
 .box{pointer-events:auto;display:flex;align-items:center;background:var(--field);border-radius:34px;height:64px;padding:0 10px 0 22px;box-shadow:0 6px 24px #2b142038;margin-block:4px}
 .box svg{width:24px;flex:none}
@@ -51,7 +51,8 @@ h3{font-size:20px;font-weight:600;margin:30px 0 4px}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));column-gap:44px}
 li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1.5px solid var(--line);align-items:start}
 .past{text-align:center}
-.dot{width:74px;height:74px;margin:auto;padding-bottom:12px;border-radius:50%;background:var(--c);color:#2b1420;display:grid;place-items:center;font-weight:800;font-size:26px}
+.dot{width:74px;height:74px;margin:auto;padding-bottom:12px;border-radius:50%;background:var(--c);color:#2b1420;display:grid;place-items:center;font-weight:800;font-size:25px;letter-spacing:-.02em}
+.dot small{font-size:15px;font-weight:600;letter-spacing:0;margin-right:2px}
 .livre{display:inline-block;max-width:100%;position:relative;margin-top:-17px;padding:6px 10px 7px;border:2.5px solid var(--bg);border-radius:14px;background:var(--b);color:#fff;font-weight:800;font-size:16px;line-height:1;transform:rotate(-4deg);overflow-wrap:break-word}
 li b{display:block;font-weight:600;font-size:19px;line-height:1.22}
 .meta{color:var(--soft);font-size:15px;margin:3px 0 4px}
@@ -76,7 +77,7 @@ dialog textarea{display:block;width:100%;height:84px;margin:6px 0 12px;padding:1
 #more{margin:26px 0 0}
 footer{margin-top:56px;background:#e23b2e;color:#fff;padding-block:26px}
 footer p{margin:0;max-width:68ch;font-weight:500}
-@media(max-width:700px){#sais,#books{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip{flex:none;padding-inline:14px}#sais small{display:none}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:16px}header .in{padding-block:38px 62px}}
+@media(max-width:700px){#sais,#books{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#sais .chip,#books .chip{flex:none;padding-inline:14px}#sais small{display:none}fieldset{margin-top:14px}legend{margin-bottom:3px}summary{margin-top:8px}.head{margin-top:14px}header p{font-size:15px}header .in{padding-block:18px 48px}}
 </style></head><body>
 <header>
 <svg viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -89,7 +90,7 @@ footer p{margin:0;max-width:68ch;font-weight:500}
 <circle cx="900" cy="190" r="150" fill="#f28a3a"/><circle cx="1000" cy="330" r="110" fill="#e4559a"/>
 <rect x="640" y="150" width="210" height="330" rx="100" fill="#ee6a4a"/><circle cx="1130" cy="190" r="86" fill="#f2703d"/>
 <circle cx="130" cy="420" r="190" fill="#e0607a"/><circle cx="430" cy="-30" r="170" fill="#ef7a50"/></g>
-<g transform="translate(1104 176) rotate(28)"><path d="M-26-62C-34-10-74 24-74 78a74 74 0 0 0 148 0C74 24 34-10 26-62z" fill="#fff"/><path d="M50 60c6 34-8 58-34 68" fill="none" stroke="#e9c9d6" stroke-width="9" stroke-linecap="round"/><path d="M-40-50c2-26 18-38 40-38s38 12 40 38L22-62 10-34 0-56-12-32-22-60z" fill="#2f7d2c"/><path d="M0-82c-2-18 4-30 16-38" fill="none" stroke="#2f7d2c" stroke-width="14" stroke-linecap="round"/></g>
+<g transform="translate(1012 214) rotate(28)"><path d="M-26-62C-34-10-74 24-74 78a74 74 0 0 0 148 0C74 24 34-10 26-62z" fill="#fff"/><path d="M50 60c6 34-8 58-34 68" fill="none" stroke="#e9c9d6" stroke-width="9" stroke-linecap="round"/><path d="M-40-50c2-26 18-38 40-38s38 12 40 38L22-62 10-34 0-56-12-32-22-60z" fill="#2f7d2c"/><path d="M0-82c-2-18 4-30 16-38" fill="none" stroke="#2f7d2c" stroke-width="14" stroke-linecap="round"/></g>
 </svg>
 <div class="in"><h1>Mes livres de cuisine</h1><p id="sum"></p></div><button id="reg" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.09 14H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.18-2.8l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
 <div class="bar"><div class="in"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21"/></svg>
@@ -659,7 +660,7 @@ load();
 load();
 let st={q:"",s:"",b:-1,i:[],n:60,t:false};
 const chip=(k,v,on,h)=>`<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${h}</button>`;
-const card=r=>`<li style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur}"><div class="past"><span class="dot" aria-hidden="true">${r.p0}</span><span class="livre">${esc(LIVRES[r.bi].titre)}</span></div><div><b>${esc(r.nom)}</b><p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:`<button class="act" data-del="${esc(r.id)}" aria-label="Mettre à la corbeille : ${esc(r.nom)}" title="Mettre à la corbeille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`}</p><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div></li>`;
+const card=r=>`<li style="--c:${LIVRES[r.bi].pastille};--b:${LIVRES[r.bi].couleur}"><div class="past"><span class="dot" aria-hidden="true"><span><small>p.</small>${r.p0}</span></span><span class="livre">${esc(LIVRES[r.bi].titre)}</span></div><div><b>${esc(r.nom)}</b><p class="meta"><span>p. ${esc(r.p)} · ${r.s?[...r.s].map(x=>S[x]).join(", "):"Toute l’année"}</span>${st.t?`<button class="act res" data-res="${esc(r.id)}" aria-label="Restaurer ${esc(r.nom)}">Restaurer</button>`:`<button class="act" data-del="${esc(r.id)}" aria-label="Mettre à la corbeille : ${esc(r.nom)}" title="Mettre à la corbeille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`}</p><div class="tags">${r.I.map(i=>`<button data-k="i" data-v="${esc(i)}" aria-label="Filtrer par ${esc(i)}">${esc(i)}</button>`).join("")}</div></div></li>`;
 const phrase=()=>!lien?"Ta corbeille est enregistrée sur cet appareil seulement.":etat==="ok"?"Ta corbeille est enregistrée dans ton Google Sheet.":etat==="code"?"Ton Google Sheet refuse le code de cet appareil. Ouvre à nouveau le lien de l’onglet « Connexion ».":etat==="panne"?"Ton Google Sheet ne répond pas. L’appli continue de marcher et enverra tes changements dès que possible.":"Connexion à ton Google Sheet en cours…";
 const notes=()=>{
  $("bn").textContent="Ces recettes n’apparaissent plus dans tes recherches. "+phrase();
